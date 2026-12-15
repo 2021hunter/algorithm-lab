@@ -17,10 +17,10 @@
 | --- | --- |
 | [AGENTS.md](../AGENTS.md) | 项目级代理入口，指向统一规则 |
 | [Agent.md](../Agent.md) | 全项目共同遵守的规则和完成条件 |
-| [index.html](../index.html) | 自包含网页，含排序界面、内嵌排序模块和分页挑战 |
+| [index.html](../index.html) | 自包含网页，含排序、二叉树、内嵌模块和分页挑战 |
 | [sort-algorithms.c](../sort-algorithms.c) / [sort-algorithms.cpp](../sort-algorithms.cpp) | 全部排序的独立示例程序，含两个冒泡方向 |
 | [tree-algorithms.c](../tree-algorithms.c) | 二叉树四种遍历的独立示例程序 |
-| [sort-preview.png](../sort-preview.png) / [preview.png](../preview.png) | 排序菜单与独立分页画面的视觉对照图 |
+| [sort-preview.png](../sort-preview.png) / [tree-preview.png](../tree-preview.png) / [preview.png](../preview.png) | 排序菜单、层序遍历与独立分页画面的视觉对照图 |
 | [scripts/check_spec.py](../scripts/check_spec.py) | 本地检查入口和可选原生编译测试 |
 
 项目内的相对链接应在解压、复制目录或切换设备后继续有效。维护时从本目录中的实现与文档取材，避免引用个人电脑的绝对路径或临时构建目录。

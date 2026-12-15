@@ -80,7 +80,7 @@ def check_page():
     for control in ("algoNav", "editor", "plot", "narration", "play", "prev", "next",
                     "records", "source", "watch", "copy", "download", "gamePage", "slots"):
         require(markup.ids.count(control) == 1, f"missing or duplicate #{control}")
-    for control in ("direction", "roundSelect", "speed", "mode"):
+    for control in ("direction", "roundSelect", "speed", "treeSpeed", "mode"):
         require(markup.selects.get(control), f"check accessible select #{control}")
     for token in ("--blue:#3478f6", "--orange:#ef9841", "--green:#26ac82",
                   "--mint:#59f5ce", "--pink:#ff859c"):
@@ -108,6 +108,8 @@ def check_page():
             if key == "bubbleBack":
                 core = core.replace("BubbleSort(", "BubbleSortRightToLeft(")
             require(core in bundle, f"{name} displayed function differs from bundle")
+    require("treeSpeed2" not in markup.ids and "treeRoundLabel" not in markup.ids,
+            "tree playback must use one speed control and one step counter")
     check_tree_page(page)
     print("OK: page structure, select labels, theme markers, module headers, 14 source views")
     return engines
@@ -116,17 +118,23 @@ def check_page():
 def check_tree_page(page):
     """树实验：内嵌模块、四段教学源码与三序互推入口。"""
     for control in ("treeLab", "treeValues", "treeSvg", "treeRecords", "treeSource",
-                    "treeBuildSvg", "treeNav", "treeLink"):
+                    "treeBuildSvg", "treeNav", "treeLink", "treeSpeed", "treeSeek",
+                    "treeZoom", "treeProgress", "treeQueue", "useRebuilt", "treeWarning"):
         require(page.count(f'id="{control}"') == 1, f"missing or duplicate #{control}")
     block = re.search(r"^const treeBinary=\"([A-Za-z0-9+/=]+)\";$", page, re.M)
     require(block, "missing embedded tree module")
     wasm = base64.b64decode(block[1], validate=True)
     require(wasm.startswith(b"\x00asm\x01\x00\x00\x00"), "tree WebAssembly header")
     require(len(wasm) < 8192, "tree module unexpectedly large")
-    for key in ("pre", "in", "post", "level"):
-        require(f'"{key}":' in page and "void " in page, f"missing {key} traversal source")
-    for mode in ("PreOrder", "InOrder", "PostOrder", "LevelOrder"):
-        require(mode in page, f"missing {mode} reference code")
+    sources = re.search(r"^const treeCodes=(.+);$", page, re.M)
+    require(sources, "missing tree code views")
+    views = json.loads(sources[1])
+    for key, name in (("pre", "PreOrder"), ("in", "InOrder"), ("post", "PostOrder"),
+                      ("level", "LevelOrder")):
+        core = views.get(key, "")
+        require(core.startswith(f"void {name}(") and core.endswith("}")
+                and "#include" not in core and "main(" not in core,
+                f"expected only the {name} core function")
     require("rebuildFrom" in page and "treeToLevel" in page, "missing rebuild helpers")
     print("OK: tree module, four traversal sources, rebuild entry")
 

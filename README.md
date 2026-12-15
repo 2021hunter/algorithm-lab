@@ -2,6 +2,8 @@
 
 一个可以离线使用的中文算法学习网页。用自己的数据逐步观察排序，或者扮演操作系统做页面置换决策。
 
+[打开算法实验室](https://2021hunter.github.io/algorithm-lab/) · [直接体验二叉树遍历](https://2021hunter.github.io/algorithm-lab/#tree)
+
 ## 快速开始
 
 下载仓库并解压，用 Chrome 打开 [index.html](index.html)。也可以单独下载这个 HTML 文件。页面内嵌排序所需的 WebAssembly 模块，无需启动服务或安装编译器。
@@ -23,6 +25,8 @@
 - 默认示例 `A B C # D # E`，四种序列分别为 `ABDCE`、`BDACE`、`DBECA`、`ABCDE`。
 - 层序遍历会显示辅助队列的变化，出队时高亮队头，左右孩子依次入队。
 - 「三序互推」标签页可由前序+中序或后序+中序重建二叉树，并输出层序结果。前序+后序不能唯一确定。
+
+![层序遍历、步骤和代码高亮](tree-preview.png)
 
 ## 分页挑战
 
