@@ -11,7 +11,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DOCS = ("README.md", "interface.md", "implementation.md", "verification.md")
+DOCS = ("README.md", "interface.md", "implementation.md", "verification.md", "tree.md")
 VARIANTS = (
     "bubbleSort", "bubbleBack", "quickSort", "selectionSort",
     "insertionSort", "mergeSort", "heapSort",
@@ -108,8 +108,27 @@ def check_page():
             if key == "bubbleBack":
                 core = core.replace("BubbleSort(", "BubbleSortRightToLeft(")
             require(core in bundle, f"{name} displayed function differs from bundle")
+    check_tree_page(page)
     print("OK: page structure, select labels, theme markers, module headers, 14 source views")
     return engines
+
+
+def check_tree_page(page):
+    """树实验：内嵌模块、四段教学源码与三序互推入口。"""
+    for control in ("treeLab", "treeValues", "treeSvg", "treeRecords", "treeSource",
+                    "treeBuildSvg", "treeNav", "treeLink"):
+        require(page.count(f'id="{control}"') == 1, f"missing or duplicate #{control}")
+    block = re.search(r"^const treeBinary=\"([A-Za-z0-9+/=]+)\";$", page, re.M)
+    require(block, "missing embedded tree module")
+    wasm = base64.b64decode(block[1], validate=True)
+    require(wasm.startswith(b"\x00asm\x01\x00\x00\x00"), "tree WebAssembly header")
+    require(len(wasm) < 8192, "tree module unexpectedly large")
+    for key in ("pre", "in", "post", "level"):
+        require(f'"{key}":' in page and "void " in page, f"missing {key} traversal source")
+    for mode in ("PreOrder", "InOrder", "PostOrder", "LevelOrder"):
+        require(mode in page, f"missing {mode} reference code")
+    require("rebuildFrom" in page and "treeToLevel" in page, "missing rebuild helpers")
+    print("OK: tree module, four traversal sources, rebuild entry")
 
 
 def check_native(engines):
@@ -135,6 +154,15 @@ def check_native(engines):
                 require(len(result) == 1 and list(map(float, result[0].split())) == sorted(CUSTOM),
                         f"{lang}/{key} incorrect custom output")
             print(f"OK: {standard} bundle and {len(VARIANTS)} standalone programs")
+        tree = subprocess.run(["clang", "-std=c11", "-Wall", "-Wextra", "-Werror",
+                               "-pedantic", str(ROOT / "tree-algorithms.c"), "-o",
+                               str(Path(folder) / "tree")], check=True)
+        output = subprocess.check_output([str(Path(folder) / "tree")], text=True, timeout=5)
+        for line in ("PreOrder   ABDCE", "InOrder    BDACE", "PostOrder  DBECA",
+                     "LevelOrder ABCDE", "PreOrder   ABDECFG", "InOrder    DBEAFCG",
+                     "PostOrder  DEBFGCA", "LevelOrder ABCDEFG"):
+            require(line in output, f"tree sample output missing {line!r}")
+        print("OK: c11 tree traversal samples")
 
 
 if __name__ == "__main__":

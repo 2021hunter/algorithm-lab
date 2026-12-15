@@ -427,6 +427,92 @@ select+svg{transition:transform .16s ease,color .16s ease}
 @media(forced-colors:active){
  :is(#directionBox,.speed,.roundPicker):focus-within{outline:2px solid Highlight}
 }
+
+/* ===== 树实验 ===== */
+#treeLab{max-width:1312px;margin:0 auto;padding:34px clamp(28px,3.5vw,60px) 44px;display:none}
+#treeLab.on{display:block}
+#sortLab.off{display:none}
+.treeEditor{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;margin-bottom:19px}
+.treeEditor .numbers{padding-left:13px}
+#treeValues{font-family:var(--mono);width:100%;min-width:0;font-size:14px;line-height:34px}
+.treeEditor .numbers{height:40px}
+#treePlay{height:41px;min-width:118px;color:#fff;background:#1a1a1c;font-weight:550;border-radius:24px;gap:8px}
+#treePlay:hover{background:#39393b}
+.treeOut b{min-width:20px;display:inline-block}
+.treeQueue{scrollbar-width:thin}
+.treeStage{position:relative;background:#fcfcfd;border:1px solid #eef0f3;border-radius:12px;overflow:hidden}
+#treeSvg{display:block;width:100%;height:clamp(220px,32vh,380px)}
+.tnode{cursor:default}
+.tnode circle{fill:#fff;stroke:#c3cad6;stroke-width:1.5;transition:fill .18s,stroke .18s}
+.tnode text{fill:#2b2e35;font:600 14px var(--mono);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.tnode.empty circle{fill:#f7f8fa;stroke:#c9d0da;stroke-dasharray:3 3}
+.tnode.empty text{fill:#a9b0bc;font-weight:400}
+.tnode.focus circle{fill:#e8f1ff;stroke:#3478f6;stroke-width:2.5}
+.tnode.focus text{fill:#1e5fd0}
+.tnode.done circle{fill:#e2f6ee;stroke:#26ac82;stroke-width:2}
+.tnode.done text{fill:#12805f}
+.tnode.queued circle{fill:#fff2e2;stroke:#ef9841;stroke-width:2}
+.tnode.queued text{fill:#b4640e}
+.tedge{stroke:#c9d0da;stroke-width:1.5;fill:none;transition:stroke .18s}
+.tedge.lit{stroke:#3478f6;stroke-width:2.5}
+.tindex{fill:#9aa0ac;font:11px var(--mono);text-anchor:middle}
+.treeQueue{display:flex;align-items:center;gap:8px;padding:9px 16px;border-top:1px solid #eef0f3;background:#fafbfc;min-height:46px;font-size:13px;color:#5c626d;overflow-x:auto}
+.treeQueue b{font:600 13px var(--mono);color:#3d424b}
+.treeQueue .qbox{display:flex;gap:5px}
+.treeQueue .qitem{min-width:30px;height:30px;display:grid;place-items:center;border:1px solid #e3c9a6;background:#fff7ec;border-radius:7px;font:600 13px var(--mono);color:#b4640e}
+.treeQueue .qhead{color:#ef9841;font-weight:600}
+.treeOut{display:flex;align-items:center;gap:9px;padding:11px 16px;border-top:1px solid #eef0f3;font:14px var(--mono);color:#3d424b;flex-wrap:wrap}
+.treeOut b{color:#1b1c1e;font-weight:600;letter-spacing:1.5px}
+.treeOut .lbl{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:#7a7f89;letter-spacing:0}
+.treeNotice{font-size:13px;color:#6b717c;background:#f7f8fa;border-radius:10px;padding:10px 14px;margin-top:14px;line-height:1.6}
+.treeNotice b{color:#2a2d33;font-weight:600}
+.treeNotice code{font:12px var(--mono);background:#eef0f4;padding:1px 5px;border-radius:4px}
+.treeTabs{display:flex;gap:6px;background:#f2f3f5;border-radius:10px;padding:4px}
+.treeTabs button{flex:1;height:34px;border-radius:7px;font-size:13px;color:#5f646d;font-weight:500}
+.treeTabs button.on{background:#fff;color:#1b1c1e;font-weight:600;box-shadow:0 1px 3px #00000012}
+.treeSeqRow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.treeSeqRow label{font-size:13px;color:#5f646d;display:flex;align-items:center;gap:7px}
+.treeSeqRow input{font:13px var(--mono);border:1px solid #dedfe2;border-radius:8px;padding:7px 10px;width:150px;outline:none}
+.treeSeqRow input:focus{border-color:#8baffd;box-shadow:0 0 0 3px #367ef610}
+.treeSeqRow input:disabled{background:#f4f5f7;color:#a4a8b0}
+.treeResult{margin-top:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.treeResult .panelhead{height:48px}
+#treeBuildSvg{display:block;width:100%;height:240px}
+.treeHint{font-size:12px;color:#8a8f98;margin-top:6px}
+.treeErr{color:#b44824;font-size:13px;margin-top:6px}
+@media(max-width:750px){
+ #treeLab{padding:16px 14px 35px}
+ .treeEditor{grid-template-columns:1fr;gap:10px}
+ #treeSvg{height:260px}
+ .treeTabs button{font-size:12px;height:32px}
+ .treeSeqRow input{width:130px}
+ #treeTitle{font-size:23px}
+ .treeSeqRow label{flex-wrap:wrap}
+}
+@media(max-width:520px){
+ #treeLab{padding:14px 12px 30px}
+ #treeSvg{height:220px}
+ .treeTabs button{font-size:11px;height:30px;padding:0 4px}
+ .treeSeqRow{gap:6px}
+ .treeSeqRow label{font-size:12px;gap:5px}
+ .treeSeqRow input{width:104px;font-size:12px;padding:6px 8px}
+ #treeValues{font-size:13px}
+ .treeQueue{font-size:12px;padding:7px 10px;gap:6px}
+ .treeQueue .qitem{min-width:26px;height:26px;font-size:12px}
+ .treeOut{font-size:13px;padding:9px 10px;gap:7px}
+ .treeNotice{font-size:12px;padding:9px 11px}
+ #treePlay{min-width:91px;height:38px}
+ .treeStage{border-radius:10px}
+ .tnode text{font-size:12px}
+ .tnode circle{r:15}
+}
+@media(max-width:390px){
+ #treeEnglish{display:none}
+ .treeSeqRow label{width:100%}
+ .treeSeqRow input{flex:1;width:auto;min-width:0}
+ #rebuildPre,#rebuildIn,#rebuildPost{width:100%}
+}
+
 </style>
 </head>
 <body>
@@ -434,6 +520,7 @@ select+svg{transition:transform .16s ease,color .16s ease}
 <aside id="sidebar">
  <div class="logo"><span class="mark"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 19V12M11 21V6M17 18V9M23 15V5" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></span>算法实验室<button class="plain" id="collapse" title="收起侧栏" aria-label="收起侧栏"><i data-ico="panel"></i></button></div>
  <div class="navgroup"><div class="group-title">排序算法</div><nav id="algoNav" aria-label="排序算法"></nav></div>
+ <div class="navgroup"><div class="group-title">树与图</div><nav id="treeNav" aria-label="树算法"><button class="navitem" id="treeLink"><i data-ico="tree"></i>二叉树遍历</button></nav></div>
  <div class="navgroup"><div class="group-title">操作系统</div><button class="navitem" id="pageLink"><i data-ico="cpu"></i>分页挑战</button></div>
  <button id="help" class="navitem"><i data-ico="keys"></i>快捷键 <kbd>?</kbd></button>
 </aside>
@@ -472,6 +559,83 @@ select+svg{transition:transform .16s ease,color .16s ease}
   </section>
  </div>
  </main>
+
+<main id="treeLab">
+ <header><div class="heading"><h1 id="treeTitle">二叉树遍历</h1><span id="treeEnglish">Tree Traversal</span></div>
+  <button id="treeExplain" class="soft"><i data-ico="book"></i>算法说明</button></header>
+ <div class="treeTabs" role="tablist" aria-label="树实验模式">
+  <button id="tabTraverse" class="on" role="tab" aria-selected="true">遍历演示</button>
+  <button id="tabRebuild" role="tab" aria-selected="false">三序互推</button>
+ </div>
+ <div id="treeModeTraverse">
+  <form class="treeEditor" id="treeEditor" novalidate>
+   <div class="numbers"><i data-ico="array"></i><input id="treeValues" autocomplete="off" spellcheck="false" aria-label="层序输入，用 # 表示空结点" placeholder="层序输入，用 # 表示空结点，如 A B C # D # E"></div>
+   <button id="treeApply" type="submit" class="outline">应用</button>
+  </form>
+  <div class="treeSeqRow">
+   <label>遍历方式
+    <span class="treeTabs" style="padding:3px">
+     <button type="button" data-tree="pre" class="on">前序</button>
+     <button type="button" data-tree="in">中序</button>
+     <button type="button" data-tree="post">后序</button>
+     <button type="button" data-tree="level">层序</button>
+    </span>
+   </label>
+   <label>自动演示速度
+    <select id="treeSpeed" aria-label="演示速度">
+     <option value=".25">0.25×</option><option value=".5">0.5×</option>
+     <option value="1" selected>1×</option><option value="1.5">1.5×</option>
+     <option value="2">2×</option><option value="4">4×</option>
+    </select>
+   </label>
+  </div>
+  <div class="card visual">
+   <div class="topline"><div class="metrics"><span>访问 <b id="treeCount">0</b></span><span>队列 <b id="treeQ">0</b></span></div>
+    <div class="legend"><span><i></i>当前</span><span><i></i>队列中</span><span><i></i>已访问</span></div></div>
+   <div class="treeStage"><svg id="treeSvg" role="img" aria-label="二叉树可视化"></svg></div>
+   <div class="treeQueue" id="treeQueue" aria-live="polite"></div>
+   <div class="treeOut" id="treeOut" aria-live="polite"><span class="lbl">遍历序列</span><b id="treeSeq">—</b></div>
+   <div class="narration" id="treeNarration" aria-live="polite"><span id="treeKind"></span><strong id="treeExpr"></strong><span id="treeWhy"></span></div>
+   <div class="seek"><label class="roundPicker"><span id="treeRoundLabel">第 1 / 1 步</span></label>
+    <input id="treeSeek" type="range" min="1" max="2" value="1" aria-label="跳转步骤"><label for="treeSeek" id="treeProgress"></label></div>
+   <div class="controls">
+    <button class="soft" id="treeRestart" title="回到第一步"><i data-ico="reset"></i><span>重置</span></button>
+    <div class="playback"><button id="treePrev" class="soft" title="上一步" aria-label="上一步"><i data-ico="prev"></i>上一步</button><button id="treePlay"></button><button id="treeNext" class="soft" title="下一步" aria-label="下一步">下一步<i data-ico="next"></i></button></div>
+    <label class="speed"><select aria-label="播放速度" id="treeSpeed2"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="4">4×</option></select><i data-ico="down"></i></label>
+   </div>
+  </div>
+  <div class="details">
+   <section class="card recordCard">
+    <div class="panelhead"><h2><i data-ico="history"></i>步骤记录</h2><span id="treeTotalSteps"></span></div>
+    <div id="treeRecords" aria-label="树遍历步骤记录" tabindex="0"></div>
+   </section>
+   <section class="card codeCard">
+    <div class="panelhead"><h2><i data-ico="code"></i>参考代码</h2><button class="plain" id="treeCopy" title="复制代码" aria-label="复制代码"><i data-ico="copy"></i></button></div>
+    <div id="treeWatch" aria-label="当前变量值"></div>
+    <div id="treeSource" tabindex="0" aria-label="遍历代码，当前执行行以底色高亮"></div>
+    <div id="treeCost"></div>
+   </section>
+  </div>
+  <div class="treeNotice" id="treeNotice"></div>
+ </div>
+ <div id="treeModeRebuild" hidden>
+  <div class="treeSeqRow">
+   <label>前序 <input id="rebuildPre" placeholder="如 ABDCEFG" spellcheck="false"></label>
+   <label>中序 <input id="rebuildIn" placeholder="如 DBEAFCG" spellcheck="false"></label>
+   <label>后序 <input id="rebuildPost" placeholder="如 DEBFGCA" spellcheck="false"></label>
+   <button id="rebuildGo" class="outline" type="button">重建二叉树</button>
+   <button id="rebuildClear" class="soft" type="button">清空</button>
+  </div>
+  <div class="treeErr" id="rebuildErr" role="alert" hidden></div>
+  <div class="treeResult card">
+   <div class="panelhead"><h2><i data-ico="array"></i>重建结果</h2><span id="rebuildStatus"></span></div>
+   <svg id="treeBuildSvg" role="img" aria-label="重建出的二叉树"></svg>
+   <div class="treeOut" id="rebuildOut"><span class="lbl">层序</span><b id="rebuildLevel">—</b></div>
+  </div>
+  <div class="treeNotice" id="rebuildNotice"></div>
+ </div>
+</main>
+
  <section id="paging" hidden><iframe title="PAGE SHIFT 分页挑战" id="game"></iframe></section>
 </div>
 <dialog id="modal"><div class="dialoghead"><h2 id="dialogTitle"></h2><button id="dismiss" aria-label="关闭" class="plain"><i data-ico="x"></i></button></div><div id="dialogBody"></div></dialog>
@@ -1192,7 +1356,8 @@ const icons={
  history:'M3 4v6h6M3 10a9 9 0 1 1 2 8M12 7v5l4 2',
  code:'m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18',
  copy:'M9 9h12v12H9zM5 15H3V3h12v2',
- download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',x:'M6 6l12 12M6 18 18 6'
+ download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',x:'M6 6l12 12M6 18 18 6',
+ tree:'M12 3v6m0 0H6v5m6-5h6v5M6 14v3m12-3v3'
 };
 const icon=key=>`<svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="${icons[key]}"/></svg>`;
 document.querySelectorAll('[data-ico]').forEach(e=>e.outerHTML=icon(e.dataset.ico));
@@ -1514,6 +1679,430 @@ window.addEventListener('resize',fitPanels);
 new ResizeObserver(()=>{measure(); if(!inGame&&steps.length)go(pos,true)}).observe($('viewport'));
 prepare();
 
+})();
+</script>
+<script>
+
+/* ==================== 树实验模块 ==================== */
+(()=>{
+'use strict';
+const $t=id=>document.getElementById(id);
+const treeBinary="AGFzbQEAAAABFgRgA39/fwBgAn9/AGAAAX9gAn9/AX8CDgEDZW52BnJlcG9ydAAAAwcGAAAAAQIDBQMBAAEGCAF/AUGAgAQLBxoDBm1lbW9yeQIAB2FkZHJlc3MABQNydW4ABgwBAQrpCgapAgEEfyOAgICAAEEQayEDIAMkgICAgAAgAyAANgIMIAMgATYCCCADIAI2AgQCQAJAAkAgAygCCEEBTkEBcUUNACADKAIIIAMoAgRMQQFxDQELDAELIAMoAgghBEEDQQAgBBCAgICAAAJAIAMoAghBAXRBAU5BAXFFDQAgAygCCEEBdCADKAIETEEBcUUNACADKAIIQQF0IQVBBEEBIAUQgICAgAAgAygCDCADKAIIQQF0IAMoAgQQgYCAgAALIAMoAghBAXRBAWpBAU5BAXFFDQAgAygCCEEBdEEBaiADKAIETEEBcUUNACADKAIIQQF0QQFqIQZBBUECIAYQgICAgAAgAygCDCADKAIIQQF0QQFqIAMoAgQQgYCAgAALIANBEGokgICAgAAPC9YBAQR/I4CAgIAAQRBrIQMgAySAgICAACADIAA2AgwgAyABNgIIIAMgAjYCBAJAAkACQCADKAIIQQFOQQFxRQ0AIAMoAgggAygCBExBAXENAQsMAQsgAygCCEEBdCEEQQNBASAEEICAgIAAIAMoAgwgAygCCEEBdCADKAIEEIKAgIAAIAMoAgghBUEEQQAgBRCAgICAACADKAIIQQF0QQFqIQZBBUECIAYQgICAgAAgAygCDCADKAIIQQF0QQFqIAMoAgQQgoCAgAALIANBEGokgICAgAAPC9YBAQR/I4CAgIAAQRBrIQMgAySAgICAACADIAA2AgwgAyABNgIIIAMgAjYCBAJAAkACQCADKAIIQQFOQQFxRQ0AIAMoAgggAygCBExBAXENAQsMAQsgAygCCEEBdCEEQQNBASAEEICAgIAAIAMoAgwgAygCCEEBdCADKAIEEIOAgIAAIAMoAghBAXRBAWohBUEEQQIgBRCAgICAACADKAIMIAMoAghBAXRBAWogAygCBBCDgICAACADKAIIIQZBBUEAIAYQgICAgAALIANBEGokgICAgAAPC8cDAQt/I4CAgIAAQaAEayECIAIkgICAgAAgAiAANgKcBCACIAE2ApgEIAJBADYCDCACQQA2AggCQAJAIAIoApgEQQFIQQFxRQ0ADAELIAIoAgghAyACIANBAWo2AgggAkEQaiADQQJ0akEBNgIAQQRBA0EBEICAgIAAA0AgAigCDCACKAIIR0EBcUUNASACKAIMIQQgAiAEQQFqNgIMIAIgAkEQaiAEQQJ0aigCADYCBCACKAIEIQVBBkEFIAUQgICAgAAgAigCBCEGQQdBACAGEICAgIAAAkAgAigCBEEBdEEBTkEBcUUNACACKAIEQQF0IAIoApgETEEBcUUNACACKAIEQQF0IQcgAigCCCEIIAIgCEEBajYCCCACQRBqIAhBAnRqIAc2AgAgAigCBEEBdCEJQQhBAyAJEICAgIAACwJAIAIoAgRBAXRBAWpBAU5BAXFFDQAgAigCBEEBdEEBaiACKAKYBExBAXFFDQAgAigCBEEBdEEBaiEKIAIoAgghCyACIAtBAWo2AgggAkEQaiALQQJ0aiAKNgIAIAIoAgRBAXRBAWohDEEJQQQgDBCAgICAAAsMAAsLIAJBoARqJICAgIAADwsFAEEADwu8AQEHfyOAgICAAEEQayECIAIkgICAgAAgAiAANgIMIAIgATYCCCACKAIMIQMgA0EDSxoCQAJAAkACQAJAIAMOBAABAgMECyACKAIIIQRBgICAgABBASAEEIGAgIAADAMLIAIoAgghBUGAgICAAEEBIAUQgoCAgAAMAgsgAigCCCEGQYCAgIAAQQEgBhCDgICAAAwBCyACKAIIIQdBgICAgAAgBxCEgICAAAtBACEIIAJBEGokgICAgAAgCA8LC4cBAQBBAAuAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+const treeCodes={"pre": "void PreOrder(BiTree T) {\n  if (T != NULL) {\n    visit(T);              /* 访问根结点 */\n    PreOrder(T->lchild);   /* 递归遍历左子树 */\n    PreOrder(T->rchild);   /* 递归遍历右子树 */\n  }\n}", "in": "void InOrder(BiTree T) {\n  if (T != NULL) {\n    InOrder(T->lchild);    /* 递归遍历左子树 */\n    visit(T);              /* 访问根结点 */\n    InOrder(T->rchild);    /* 递归遍历右子树 */\n  }\n}", "post": "void PostOrder(BiTree T) {\n  if (T != NULL) {\n    PostOrder(T->lchild);  /* 递归遍历左子树 */\n    PostOrder(T->rchild);  /* 递归遍历右子树 */\n    visit(T);              /* 访问根结点 */\n  }\n}", "level": "void LevelOrder(BiTree T) {\n  InitQueue(Q);            /* 初始化辅助队列 */\n  BiTree p;\n  EnQueue(Q, T);           /* 根结点入队 */\n  while (!IsEmpty(Q)) {\n    DeQueue(Q, p);         /* 队头结点出队 */\n    visit(p);              /* 访问出队结点 */\n    if (p->lchild != NULL)\n      EnQueue(Q, p->lchild); /* 左孩子入队 */\n    if (p->rchild != NULL)\n      EnQueue(Q, p->rchild); /* 右孩子入队 */\n  }\n}"};
+const treeNames={pre:'前序遍历',in:'中序遍历',post:'后序遍历',level:'层序遍历'};
+const treeEnglish={pre:'Pre-order',in:'In-order',post:'Post-order',level:'Level-order'};
+const treeWhy={
+ pre:'先访问根，再递归左子树，最后递归右子树。根结点一定出现在序列最前面。',
+ in:'先递归左子树，再访问根，最后递归右子树。根结点把序列分成左子树和右子树两段。',
+ post:'先递归左子树，再递归右子树，最后访问根。根结点一定出现在序列最后面。',
+ level:'按层从上到下、同层从左到右访问。用队列保存待访问结点，出队时访问并把孩子入队。'
+};
+const treeLines={
+ pre:[3,4,5],in:[3,4,5],post:[3,4,5],level:[4,6,7,8,9]
+};
+// 输入解析：层序序列，# 表示空
+function parseTree(raw){
+ const s=raw.trim().replace(/[,，、;；]+/g,' ');
+ if(!s)throw Error('请输入层序序列。');
+ const list=s.split(/\s+/);
+ if(list.length>63)throw Error('最多 63 个结点。');
+ if(list[0]==='#')throw Error('根结点不能为空。');
+ const seen=new Set();
+ return list.map((x,i)=>{
+  if(x==='#')return null;
+  if(!/^[A-Za-z0-9]$/.test(x))throw Error(`第 ${i+1} 项「${x}」无效，请用单个字母或数字，空结点用 #。`);
+  if(seen.has(x))throw Error(`结点「${x}」重复。`);
+  seen.add(x);return x;
+ });
+}
+// 层序 → 结点表（1-based，left=2i, right=2i+1）
+function buildNodes(arr){
+ const nodes=[];  // nodes[i] = {label, left, right, depth, x}
+ for(let i=1;i<=arr.length;i++){
+  if(arr[i-1]===null)continue;
+  nodes[i]={label:arr[i-1],left:2*i,right:2*i+1,depth:Math.floor(Math.log2(i))};
+ }
+ return nodes;
+}
+// SVG 布局：按层均分
+function layoutTree(nodes,n){
+ const W=900,H=360,pad=40;
+ const maxDepth=Math.floor(Math.log2(Math.max(1,n)));
+ const depthCount={};
+ for(let i=1;i<=n;i++)if(nodes[i])depthCount[nodes[i].depth]=(depthCount[nodes[i].depth]||0)+1;
+ const depthSeen={};
+ for(let i=1;i<=n;i++){
+  if(!nodes[i])continue;
+  const d=nodes[i].depth,cnt=depthCount[d],k=depthSeen[d]||0;
+  nodes[i].x=cnt===1?W/2:pad+(W-2*pad)*(k+0.5)/cnt;
+  nodes[i].y=36+(H-70)*(maxDepth?d/maxDepth:0);
+  depthSeen[d]=k+1;
+ }
+ return {W,H};
+}
+let treeArr=[],treeNodes=[],treeN=0,treeMode='pre';
+let tSteps=[],tPos=0,tTimer=null,tPlaying=false,tRecordRows=[];
+let treeApi=null;
+function treeWasm(){
+ if(treeApi)return treeApi;
+ const bin=new WebAssembly.Module(Uint8Array.from(atob(treeBinary),s=>s.charCodeAt(0)));
+ const inst=new WebAssembly.Instance(bin,{env:{report:(line,tag,node)=>{
+  treeReport(line,tag,node);
+ }}});
+ treeApi=inst.exports;return treeApi;
+}
+let tCollector=null;
+function treeReport(line,tag,node){
+ if(tCollector)tCollector(line,tag,node);
+}
+// 执行遍历，收集事件
+function collectEvents(mode,n){
+ const api=treeWasm();
+ const mem=new Int8Array(api.memory.buffer,0,128);
+ for(let i=1;i<=n;i++)mem[i]=treeArr[i-1]?treeArr[i-1].charCodeAt(0):0;
+ const events=[];
+ tCollector=(line,tag,node)=>events.push({line,tag,node});
+ const id={pre:0,in:1,post:2,level:3}[mode];
+ api.run(id,n);
+ tCollector=null;
+ return events;
+}
+// 事件 → 步骤快照
+function buildSteps(mode,n){
+ const ev=collectEvents(mode,n);
+ const steps=[],visited=[],queue=[];
+ let line=1;
+ const push=(o)=>{
+  steps.push({
+   focus:o.focus||[],visited:[...visited],queue:[...queue],
+   vars:o.vars||{},line:o.line||line,type:o.type||'',
+   label:o.label||'',why:o.why||'',seq:o.seq!==undefined?o.seq:[...visited]
+  });
+ };
+ push({type:'开始',label:`${treeNames[mode]}`,why:treeWhy[mode],line:treeLines[mode][0],vars:{n}});
+ for(const e of ev){
+  const node=e.node,valid=node>=1&&node<=n&&treeArr[node-1];
+  const ch=valid?treeArr[node-1]:'∅';
+  if(e.tag===0){
+   if(!valid)continue;
+   visited.push(ch);
+   push({type:'访问',focus:[node],label:`visit(${ch})`,
+    why:`访问结点 ${ch}，加入遍历序列第 ${visited.length} 位。`,
+    line:e.line,vars:{i:node,seq:visited.join('')}});
+  }else if(e.tag===1){
+   if(!valid)continue;
+   push({type:'进入左',focus:[node],label:`递归左子树 → ${ch}`,
+    why:`进入结点 ${ch} 的左子树继续递归。`,line:e.line,vars:{i:node}});
+  }else if(e.tag===2){
+   if(!valid)continue;
+   push({type:'进入右',focus:[node],label:`递归右子树 → ${ch}`,
+    why:`进入结点 ${ch} 的右子树继续递归。`,line:e.line,vars:{i:node}});
+  }else if(e.tag===3){
+   if(!valid)continue;
+   queue.push(ch);
+   push({type:'入队',focus:[node],label:`EnQueue(${ch})`,
+    why:`左孩子 ${ch} 入队，等待后续访问。`,line:e.line,vars:{i:node,q:queue.join('')}});
+  }else if(e.tag===4){
+   if(!valid)continue;
+   queue.push(ch);
+   push({type:'入队',focus:[node],label:`EnQueue(${ch})`,
+    why:`右孩子 ${ch} 入队，等待后续访问。`,line:e.line,vars:{i:node,q:queue.join('')}});
+  }else if(e.tag===5){
+   if(!valid)continue;
+   const out=queue.shift();
+   push({type:'出队',focus:[node],label:`DeQueue(${ch})`,
+    why:`队头结点 ${ch} 出队，准备访问。`,line:e.line,vars:{i:node,q:queue.join('')}});
+  }
+ }
+ push({type:'完成',label:`序列 ${visited.join('')}`,why:`遍历结束，共访问 ${visited.length} 个结点。`,
+  line:treeLines[mode].at(-1),vars:{n}});
+ return steps;
+}
+// ---------- 渲染 ----------
+function renderTreeSvg(step,instant){
+ const svg=$t('treeSvg');
+ const {W,H}=layoutTree(treeNodes,treeN);
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ let edges='',nodes='';
+ for(let i=1;i<=treeN;i++){
+  const nd=treeNodes[i];if(!nd)continue;
+  for(const [c,side] of [[nd.left,'l'],[nd.right,'r']]){
+   if(c<=treeN&&treeNodes[c]){
+    const lit=step&&(step.focus.includes(i)||step.focus.includes(c));
+    edges+=`<path class="tedge${lit?' lit':''}" d="M${nd.x},${nd.y} L${treeNodes[c].x},${treeNodes[c].y}"/>`;
+   }
+  }
+ }
+ for(let i=1;i<=treeN;i++){
+  const nd=treeNodes[i];
+  if(!nd)continue;
+  let cls='';
+  if(step){
+   if(step.focus.includes(i))cls='focus';
+   else if(step.visited.includes(nd.label))cls='done';
+   else if(step.queue.includes(nd.label))cls='queued';
+  }
+  nodes+=`<g class="tnode ${cls}" data-node="${i}"><title>A[${i}] = ${nd.label}</title><circle cx="${nd.x}" cy="${nd.y}" r="17"/><text x="${nd.x}" y="${nd.y}">${nd.label}</text></g>`;
+ }
+ // 层序队列指示
+ svg.innerHTML=edges+nodes;
+}
+function treeControls(){
+ $t('treePrev').disabled=tPos===0;$t('treeNext').disabled=tPos===tSteps.length-1;
+ $t('treePlay').innerHTML=tPlaying?'⏸ 暂停':tPos===tSteps.length-1?'▶ 重新播放':'▶ '+(tPos?'继续演示':'自动演示');
+}
+function treeGo(index,instant=false){
+ tPos=Math.max(0,Math.min(index,tSteps.length-1));
+ const s=tSteps[tPos];
+ if(tPos===tSteps.length-1)treeStop();
+ renderTreeSvg(s,instant);
+ $t('treeCount').textContent=s.visited.length;
+ $t('treeQ').textContent=s.queue.length;
+ $t('treeSeq').textContent=s.visited.length?s.visited.join(''):'—';
+ $t('treeKind').textContent=s.type;
+ $t('treeExpr').textContent=s.label;
+ $t('treeWhy').textContent=s.why;
+ $t('treeNarration').dataset.theme=/访问|完成/.test(s.type)?'done':/入队|出队/.test(s.type)?'move':'hot';
+ $t('treeSeek').value=tPos+1;
+ $t('treeSeek').style.setProperty('--at',(tPos/(tSteps.length-1)*100)+'%');
+ $t('treeProgress').innerHTML=`<b>${tPos+1}</b> / ${tSteps.length} 步`;
+ $t('treeRoundLabel').textContent=`第 ${tPos+1} / ${tSteps.length} 步`;
+ $t('treeWatch').innerHTML=Object.entries(s.vars).map(([k,v])=>`<span>${k} = <b>${v}</b></span>`).join('');
+ // 队列可视化
+ const q=s.queue;
+ $t('treeQueue').innerHTML=q.length
+  ?`<span class="qhead">队列</span><div class="qbox">${q.map(x=>`<span class="qitem">${x}</span>`).join('')}</div><span>队头 → 队尾</span>`
+  :`<span class="qhead">队列</span><span style="color:#a4a8b0">空</span>`;
+ // 代码高亮
+ const src=$t('treeSource');
+ src.querySelector('.active')?.classList.remove('active');
+ const ln=src.querySelector(`[data-n="${s.line}"]`);
+ if(ln){ln.classList.add('active');}
+ // 记录
+ const rec=tRecordRows[tPos];
+ if(rec){
+  const prev=$t('treeRecords').querySelector('.selected');
+  if(prev){prev.classList.remove('selected');prev.removeAttribute('aria-current')}
+  rec.classList.add('selected');rec.setAttribute('aria-current','step');
+ }
+ treeControls();
+}
+function treeStop(){clearTimeout(tTimer);tPlaying=false;treeControls()}
+function treeSchedule(){clearTimeout(tTimer);if(tPlaying)tTimer=setTimeout(()=>{treeGo(tPos+1);treeSchedule()},900/Number($t('treeSpeed').value))}
+function treePlay(){
+ if(tPlaying){treeStop();return}
+ if(tPos===tSteps.length-1)treeGo(0,true);
+ tPlaying=true;treeControls();treeSchedule();
+}
+function treePrepare(){
+ treeStop();
+ const raw=$t('treeValues').value;
+ try{
+  treeArr=parseTree(raw);
+  treeN=treeArr.length;
+  treeNodes=buildNodes(treeArr);
+  tSteps=buildSteps(treeMode,treeN);
+  tPos=0;
+  // 代码
+  const lines=treeCodes[treeMode].split('\n');
+  $t('treeSource').innerHTML='<div class="codeblock">'+lines.map((s,i)=>`<span class="line" data-n="${i+1}">${s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>`).join('')+'</div>';
+  $t('treeRecords').innerHTML=tSteps.map((s,i)=>`<button data-at="${i}" class="record"><b>${String(i+1).padStart(2,'0')}</b><span class="tag ${/访问|完成/.test(s.type)?'done':/入队|出队/.test(s.type)?'move':''}">${s.type}</span><span class="desc">${s.label||s.why}</span></button>`).join('');
+  tRecordRows=$t('treeRecords').querySelectorAll('.record');
+  $t('treeTotalSteps').textContent=`共 ${tSteps.length} 步`;
+  $t('treeSeek').max=tSteps.length;
+  $t('treeTitle').textContent=treeNames[treeMode];
+  $t('treeEnglish').textContent=treeEnglish[treeMode];
+  if($t('treeLab').classList.contains('on'))document.title=treeNames[treeMode]+' · 算法实验室';
+  $t('treeCost').innerHTML=`<span>时间 <b>O(n)</b></span><span>空间 <b>O(h)</b></span><span>${treeMode==='level'?'队列 O(w)':'递归栈 O(h)'}</span>`;
+  $t('treeNotice').innerHTML=treeMode==='level'
+   ?`<b>层序遍历</b>使用队列实现：根入队，队头出队后访问，再把它的左右孩子依次入队。队列的先进先出保证了同层结点从左到右被访问。`
+   :treeMode==='pre'
+   ?`<b>前序遍历</b>的第一个元素一定是根。所以 <b>前序 + 中序</b> 可以唯一确定一棵二叉树：先在前序里取根，再到中序里定位根，左边是左子树，右边是右子树，递归下去。`
+   :treeMode==='in'
+   ?`<b>中序遍历</b>中，根结点把序列切成两段：左边全是左子树的结点，右边全是右子树的结点。这是三序互推的关键。`
+   :`<b>后序遍历</b>的最后一个元素一定是根。所以 <b>后序 + 中序</b> 也能唯一确定一棵二叉树。注意：<b>前序 + 后序</b>不能唯一确定，因为无法区分只有一个孩子时它是左孩子还是右孩子。`;
+  treeGo(0,true);
+ }catch(e){
+  $t('treeNotice').innerHTML=`<span style="color:#b44824">${e.message}</span>`;
+ }
+}
+// ---------- 三序互推 ----------
+function rebuildFrom(pre,inOrd,post){
+ // 返回 {level:[], nodes:[], error:null}
+ try{
+  if(pre&&inOrd){
+   if(pre.length!==inOrd.length)throw Error('前序和中序长度不一致。');
+   if(new Set(pre).size!==pre.length)throw Error('前序中有重复字符。');
+   if(pre.split('').sort().join('')!==inOrd.split('').sort().join(''))throw Error('前序和中序的字符集合不一致。');
+   const build=(pS,pE,iS,iE)=>{
+    if(pS>pE)return null;
+    const root=pre[pS];
+    const k=inOrd.indexOf(root,iS);
+    if(k<0||k>iE)throw Error(`无法在中序中找到根 ${root}。`);
+    const leftLen=k-iS;
+    return {label:root,left:build(pS+1,pS+leftLen,iS,k-1),right:build(pS+leftLen+1,pE,k+1,iE)};
+   };
+   const root=build(0,pre.length-1,0,inOrd.length-1);
+   return {root,mode:'pre+in'};
+  }
+  if(post&&inOrd){
+   if(post.length!==inOrd.length)throw Error('后序和中序长度不一致。');
+   const build=(pS,pE,iS,iE)=>{
+    if(pS>pE)return null;
+    const root=post[pE];
+    const k=inOrd.indexOf(root,iS);
+    if(k<0||k>iE)throw Error(`无法在中序中找到根 ${root}。`);
+    const leftLen=k-iS;
+    return {label:root,left:build(pS,pS+leftLen-1,iS,k-1),right:build(pS+leftLen,pE-1,k+1,iE)};
+   };
+   const root=build(0,post.length-1,0,inOrd.length-1);
+   return {root,mode:'post+in'};
+  }
+  throw Error('请至少填写「前序+中序」或「后序+中序」两组序列。');
+ }catch(e){return {error:e.message}}
+}
+function treeToLevel(root){
+ if(!root)return [];
+ const out=[],q=[root];
+ while(q.length){
+  const n=q.shift();
+  if(n){out.push(n.label);q.push(n.left);q.push(n.right)}
+  else out.push('#');
+ }
+ while(out.length&&out.at(-1)==='#')out.pop();
+ return out;
+}
+function drawBuiltTree(root){
+ const svg=$t('treeBuildSvg');
+ if(!root){svg.innerHTML='';return}
+ // 先算层序宽度
+ const level=treeToLevel(root);
+ const n=level.length;
+ const nodes=[];
+ const build=(nd,i)=>{if(!nd||i>n)return;nodes[i]=nd;build(nd.left,2*i);build(nd.right,2*i+1)};
+ build(root,1);
+ const maxDepth=Math.max(...nodes.filter(Boolean).map((_,i)=>Math.floor(Math.log2(i))));
+ const W=760,H=240,pad=36;
+ const depthCount={};for(let i=1;i<=n;i++)if(nodes[i])depthCount[Math.floor(Math.log2(i))]=(depthCount[Math.floor(Math.log2(i))]||0)+1;
+ const seen={};let edges='',circles='';
+ for(let i=1;i<=n;i++){
+  const nd=nodes[i];if(!nd)continue;
+  const d=Math.floor(Math.log2(i)),cnt=depthCount[d],k=seen[d]||0;
+  const x=cnt===1?W/2:pad+(W-2*pad)*(k+0.5)/cnt;
+  const y=34+(H-64)*(maxDepth?d/maxDepth:0);
+  nd._x=x;nd._y=y;seen[d]=k+1;
+ }
+ for(let i=1;i<=n;i++){
+  const nd=nodes[i];if(!nd)continue;
+  for(const c of [2*i,2*i+1])if(c<=n&&nodes[c])
+   edges+=`<path class="tedge" d="M${nd._x},${nd._y} L${nodes[c]._x},${nodes[c]._y}"/>`;
+ }
+ for(let i=1;i<=n;i++){
+  const nd=nodes[i];if(!nd)continue;
+  circles+=`<g class="tnode done"><circle cx="${nd._x}" cy="${nd._y}" r="16"/><text x="${nd._x}" y="${nd._y}">${nd.label}</text></g>`;
+ }
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ svg.innerHTML=edges+circles;
+}
+function rebuildGo(){
+ const pre=$t('rebuildPre').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+ const inO=$t('rebuildIn').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+ const post=$t('rebuildPost').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+ $t('rebuildErr').hidden=true;
+ const r=rebuildFrom(pre,inO,post);
+ if(r.error){$t('rebuildErr').textContent=r.error;$t('rebuildErr').hidden=false;
+  $t('rebuildStatus').textContent='失败';$t('treeBuildSvg').innerHTML='';$t('rebuildLevel').textContent='—';return}
+ drawBuiltTree(r.root);
+ const lv=treeToLevel(r.root);
+ $t('rebuildLevel').textContent=lv.join(' ');
+ $t('rebuildStatus').textContent=r.mode==='pre+in'?'前序 + 中序':'后序 + 中序';
+ $t('rebuildNotice').innerHTML=`<b>${r.mode==='pre+in'?'前序':'后序'} + 中序</b>唯一确定二叉树。重建结果的层序为 <code>${lv.join(' ')}</code>。可以把它填回「遍历演示」的输入框验证。`;
+}
+// ---------- 绑定 ----------
+function initTree(){
+ document.querySelectorAll('[data-tree]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-tree]').forEach(x=>x.classList.toggle('on',x===b));
+  treeMode=b.dataset.tree;treePrepare();
+ });
+ $t('treeEditor').onsubmit=e=>{e.preventDefault();treePrepare()};
+ $t('treePlay').onclick=treePlay;
+ $t('treeRestart').onclick=()=>{treeStop();treeGo(0)};
+ $t('treePrev').onclick=()=>{treeStop();treeGo(tPos-1)};
+ $t('treeNext').onclick=()=>{treeStop();treeGo(tPos+1)};
+ $t('treeSeek').oninput=e=>{treeStop();treeGo(Number(e.target.value)-1)};
+ $t('treeRecords').onclick=e=>{const b=e.target.closest('[data-at]');if(b){treeStop();treeGo(+b.dataset.at)}};
+ $t('treeSpeed').onchange=treeSchedule;
+ $t('treeSpeed2').onchange=e=>{$t('treeSpeed').value=e.target.value;treeSchedule()};
+ $t('treeCopy').onclick=async()=>{
+  const code=treeCodes[treeMode];
+  try{await navigator.clipboard.writeText(code);toast('已复制遍历代码')}
+  catch{toast('复制失败，请手动选择代码')}
+ };
+ $t('treeExplain').onclick=()=>{
+  dialog(treeNames[treeMode],`<p>${treeWhy[treeMode]}</p>
+   <p><b>实现要点</b>　${treeMode==='level'?'用队列保存待访问结点，出队即访问，再把左右孩子入队。':'用递归实现，先处理左子树还是右子树、什么时候访问根，决定了遍历顺序。'}</p>
+   <p><b>三序互推</b>　前序+中序、后序+中序都能唯一确定一棵二叉树；前序+后序不能。详见「三序互推」标签页。</p>`);
+ };
+ $t('tabTraverse').onclick=()=>{
+  $t('tabTraverse').classList.add('on');$t('tabRebuild').classList.remove('on');
+  $t('tabTraverse').setAttribute('aria-selected','true');$t('tabRebuild').setAttribute('aria-selected','false');
+  $t('treeModeTraverse').hidden=false;$t('treeModeRebuild').hidden=true;
+ };
+ $t('tabRebuild').onclick=()=>{
+  $t('tabRebuild').classList.add('on');$t('tabTraverse').classList.remove('on');
+  $t('tabRebuild').setAttribute('aria-selected','true');$t('tabTraverse').setAttribute('aria-selected','false');
+  $t('treeModeRebuild').hidden=false;$t('treeModeTraverse').hidden=true;
+ };
+ $t('rebuildGo').onclick=rebuildGo;
+ $t('rebuildClear').onclick=()=>{
+  $t('rebuildPre').value='';$t('rebuildIn').value='';$t('rebuildPost').value='';
+  $t('rebuildErr').hidden=true;$t('rebuildStatus').textContent='';
+  $t('treeBuildSvg').innerHTML='';$t('rebuildLevel').textContent='—';$t('rebuildNotice').innerHTML='';
+ };
+ $t('treeValues').value='A B C # D # E';
+ treePrepare();
+}
+window.__initTree=initTree;window.__treeDebug=()=>({treeArr,treeN,treeNodes:treeNodes.filter(Boolean).map(n=>n.label)});
+})();
+
+window.__initTree();
+// 侧栏切换：排序 ↔ 树
+(function(){
+ const link=document.getElementById('treeLink');
+ if(!link)return;
+ link.addEventListener('click',()=>{
+  const sort=document.getElementById('sortLab');
+  const tree=document.getElementById('treeLab');
+  const paging=document.getElementById('paging');
+  const isTree=!tree.classList.contains('on');
+  // 退出分页
+  if(paging&&!paging.hidden){
+   const game=document.getElementById('game');
+   if(game)game.removeAttribute('srcdoc');
+   paging.hidden=true;
+  }
+  if(isTree){
+   tree.classList.add('on');sort.classList.add('off');
+   link.classList.add('active');link.setAttribute('aria-pressed','true');
+   document.querySelectorAll('[data-algo]').forEach(n=>{n.classList.remove('active');n.setAttribute('aria-pressed','false')});
+   document.getElementById('pageLink').classList.remove('active');
+   document.title='二叉树遍历 · 算法实验室';
+  }else{
+   tree.classList.remove('on');sort.classList.remove('off');
+   link.classList.remove('active');link.setAttribute('aria-pressed','false');
+   document.title=document.getElementById('algoTitle').textContent+' · 算法实验室';
+  }
+  window.scrollTo(0,0);
+ });
+ // 排序导航点击时退出树模式
+ document.getElementById('algoNav').addEventListener('click',()=>{
+  const tree=document.getElementById('treeLab');
+  if(tree.classList.contains('on')){
+   tree.classList.remove('on');
+   document.getElementById('sortLab').classList.remove('off');
+   link.classList.remove('active');link.setAttribute('aria-pressed','false');
+  }
+ });
 })();
 </script>
 </body>
