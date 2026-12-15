@@ -105,7 +105,7 @@ h1{font-size:27px;letter-spacing:-.6px}
 .roundPicker .ico{width:13px;height:13px}
 .roundPicker:focus-within{outline:2px solid #3b82f6;outline-offset:2px}
 #roundSelect{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-:is(#seek,#treeSeek){min-width:0}
+:is(#seek,#treeSeek,#treeWidth){min-width:0}
 :is(#records,#treeRecords) .roundHead{position:sticky;top:0;z-index:1;width:100%;background:#fff;color:#6d727e;gap:12px;justify-content:flex-start;font-size:12px;border-radius:0;padding:0 12px;height:35px;box-shadow:0 1px 0 #eef0f3;margin-bottom:3px;font-variant-numeric:tabular-nums}
 :is(#records,#treeRecords) .roundHead:hover{background:#f7f8fa}
 .roundHead strong{font-size:13px;font-weight:600;color:#292d33}
@@ -114,11 +114,11 @@ h1{font-size:27px;letter-spacing:-.6px}
 .roundGroup+.roundGroup{border-top:1px solid #ebecef;margin-top:5px}
 :is(#records,#treeRecords) .record{scroll-margin-top:38px}
 @media(max-width:420px){:is(#records,#treeRecords) .roundHead{gap:8px;padding:0 9px}.roundPicker{font-size:11px;gap:2px;padding:4px}}
-:is(#seek,#treeSeek){width:100%;margin:0;appearance:none;cursor:pointer;background:transparent;height:18px}
-:is(#seek,#treeSeek)::-webkit-slider-runnable-track{height:4px;border-radius:6px;background:linear-gradient(to right,#212224 var(--at),#e9eaed var(--at))}
-:is(#seek,#treeSeek)::-webkit-slider-thumb{appearance:none;background:#fff;border:2px solid #232427;width:13px;height:13px;border-radius:50%;margin-top:-4.5px;box-shadow:0 1px 3px #0002}
-:is(#seek,#treeSeek)::-moz-range-track{height:4px;background:#e9eaed}
-:is(#seek,#treeSeek)::-moz-range-progress{height:4px;background:#222}
+:is(#seek,#treeSeek,#treeWidth){width:100%;margin:0;appearance:none;cursor:pointer;background:transparent;height:18px}
+:is(#seek,#treeSeek,#treeWidth)::-webkit-slider-runnable-track{height:4px;border-radius:6px;background:linear-gradient(to right,#212224 var(--at),#e9eaed var(--at))}
+:is(#seek,#treeSeek,#treeWidth)::-webkit-slider-thumb{appearance:none;background:#fff;border:2px solid #232427;width:13px;height:13px;border-radius:50%;margin-top:-4.5px;box-shadow:0 1px 3px #0002}
+:is(#seek,#treeSeek,#treeWidth)::-moz-range-track{height:4px;background:#e9eaed}
+:is(#seek,#treeSeek,#treeWidth)::-moz-range-progress{height:4px;background:#222}
 :is(#progress,#treeProgress){white-space:nowrap;color:#737780;font-size:12px;font-variant-numeric:tabular-nums}
 :is(#progress,#treeProgress) b{color:#242528;font-weight:600}
 .controls{display:grid;grid-template-columns:1fr auto 1fr}
@@ -440,8 +440,31 @@ select+svg{transition:transform .16s ease,color .16s ease}
 #treeModes{margin:0 14px 0 auto}
 #treeApply{padding:5px 10px;font-size:13px;background:#f2f3f5;border-radius:6px}
 #treeApply:hover{background:#e6e8ec}
-.treeStage{overflow:auto hidden;scrollbar-width:thin;overscroll-behavior-inline:contain}
+#treeLab.wideTree{max-width:1840px}
+#treeLab.wideTree #rebuildBody{grid-template-columns:minmax(0,1fr);gap:6px}
+#treeLab.wideTree #rebuildBody .treeStage{border:0}
+#treeLab.wideTree #rebuildInputs{gap:2px}
+#treeLab.wideTree #rebuildInputs .answerRow{border:0;padding-top:0}
+.treeStage{min-width:0;overflow:auto hidden;scrollbar-width:thin;overscroll-behavior-inline:contain}
 .treeStage svg{display:block;margin:auto}
+.treeStage.pan{cursor:grab;user-select:none}
+.treeStage.pan.dragging{cursor:grabbing}
+.treeStage.pan .tnode{cursor:inherit}
+#treeWidthBar{display:flex;align-items:center;justify-content:center;gap:5px;margin:0 0 9px;color:var(--sub);font-size:12px}
+#treeWidthBar label,#treeFit{white-space:nowrap}
+#treeWidthBar .ico{width:15px;height:15px}
+#treeWidthBar .plain{width:28px;height:28px}
+#treeWidthBar .plain:disabled{color:#b6bac3}
+#treeWidth{width:135px;min-width:0;height:24px}
+#treeWidthText{font:12px var(--mono);min-width:4ch;text-align:right;color:#454a52}
+#treeFit{height:28px;padding:0 9px;gap:5px;border:1px solid var(--line);border-radius:8px;margin-left:6px;color:#474b54}
+@media(max-width:520px){
+ #treeWidthBar{gap:2px}
+ #treeWidthBar label{font-size:11px}
+ #treeWidth{width:110px}
+ #treeFit{padding:0 6px;margin-left:4px}
+ #treeFit .ico{display:none}
+}
 .comment{color:#74806f}
 .tnode{cursor:default}
 .tnode circle{fill:#fff;stroke:#c3cad6;stroke-width:1.5;transition:fill .18s,stroke .18s}
@@ -461,6 +484,17 @@ select+svg{transition:transform .16s ease,color .16s ease}
 .treeOut,.treeQueue{color:var(--sub);font-size:13px;white-space:nowrap;min-height:27px}
 .treeOut b,.treeQueue b{font:600 14px var(--mono);color:var(--text);letter-spacing:0;overflow:auto hidden;scrollbar-width:thin}
 .treeQueue b{color:#ab590d}
+.treeOut b,.treeQueue b{min-width:0}
+#treeLab.wideTree .treeData{flex-direction:column;align-items:stretch;gap:3px}
+#treeLab.wideTree .treeOut b,#treeLab.wideTree .treeQueue b{
+ white-space:normal;overflow-wrap:anywhere;line-height:1.5;overflow:visible;font-size:13px
+}
+@media(min-width:751px){
+ #treeLab.wideTree #rebuildInputs .parts{flex-wrap:wrap;overflow:visible}
+ #treeLab.wideTree #rebuildInputs .parts span,#treeLab.wideTree #rebuildAnswer{
+  white-space:normal;overflow-wrap:anywhere;font-size:13px
+ }
+}
 #treeRecords{padding-top:5px}
 #treeNarration strong{max-width:100%;overflow-wrap:anywhere}
 #rebuildTools,#rebuildForm{display:grid;gap:12px;align-items:center;margin-bottom:12px}
@@ -638,6 +672,14 @@ select+svg{transition:transform .16s ease,color .16s ease}
      <div class="treeStage" tabindex="0" aria-label="逐步重建的二叉树"><svg id="treeBuildSvg" role="img" aria-label="当前二叉树"></svg></div>
     </div>
     <div id="rebuildResult" class="treeOut" hidden>层序存储 <b id="rebuildLevel"></b></div>
+   </div>
+   <div id="treeWidthBar" role="group" aria-label="调整树图宽度">
+    <label for="treeWidth">树图宽度</label>
+    <button class="plain" id="treeNarrow" title="缩小树图" aria-label="缩小树图"><i data-ico="minus"></i></button>
+    <input type="range" id="treeWidth" min="50" max="250" step="5" value="100">
+    <button class="plain" id="treeWiden" title="放大树图" aria-label="放大树图"><i data-ico="plus"></i></button>
+    <output id="treeWidthText" for="treeWidth">100%</output>
+    <button id="treeFit" title="恢复自动宽度，显示整棵树"><i data-ico="fit"></i>适应宽度</button>
    </div>
    <div class="narration" id="treeNarration" aria-live="polite"><span id="treeKind"></span><strong id="treeExpr"></strong><span id="treeWhy"></span></div>
    <div class="seek"><input id="treeSeek" type="range" min="1" max="2" value="1" aria-label="跳转步骤"><label for="treeSeek" id="treeProgress"></label></div>
@@ -1363,6 +1405,7 @@ function trace(id,input,language){
 }
 const $ = id => document.getElementById(id);
 const icons={
+ fit:'M3 5v14M21 5v14M6 12h12M9 9l-3 3 3 3M15 9l3 3-3 3',
  zoom:'M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5',panel:'M4 3.5h16a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1M9 4v16',
  bubbleSort:'M11 15.5a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0 M21 8a5 5 0 1 1-10 0 5 5 0 0 1 10 0M20 18.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0',
  quickSort:'M14 2 4 14h7l-1 8 10-13h-7z',
@@ -1707,9 +1750,10 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){closeMenu();return}
  if(inGame||e.target.closest('input,textarea,select'))return;
  if(e.key==='?'){$('help').click();return}
- if(e.code==='Space'&&e.target.tagName==='BUTTON'&&e.target.closest('#sidebar,.langSwitch,.treeSwitch,#treeExplain,#treeEditor,#rebuildForm,#rebuildTools,#rebuildPlot,.panelhead'))return;
+ if(e.code==='Space'&&e.target.tagName==='BUTTON'&&e.target.closest('#sidebar,.langSwitch,.treeSwitch,#treeExplain,#treeEditor,#rebuildForm,#rebuildTools,#rebuildPlot,#treeWidthBar,.panelhead'))return;
  if(!$('treeLab').hidden){
   if($('treeLesson').hidden)return;
+  if(e.target.closest('.treeStage.pan')&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
   const keys={ArrowLeft:'treePrev',ArrowRight:'treeNext',Home:'treeRestart',' ':'treePlay'};
   if(e.key==='End'){e.preventDefault();treeStop();treeGo(tSteps.length-1)}
   else if(Object.hasOwn(keys,e.key)){e.preventDefault();$(keys[e.key]).click()}
@@ -1795,20 +1839,70 @@ function buildNodes(arr){
  }
  return nodes;
 }
-// 按完整层序下标保留空位，单个孩子也能区分左右。
+// 100% 在当前容器内展示全树。只压缩拥挤的层级，保留稀疏树的左右方向。
 function layoutTree(nodes,svg){
- const depth=nodes.at(-1).depth,slots=2**depth;
- const available=svg.parentElement.clientWidth;
- const width=Math.max(48*slots,Math.min(available,Math.max(620,slots*82)));
- const gap=Math.max(52,Math.min(74,(innerHeight*.23-48)/Math.max(1,depth)));
+ const stage=svg.parentElement,depth=nodes.at(-1).depth,slots=2**depth;
+ const base=Math.min(stage.clientWidth,Math.max(620,slots*82));
+ const lesson=activeLesson(),slider=$('treeWidth');
+ // 窄屏上也能拉到每个末层位置至少 48 px，放大上限取 25% 的整倍数。
+ const max=Math.max(250,Math.ceil(slots*48/base*4)*25);
+ const scale=lesson.width=Math.min(max,lesson.width??100);
+ slider.max=max;
+ slider.value=scale;
+ slider.setAttribute('aria-valuetext',scale+'%');
+ slider.style.setProperty('--at',(scale-slider.min)/(max-slider.min)*100+'%');
+ if($('treeWidthText').value!==scale+'%')$('treeWidthText').value=scale+'%';
+ $('treeNarrow').disabled=scale<=Number(slider.min);
+ $('treeWiden').disabled=scale>=max;
+ const width=Math.round(base*scale/100);
+ const gap=Math.max(46,Math.min(74,(innerHeight*.23-48)/Math.max(1,depth)));
  const height=Math.max(155,48+depth*gap);
+ // 每层用最小实际间隔决定圆和文字的大小。预留两侧描边，避免边缘节点被裁掉。
+ const previous=[],spacing=[];
  nodes.forEach((node,i)=>{
-  const cells=2**node.depth;
-  node.x=width*(i-cells+.5)/cells;
-  node.y=height/2+(node.depth-depth/2)*gap;
+  const d=node.depth;
+  if(previous[d])spacing[d]=Math.min(spacing[d]??Infinity,i-previous[d]);
+  previous[d]=i;
+ });
+ const span=slots===1?width:Math.min(width,(width-44)*slots/(slots-1));
+ nodes.forEach((node,i)=>{
+  const d=node.depth,cells=2**d;
+  node.x=width/2+span*((i-cells+.5)/cells-.5);
+  node.y=height/2+(d-depth/2)*gap;
+  node.r=Math.min(18,span*(spacing[d]??cells)/cells*.39);
  });
  svg.setAttribute('width',width);
  svg.setAttribute('height',height);
+ stage.classList.toggle('pan',width>stage.clientWidth);
+ stage.title=width>stage.clientWidth?'左右拖动查看树图，或点击「适应宽度」显示全树':'';
+}
+function initTreeWidth(){
+ const slider=$('treeWidth');
+ const setWidth=value=>{
+  const lesson=activeLesson();
+  slider.value=value;
+  lesson.width=slider.valueAsNumber;
+  const nodes=isRebuild()?derivation.nodes:treeNodes;
+  drawTree($(isRebuild()?'treeBuildSvg':'treeSvg'),nodes,tSteps[tPos],true);
+ };
+ slider.oninput=()=>setWidth(slider.valueAsNumber);
+ $('treeNarrow').onclick=()=>setWidth(slider.valueAsNumber-25);
+ $('treeWiden').onclick=()=>setWidth(slider.valueAsNumber+25);
+ $('treeFit').onclick=()=>setWidth(100);
+ // 触屏沿用原生滚动，鼠标抓取图形时也可横移。
+ for(const stage of document.querySelectorAll('.treeStage')){
+  let origin;
+  stage.onpointerdown=e=>{
+   if(e.pointerType!=='mouse'||e.button!==0||!stage.classList.contains('pan')||e.target===stage)return;
+   origin=stage.scrollLeft+e.clientX;
+   stage.setPointerCapture(e.pointerId);
+   stage.classList.add('dragging');
+  };
+  stage.onpointermove=e=>{
+   if(stage.hasPointerCapture(e.pointerId)&&stage.classList.contains('dragging'))stage.scrollLeft=origin-e.clientX;
+  };
+  stage.onlostpointercapture=()=>stage.classList.remove('dragging');
+ }
 }
 let treeArr=[],treeNodes=[],treeN=0,treeMode='pre';
 let tSteps=[],tPos=0,tTimer=null,tPlaying=false,tRecordRows=[];
@@ -1881,7 +1975,9 @@ function buildSteps(mode,n){
  return steps;
 }
 // ---------- 渲染 ----------
-function drawTree(svg,nodes,step){
+function drawTree(svg,nodes,step,center=false){
+ const stage=svg.parentElement;
+ if(!stage.clientWidth)return;
  layoutTree(nodes,svg);
  const edges=[],circles=[];
  nodes.forEach((nd,i)=>{
@@ -1892,11 +1988,12 @@ function drawTree(svg,nodes,step){
    const parent=nodes[Math.floor(i/2)];
    edges.push(`<path class="tedge${current?' lit':''}" d="M${parent.x},${parent.y} L${nd.x},${nd.y}"/>`);
   }
-  circles.push(`<g class="tnode ${cls}${current&&step.pending?' pending':''}" data-node="${i}"><title>A[${i}] = ${nd.label}</title><circle cx="${nd.x}" cy="${nd.y}" r="18"/><text x="${nd.x}" y="${nd.y}">${nd.label}</text></g>`);
+  const font=Math.min(14,nd.r*1.55),stroke=Math.min(1,nd.r/8);
+  circles.push(`<g class="tnode ${cls}${current&&step.pending?' pending':''}" data-node="${i}"><title>A[${i}] = ${nd.label}</title><circle cx="${nd.x}" cy="${nd.y}" r="${nd.r}" style="stroke-width:${stroke*(current?2.5:cls?2:1.5)}"/><text x="${nd.x}" y="${nd.y}" style="font-size:${font}px">${nd.label}</text></g>`);
  });
  svg.innerHTML=edges.join('')+circles.join('');
- const stage=svg.parentElement,focus=nodes[step?.focus[0]||1];
- if(focus&&(focus.x<stage.scrollLeft+24||focus.x>stage.scrollLeft+stage.clientWidth-24)){
+ const focus=nodes[step?.focus[0]||1];
+ if(center||focus.x<stage.scrollLeft+22||focus.x>stage.scrollLeft+stage.clientWidth-22){
   stage.scrollLeft=focus.x-stage.clientWidth/2;
  }
 }
@@ -1997,6 +2094,8 @@ function showTreeLesson(){
  treeStop();
  const lesson=activeLesson();
  $('treeLesson').hidden=!lesson;
+ const nodes=isRebuild()?derivation?.nodes:treeNodes;
+ $('treeLab').classList.toggle('wideTree',!!nodes&&nodes.at(-1).depth>=4);
  $('rebuildEmpty').hidden=!!derivation;
  $('traversePlot').hidden=isRebuild();
  $('rebuildPlot').hidden=!isRebuild();
@@ -2246,6 +2345,7 @@ function initTree(){
  };
  $('tabTraverse').onclick=()=>setTreePanel(false);
  $('tabRebuild').onclick=()=>setTreePanel(true);
+ initTreeWidth();
  treePrepare();
  initRebuild();
  new ResizeObserver(()=>{

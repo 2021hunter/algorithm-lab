@@ -125,8 +125,13 @@ def check_tree_page(page, markup):
                     "treeZoom", "treeProgress", "treeQueue", "useRebuilt", "treeWarning",
                     "treeAmount", "treeInc", "treeDec", "treeRandom", "rebuildAmount",
                     "rebuildInc", "rebuildDec", "rebuildRandom", "rebuildAnswer",
-                    "givenParts", "inParts", "rebuildEnd", "treeLesson"):
+                    "givenParts", "inParts", "rebuildEnd", "treeLesson", "treeWidthBar",
+                    "treeWidth", "treeNarrow", "treeWiden", "treeFit", "treeWidthText"):
         require(markup.ids.count(control) == 1, f"missing or duplicate #{control}")
+    width = markup.inputs["treeWidth"]
+    require(width.get("type") == "range" and width.get("value") == "100"
+            and int(width["min"]) < 100 < int(width["max"]),
+            "expected a tree width slider with 100% default")
     amount = markup.inputs["treeAmount"]
     require((amount.get("type"), amount.get("min"), amount.get("max")) == ("number", "1", "62"),
             "expected 1–62 distinct labels")
