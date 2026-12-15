@@ -123,7 +123,9 @@ def check_tree_page(page, markup):
     for control in ("treeLab", "treeValues", "treeSvg", "treeRecords", "treeSource",
                     "treeBuildSvg", "treeNav", "treeLink", "treeSpeed", "treeSeek",
                     "treeZoom", "treeProgress", "treeQueue", "useRebuilt", "treeWarning",
-                    "treeAmount", "treeInc", "treeDec", "treeRandom"):
+                    "treeAmount", "treeInc", "treeDec", "treeRandom", "rebuildAmount",
+                    "rebuildInc", "rebuildDec", "rebuildRandom", "rebuildAnswer",
+                    "givenParts", "inParts", "rebuildEnd", "treeLesson"):
         require(markup.ids.count(control) == 1, f"missing or duplicate #{control}")
     amount = markup.inputs["treeAmount"]
     require((amount.get("type"), amount.get("min"), amount.get("max")) == ("number", "1", "62"),
@@ -144,8 +146,19 @@ def check_tree_page(page, markup):
         require(core.startswith(f"void {name}(") and core.endswith("}")
                 and "#include" not in core and "main(" not in core,
                 f"expected only the {name} core function")
-    require("rebuildFrom" in page and "treeToLevel" in page, "missing rebuild helpers")
+    require("rebuildFrom" in page and "renderRebuild" in page, "missing rebuild helpers")
+    for mode, code in rebuild_sources(page).items():
+        require(code.startswith("BiTree Build(") and "main(" not in code and "#include" not in code,
+                f"expected only the {mode} reconstruction function")
     print("OK: tree module, four traversal sources, rebuild entry")
+
+
+def rebuild_sources(page):
+    block = re.search(r"^const rebuildCodes=(.+);$", page, re.M)
+    require(block, "missing reconstruction samples")
+    sources = json.loads(block[1])
+    require(set(sources) == {"pre", "post"}, "expected both reconstruction directions")
+    return sources
 
 
 def check_native(engines):
@@ -180,6 +193,36 @@ def check_native(engines):
                      "PostOrder  DEBFGCA", "LevelOrder ABCDEFG"):
             require(line in output, f"tree sample output missing {line!r}")
         print("OK: c11 tree traversal samples")
+        page = (ROOT / "index.html").read_text()
+        views = json.loads(re.search(r"^const treeCodes=(.+);$", page, re.M)[1])
+        # Supply the helpers deliberately omitted from the core-function view.
+        helpers = """#include <stdio.h>
+typedef struct Node { char data; struct Node *lchild, *rchild; } Node, *BiTree;
+static Node nodes[64];
+static int used;
+static BiTree NewNode(char value) {
+    nodes[used].data = value;
+    return &nodes[used++];
+}
+static void visit(BiTree t) { putchar(t->data); }
+"""
+        for mode, code in rebuild_sources(page).items():
+            target, name = ("post", "PostOrder") if mode == "pre" else ("pre", "PreOrder")
+            examples = [("ABDCE", "BDACE", "DBECA"), ("ABC", "ABC", "CBA"),
+                        ("X", "X", "X"), ("ABDECFG", "DBEAFCG", "DEBFGCA")]
+            calls, results = [], []
+            for pre, mid, post in examples:
+                given, answer = (pre, post) if mode == "pre" else (post, pre)
+                calls.append(f'    {name}(Build("{given}", "{mid}", {len(mid)})); puts("");')
+                results.append(answer)
+            program = Path(folder) / f"rebuild_{mode}.c"
+            program.write_text("\n".join([helpers, code, views[target], "int main(void) {",
+                                          *calls, "    return 0;", "}", ""]))
+            subprocess.run(["clang", "-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic",
+                            str(program), "-o", str(out)], check=True)
+            actual = subprocess.check_output([str(out)], text=True, timeout=5).splitlines()
+            require(actual == results, f"wrong reconstruction output for {mode}")
+        print("OK: both C11 reconstruction functions and target traversals")
 
 
 if __name__ == "__main__":

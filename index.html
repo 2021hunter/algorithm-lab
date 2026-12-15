@@ -429,8 +429,8 @@ select+svg{transition:transform .16s ease,color .16s ease}
 }
 
 /* ===== 树实验 ===== */
-#treeModeTraverse .topline{display:grid;grid-template-columns:1fr auto 1fr;margin-bottom:6px}
-#treeModeTraverse .legend{justify-self:end}
+#traversePlot .topline{display:grid;grid-template-columns:1fr auto 1fr;margin-bottom:6px}
+#traversePlot .legend{justify-self:end}
 #treeOrders button{height:28px}
 #treeAmount{font-variant-numeric:tabular-nums}
 .treeSwitch{display:flex;align-items:center;background:#eff0f2;border-radius:10px;gap:2px;padding:3px}
@@ -463,22 +463,48 @@ select+svg{transition:transform .16s ease,color .16s ease}
 .treeQueue b{color:#ab590d}
 #treeRecords{padding-top:5px}
 #treeNarration strong{max-width:100%;overflow-wrap:anywhere}
-#treeModeRebuild .visual{padding-bottom:20px}
-#rebuildForm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto auto;align-items:center;gap:12px;margin-bottom:16px}
+#rebuildTools,#rebuildForm{display:grid;gap:12px;align-items:center;margin-bottom:12px}
+#rebuildTools{grid-template-columns:1fr auto auto}
+#rebuildTools .treeSwitch{justify-self:start}
+#rebuildForm{grid-template-columns:1fr 1fr auto auto}
 #rebuildForm label{font-size:13px;color:var(--sub);white-space:nowrap}
 #rebuildForm input{font:14px var(--mono);width:100%;min-width:0;border:0;outline:0;color:var(--text);background:none}
 #rebuildErr{color:#b44824;margin-bottom:12px;font-size:13px}
-#rebuildResult{margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-#rebuildEmpty{padding:70px 10px;text-align:center;color:var(--sub)}
-#rebuildStatus{color:var(--sub);font-size:13px}
+#rebuildEmpty{padding:55px 16px;text-align:center;color:var(--sub)}
+#rebuildBody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:center;margin:8px 0 14px}
+#rebuildBody .treeStage{border-left:1px solid var(--line)}
+#rebuildInputs{min-width:0;display:grid;gap:10px}
+#rebuildInputs>div{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;min-height:32px;color:var(--sub);font-size:13px}
+#rebuildInputs b{font:500 14px/1.6 var(--mono);white-space:nowrap;overflow:auto hidden;scrollbar-width:thin;color:var(--text)}
+#rebuildInputs #rebuildAnswer{color:#13765d}
+#rebuildInputs .parts{display:flex;align-items:center;gap:6px;overflow:auto hidden;scrollbar-width:thin;white-space:nowrap;min-width:0;font:500 14px/1.5 var(--mono)}
+.parts span{border-radius:6px;padding:4px 7px;background:#f3f4f6;color:#474e58}
+.parts .root{color:#1c58b8;background:#e2eeff;font-weight:600}
+.parts .leftPart{color:#875020;background:#fff0df}
+.parts .rightPart{color:#136e54;background:#e1f5ed}
+.parts small{font:12px -apple-system,"PingFang SC",sans-serif;margin-right:6px}
+#rebuildPlot .topline{min-height:32px}
+#rebuildPlot .soft{font-size:13px;padding:4px 8px}
+#rebuildStatus{color:var(--text);font-size:14px;font-weight:600}
+#treeBuildSvg .pending circle{stroke-dasharray:4 3}
+#rebuildResult{margin:-4px 0 10px}
+#rebuildInputs .answerRow{border-top:1px solid var(--line);padding-top:9px}
 @media(max-width:750px){
  #treeEnglish{display:none}
- #treeModeTraverse .topline{grid-template-columns:1fr auto;row-gap:10px}
+ #traversePlot .topline{grid-template-columns:1fr auto;row-gap:10px}
  #treeOrders{grid-row:1;grid-column:1/-1}
  #treeModes{margin-right:4px}
  .treeSwitch button{padding:0 9px}
- #rebuildForm{grid-template-columns:1fr auto}
- #rebuildResult{align-items:stretch;flex-direction:column}
+ #rebuildForm,#rebuildTools{grid-template-columns:minmax(0,1fr) auto;gap:9px}
+ #rebuildTools .treeSwitch{grid-column:1/-1;justify-self:stretch}
+ #rebuildBody{grid-template-columns:minmax(0,1fr);gap:4px}
+ #rebuildBody .treeStage{border:0}
+ #rebuildInputs{gap:3px}
+ #rebuildInputs>div{grid-template-columns:37px minmax(0,1fr)}
+ #rebuildTools .treeSwitch button{padding:0 4px;font-size:12px}
+ #rebuildPlot .metrics{flex-wrap:wrap}
+ #rebuildStatus{font-size:13px}
+ #rebuildGo{justify-self:start}
  .treeData{flex-direction:column;gap:4px;align-items:stretch}
  .treeOut,.treeQueue{justify-content:center}
 }
@@ -555,7 +581,33 @@ select+svg{transition:transform .16s ease,color .16s ease}
    <button id="treeRandom" type="button" class="outline"><i data-ico="shuffle"></i>随机生成</button>
   </form>
   <div id="treeWarning" role="alert" hidden></div>
+ </div>
+ <div id="treeModeRebuild" hidden>
+  <div id="rebuildTools">
+   <div class="treeSwitch" role="group" aria-label="推导方向">
+    <button data-pair="pre" aria-pressed="true">前序 + 中序 → 后序</button>
+    <button data-pair="post" aria-pressed="false">后序 + 中序 → 前序</button>
+   </div>
+   <div class="sizing"><label for="rebuildAmount">结点数</label><div class="stepper">
+    <button id="rebuildDec" type="button" aria-label="减少一个出题结点"><i data-ico="minus"></i></button>
+    <input type="number" id="rebuildAmount" title="随机题的结点数，1 至 62" value="5" min="1" max="62" step="1" inputmode="numeric" aria-label="随机题结点数">
+    <button id="rebuildInc" type="button" aria-label="增加一个出题结点"><i data-ico="plus"></i></button>
+   </div></div>
+   <button id="rebuildRandom" class="outline"><i data-ico="shuffle"></i>随机生成</button>
+  </div>
+  <form id="rebuildForm" novalidate>
+   <label class="numbers">前序<input id="rebuildPre" placeholder="如 A, B, D, C, E" value="A, B, D, C, E" spellcheck="false"></label>
+   <label class="numbers" hidden>后序<input id="rebuildPost" placeholder="如 D, B, E, C, A" spellcheck="false"></label>
+   <label class="numbers">中序<input id="rebuildIn" placeholder="如 B, D, A, C, E" value="B, D, A, C, E" spellcheck="false"></label>
+   <button id="rebuildGo" class="outline" type="submit">开始推导</button>
+   <button id="rebuildClear" class="soft" type="button">清空</button>
+  </form>
+  <div id="rebuildErr" role="alert" hidden></div>
+  <div id="rebuildEmpty" class="card" hidden>输入两组序列后点击「开始推导」，或点击「随机生成」练习。</div>
+ </div>
+ <div id="treeLesson">
   <section class="card visual">
+   <div id="traversePlot">
    <div class="topline">
     <div class="metrics"><span>已访问 <b id="treeCount">0</b> / <b id="treeSize"></b></span></div>
     <div id="treeOrders" class="treeSwitch" role="group" aria-label="遍历方式">
@@ -570,6 +622,23 @@ select+svg{transition:transform .16s ease,color .16s ease}
     <div class="treeOut">遍历序列 <b id="treeSeq">—</b></div>
     <div class="treeQueue" id="treeQueue" hidden>队列（头 → 尾）<b id="treeQ">空</b></div>
    </div>
+   </div>
+   <div id="rebuildPlot" hidden>
+    <div class="topline">
+     <div class="metrics"><span id="rebuildStatus"></span><span>已连接 <b id="rebuildCount"></b></span></div>
+     <button class="soft" id="rebuildEnd">查看结果<i data-ico="next"></i></button>
+     <button class="soft" id="useRebuilt" hidden><i data-ico="play"></i>带入遍历演示</button>
+    </div>
+    <div id="rebuildBody">
+     <div id="rebuildInputs">
+      <div><span id="rebuildGiven"></span><div class="parts" id="givenParts" tabindex="0" aria-label="已知遍历区间"></div></div>
+      <div><span>中序</span><div class="parts" id="inParts" tabindex="0" aria-label="中序区间"></div></div>
+      <div class="answerRow"><span id="rebuildTarget"></span><b id="rebuildAnswer" aria-live="polite"></b></div>
+     </div>
+     <div class="treeStage" tabindex="0" aria-label="逐步重建的二叉树"><svg id="treeBuildSvg" role="img" aria-label="当前二叉树"></svg></div>
+    </div>
+    <div id="rebuildResult" class="treeOut" hidden>层序存储 <b id="rebuildLevel"></b></div>
+   </div>
    <div class="narration" id="treeNarration" aria-live="polite"><span id="treeKind"></span><strong id="treeExpr"></strong><span id="treeWhy"></span></div>
    <div class="seek"><input id="treeSeek" type="range" min="1" max="2" value="1" aria-label="跳转步骤"><label for="treeSeek" id="treeProgress"></label></div>
    <div class="controls">
@@ -581,34 +650,15 @@ select+svg{transition:transform .16s ease,color .16s ease}
   <div class="details">
    <section class="card recordCard">
     <div class="panelhead"><h2><i data-ico="history"></i>步骤记录</h2><span id="treeTotalSteps"></span></div>
-    <div id="treeRecords" aria-label="树遍历步骤记录" tabindex="0"></div>
+    <div id="treeRecords" aria-label="树实验步骤记录" tabindex="0"></div>
    </section>
    <section class="card codeCard">
     <div class="panelhead"><h2><i data-ico="code"></i>参考代码</h2><span class="lang">C11</span><button class="plain" id="treeZoom" title="展开代码" aria-label="展开代码"><i data-ico="zoom"></i></button><button class="plain" id="treeCopy" title="复制核心函数" aria-label="复制核心函数"><i data-ico="copy"></i></button></div>
     <div id="treeWatch" aria-label="当前变量值"></div>
-    <div id="treeSource" tabindex="0" aria-label="遍历代码，当前执行行以底色高亮"></div>
+    <div id="treeSource" tabindex="0" aria-label="树实验代码，当前执行行以底色高亮"></div>
     <div id="treeCost"></div>
    </section>
   </div>
- </div>
- <div id="treeModeRebuild" hidden>
-  <form id="rebuildForm">
-   <label class="numbers">前序<input id="rebuildPre" placeholder="如 A, B, D, C, E" value="A, B, D, C, E" spellcheck="false"></label>
-   <label class="numbers">中序<input id="rebuildIn" placeholder="如 B, D, A, C, E" value="B, D, A, C, E" spellcheck="false"></label>
-   <label class="numbers">后序<input id="rebuildPost" placeholder="如 D, B, E, C, A" spellcheck="false"></label>
-   <button id="rebuildGo" class="outline" type="submit">重建二叉树</button>
-   <button id="rebuildClear" class="soft" type="button">清空</button>
-  </form>
-  <div id="rebuildErr" role="alert" hidden></div>
-  <section class="card visual">
-   <div class="topline"><h2><i data-ico="tree"></i>重建结果</h2><span id="rebuildStatus"></span></div>
-   <div id="rebuildEmpty">输入中序，再填前序或后序，点击「重建二叉树」。</div>
-   <div class="treeStage"><svg id="treeBuildSvg" role="img" aria-label="重建出的二叉树"></svg></div>
-   <div id="rebuildResult" hidden><div class="treeOut">层序存储 <b id="rebuildLevel"></b></div>
-    <button id="useRebuilt" class="outline"><i data-ico="play"></i>带入遍历演示</button>
-   </div>
-   <div class="narration" id="rebuildNotice"></div>
-  </section>
  </div>
 </main>
 
@@ -1359,7 +1409,7 @@ function message(text=''){
 function syntax(s){
  const comment=s.indexOf('/*');
  if(comment>=0)return syntax(s.slice(0,comment))+'<span class="comment">'+esc(s.slice(comment))+'</span>';
- const token=/\b(?:ElemType|BiTree|NULL|bool|true|false|include|return|for|while|if|else|const|int|double|void|break|sizeof|static|size_t|static_cast|std|vector|EXIT_FAILURE)\b|\b\d+\b|\b\w+(?=\()|[<>!=+*/&|-]+/g;
+ const token=/\b(?:ElemType|BiTree|NULL|char|bool|true|false|include|return|for|while|if|else|const|int|double|void|break|sizeof|static|size_t|static_cast|std|vector|EXIT_FAILURE)\b|\b\d+\b|\b\w+(?=\()|[<>!=+*/&|-]+/g;
  let html='',at=0;
  for(const match of s.matchAll(token)){
    const i=match.index,word=match[0];
@@ -1383,7 +1433,7 @@ function reveal(parent,node){
 function fitPanels(){
  if(inGame||small.matches)return;
  const tree=!$('treeLab').hidden;
- if(tree&&!$('treeModeRebuild').hidden)return;
+ if(tree&&$('treeLesson').hidden)return;
  const top=$(tree?'treeSource':'source').getBoundingClientRect().top+window.scrollY;
  const h=Math.max(120,Math.min(465,Math.floor(window.innerHeight-top-60)));
  $(tree?'treeLab':'sortLab').style.setProperty('--codeH',h+'px')
@@ -1632,7 +1682,7 @@ $('help').onclick=()=>{
  closeMenu();
  const playbackKeys=row('播放或暂停','<kbd>Space</kbd>')+row('上一步 / 下一步','<kbd>←</kbd> <kbd>→</kbd>')+row('回到起点 / 跳到末尾','<kbd>Home</kbd> <kbd>End</kbd>');
  if(!$('treeLab').hidden){
-  dialog('快捷键',$('treeModeTraverse').hidden?row('重建二叉树','<kbd>Enter</kbd>'):playbackKeys+row('应用层序输入','<kbd>Enter</kbd>'));
+  dialog('快捷键',playbackKeys+row(isRebuild()?'开始推导':'应用层序输入','<kbd>Enter</kbd>'));
   return;
  }
  dialog('快捷键',inGame?row('选择页框','1 – 4')+row('提示','H')+row('撤销','Z'):playbackKeys+row('应用数组','<kbd>Enter</kbd>')+row('显示快捷键','<kbd>?</kbd>')+'<p>点击轮次标题可回到该轮第一步。也可以选择轮次、点击任意步骤或拖动进度条。切换算法会用原始输入重新演示。</p>')
@@ -1657,9 +1707,9 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){closeMenu();return}
  if(inGame||e.target.closest('input,textarea,select'))return;
  if(e.key==='?'){$('help').click();return}
- if(e.code==='Space'&&e.target.tagName==='BUTTON'&&e.target.closest('#sidebar,.langSwitch,.treeSwitch,#treeExplain,#treeEditor,.panelhead'))return;
+ if(e.code==='Space'&&e.target.tagName==='BUTTON'&&e.target.closest('#sidebar,.langSwitch,.treeSwitch,#treeExplain,#treeEditor,#rebuildForm,#rebuildTools,#rebuildPlot,.panelhead'))return;
  if(!$('treeLab').hidden){
-  if($('treeModeTraverse').hidden)return;
+  if($('treeLesson').hidden)return;
   const keys={ArrowLeft:'treePrev',ArrowRight:'treeNext',Home:'treeRestart',' ':'treePlay'};
   if(e.key==='End'){e.preventDefault();treeStop();treeGo(tSteps.length-1)}
   else if(Object.hasOwn(keys,e.key)){e.preventDefault();$(keys[e.key]).click()}
@@ -1701,7 +1751,7 @@ function parseTree(raw){
  });
 }
 // 只从已有结点的可用孩子位置中随机选取，避免孤立结点和过长的稀疏输入。
-function randomTree(n){
+function randomTree(n,previous=treeArr){
  const slots=Math.min(63,2*n-1);
  const arr=Array(slots).fill(null),available=[0];
  const labels=Array.from(treeLabels.slice(0,Math.max(26,n)));
@@ -1712,7 +1762,7 @@ function randomTree(n){
   for(const child of [2*pos+1,2*pos+2])if(child<slots)available.push(child);
  }
  while(arr.length&&!arr.at(-1))arr.pop();
- if(formatTree(arr)===formatTree(treeArr)){
+ if(formatTree(arr)===formatTree(previous)){
   if(n===1)arr[0]=labels[0];
   else {
    const other=arr.findIndex((x,i)=>i>0&&x);
@@ -1776,15 +1826,15 @@ function treeReport(line,tag,node){
  if(tCollector)tCollector(line,tag,node);
 }
 // 执行遍历，收集事件
-function collectEvents(mode,n){
+function collectEvents(mode,n,arr=treeArr){
  const api=treeWasm();
- const mem=new Int8Array(api.memory.buffer,0,128);
- for(let i=1;i<=n;i++)mem[i]=treeArr[i-1]?treeArr[i-1].charCodeAt(0):0;
+ const mem=new Int8Array(api.memory.buffer,api.address(),128);
+ for(let i=1;i<=n;i++)mem[i]=arr[i-1]?arr[i-1].charCodeAt(0):0;
  const events=[];
- tCollector=(line,tag,node)=>events.push({line,tag,node});
+ // 模块可能上报进入空孩子的递归事件。三个使用方统一跳过无结点的位置。
+ tCollector=(line,tag,node)=>{if(arr[node-1])events.push({line,tag,node})};
  const id={pre:0,in:1,post:2,level:3}[mode];
- api.run(id,n);
- tCollector=null;
+ try{api.run(id,n)}finally{tCollector=null}
  return events;
 }
 // 事件 → 步骤快照
@@ -1801,7 +1851,6 @@ function buildSteps(mode,n){
  push({type:'开始',label:`${treeNames[mode]}`,why:treeWhy[mode],line:1,vars:{n:treeNodes.filter(Boolean).length}});
  for(const e of ev){
   const node=e.node,ch=treeArr[node-1];
-  if(!ch)continue;
   if(e.tag===0){
    visited.push(ch);
    push({type:'访问',focus:[node],label:`visit(${ch})`,
@@ -1836,13 +1885,14 @@ function drawTree(svg,nodes,step){
  layoutTree(nodes,svg);
  const edges=[],circles=[];
  nodes.forEach((nd,i)=>{
+  if(step?.shown&&!step.shown.includes(i))return;
   const current=step?.focus.includes(i);
   const cls=current?'focus':step?.visited.includes(nd.label)?'done':step?.queue.includes(nd.label)?'queued':'';
   if(i>1){
    const parent=nodes[Math.floor(i/2)];
    edges.push(`<path class="tedge${current?' lit':''}" d="M${parent.x},${parent.y} L${nd.x},${nd.y}"/>`);
   }
-  circles.push(`<g class="tnode ${cls}" data-node="${i}"><title>A[${i}] = ${nd.label}</title><circle cx="${nd.x}" cy="${nd.y}" r="18"/><text x="${nd.x}" y="${nd.y}">${nd.label}</text></g>`);
+  circles.push(`<g class="tnode ${cls}${current&&step.pending?' pending':''}" data-node="${i}"><title>A[${i}] = ${nd.label}</title><circle cx="${nd.x}" cy="${nd.y}" r="18"/><text x="${nd.x}" y="${nd.y}">${nd.label}</text></g>`);
  });
  svg.innerHTML=edges.join('')+circles.join('');
  const stage=svg.parentElement,focus=nodes[step?.focus[0]||1];
@@ -1855,22 +1905,28 @@ function treeControls(){
  $('treePlay').innerHTML=tPlaying?icon('pause')+'暂停演示':icon('play')+(tPos===tSteps.length-1?'重新播放':tPos?'继续演示':'自动演示');
 }
 function treeGo(index){
+ if(!tSteps.length)return;
  tPos=Math.max(0,Math.min(index,tSteps.length-1));
  const s=tSteps[tPos];
  if(tPos===tSteps.length-1)treeStop();
- drawTree($('treeSvg'),treeNodes,s);
- $('treeCount').textContent=s.visited.length;
- $('treeQ').textContent=formatTree(s.queue)||'空';
- $('treeSeq').textContent=s.visited.length?formatTree(s.visited):'—';
+ const lesson=activeLesson();
+ lesson.pos=tPos;
+ if(isRebuild())renderRebuild(s);
+ else{
+  drawTree($('treeSvg'),treeNodes,s);
+  $('treeCount').textContent=s.visited.length;
+  $('treeQ').textContent=formatTree(s.queue)||'空';
+  $('treeSeq').textContent=formatTree(s.visited)||'—';
+  $('treeSeq').scrollLeft=$('treeSeq').scrollWidth;
+  $('treeQ').scrollLeft=s.type==='入队'?$('treeQ').scrollWidth:0;
+ }
  $('treeKind').textContent=s.type;
  $('treeExpr').textContent=s.label;
  $('treeWhy').textContent=s.why;
- $('treeNarration').dataset.theme=/访问|完成/.test(s.type)?'done':/入队|出队/.test(s.type)?'move':'hot';
+ $('treeNarration').dataset.theme=treeTheme(s.type);
  $('treeSeek').value=tPos+1;
  $('treeSeek').style.setProperty('--at',(tPos/(tSteps.length-1)*100)+'%');
  $('treeProgress').innerHTML=`<b>${tPos+1}</b> / ${tSteps.length} 步`;
- $('treeSeq').scrollLeft=$('treeSeq').scrollWidth;
- $('treeQ').scrollLeft=s.type==='入队'?$('treeQ').scrollWidth:0;
  $('treeWatch').innerHTML=Object.entries(s.vars).map(([k,v])=>`<span>${k} = <b>${v}</b></span>`).join('');
  fitPanels();
  // 代码高亮
@@ -1925,114 +1981,214 @@ function treePrepare(mode=treeMode,{size,random=false}={}){
   treeNodes=buildNodes(treeArr);
   syncTreeAmount(treeArr);
   $('treeSize').textContent=$('treeAmount').value;
-  tSteps=buildSteps(treeMode,treeN);
-  tPos=0;
-  // 代码
-  const lines=treeCodes[treeMode].split('\n');
-  $('treeSource').innerHTML='<div class="codeblock">'+lines.map((s,i)=>`<span class="line" data-n="${i+1}">${syntax(s)}</span>`).join('')+'</div>';
-  $('treeRecords').innerHTML=tSteps.map((s,i)=>`<button data-at="${i}" class="record"><b>${String(i+1).padStart(2,'0')}</b><span class="tag ${/访问|完成/.test(s.type)?'done':/入队|出队/.test(s.type)?'move':''}">${s.type}</span><span class="desc">${s.label||s.why}</span></button>`).join('');
-  tRecordRows=$('treeRecords').querySelectorAll('.record');
-  $('treeTotalSteps').textContent=`共 ${tSteps.length} 步`;
-  $('treeSeek').max=tSteps.length;
-  if(!$('treeLab').hidden)document.title=treeNames[treeMode]+' · 算法实验室';
-  const level=treeMode==='level';
-  $('treeCost').innerHTML=`<span>时间 <b>O(n)</b></span><span>辅助空间 <b>${level?'O(w)':'O(h)'}</b></span><span>${level?'队列':'递归栈'}</span>`;
-  $('treeRecords').scrollTop=$('treeSource').scrollLeft=0;
-  treeGo(0);
+  traversal={steps:buildSteps(treeMode,treeN),pos:0,code:treeCodes[treeMode],name:treeNames[treeMode]};
+  showTreeLesson();
  }catch(e){
   $('treeWarning').textContent=e.message;
   $('treeWarning').hidden=false;
  }
 }
+// 共用回放控件，两个面板各自保存代码、步骤和当前位置。
+let traversal=null,derivation=null,pair='pre';
+const isRebuild=()=>!$('treeModeRebuild').hidden;
+const activeLesson=()=>isRebuild()?derivation:traversal;
+const treeTheme=type=>/访问|写入|完成/.test(type)?'done':/入队|出队|划分/.test(type)?'move':'hot';
+function showTreeLesson(){
+ treeStop();
+ const lesson=activeLesson();
+ $('treeLesson').hidden=!lesson;
+ $('rebuildEmpty').hidden=!!derivation;
+ $('traversePlot').hidden=isRebuild();
+ $('rebuildPlot').hidden=!isRebuild();
+ tSteps=lesson?.steps||[];
+ if(!$('treeLab').hidden)document.title=(isRebuild()?'三序互推':treeNames[treeMode])+' · 算法实验室';
+ if(!lesson)return;
+ const lines=lesson.code.split('\n');
+ $('treeSource').innerHTML='<div class="codeblock">'+lines.map((s,i)=>`<span class="line" data-n="${i+1}">${syntax(s)}</span>`).join('')+'</div>';
+ $('treeRecords').innerHTML=tSteps.map((s,i)=>`<button data-at="${i}" class="record"><b>${String(i+1).padStart(2,'0')}</b><span class="tag ${treeTheme(s.type)}">${s.type}</span><span class="desc">${s.label}</span></button>`).join('');
+ tRecordRows=$('treeRecords').querySelectorAll('.record');
+ $('treeTotalSteps').textContent=`共 ${tSteps.length} 步`;
+ $('treeSeek').max=tSteps.length;
+ const level=!isRebuild()&&treeMode==='level';
+ $('treeCost').innerHTML=`<span>${isRebuild()?'最坏时间':'时间'} <b>${isRebuild()?'O(n²)':'O(n)'}</b></span><span>辅助空间 <b>${level?'O(w)':'O(h)'}</b></span><span>${level?'队列':'递归栈'}</span>`;
+ $('treeRecords').scrollTop=$('treeSource').scrollLeft=$('treeSource').scrollTop=0;
+ treeGo(lesson.pos);
+}
 // ---------- 三序互推 ----------
-function rebuildFrom(pre,inOrd,post){
- try{
-  if(pre&&inOrd&&post)throw Error('请保留中序，再选前序或后序中的一组。');
-  for(const seq of [pre,inOrd,post]){
-   if(!/^[a-zA-Z0-9]*$/.test(seq))throw Error('结点只能使用单个字母或数字。');
-   if(new Set(seq).size!==seq.length)throw Error('同一序列中不能有重复结点。');
-  }
-  if(pre&&post&&!inOrd)throw Error('仅有前序和后序通常不能唯一确定二叉树，请提供中序。');
-  if(pre&&inOrd){
-   if(pre.length!==inOrd.length)throw Error('前序和中序长度不一致。');
-   if(!Array.from(pre).every(ch=>inOrd.includes(ch)))throw Error('前序和中序的字符集合不一致。');
-   const build=(pS,pE,iS,iE)=>{
-    if(pS>pE)return null;
-    const root=pre[pS];
-    const k=inOrd.indexOf(root,iS);
-    if(k<0||k>iE)throw Error(`无法在中序中找到根 ${root}。`);
-    const leftLen=k-iS;
-    return {label:root,left:build(pS+1,pS+leftLen,iS,k-1),right:build(pS+leftLen+1,pE,k+1,iE)};
-   };
-   const root=build(0,pre.length-1,0,inOrd.length-1);
-   return {root,mode:'pre+in'};
-  }
-  if(post&&inOrd){
-   if(post.length!==inOrd.length)throw Error('后序和中序长度不一致。');
-   if(!Array.from(post).every(ch=>inOrd.includes(ch)))throw Error('后序和中序的字符集合不一致。');
-   const build=(pS,pE,iS,iE)=>{
-    if(pS>pE)return null;
-    const root=post[pE];
-    const k=inOrd.indexOf(root,iS);
-    if(k<0||k>iE)throw Error(`无法在中序中找到根 ${root}。`);
-    const leftLen=k-iS;
-    return {label:root,left:build(pS,pS+leftLen-1,iS,k-1),right:build(pS+leftLen,pE-1,k+1,iE)};
-   };
-   const root=build(0,post.length-1,0,inOrd.length-1);
-   return {root,mode:'post+in'};
-  }
-  throw Error('请至少填写「前序+中序」或「后序+中序」两组序列。');
- }catch(e){return {error:e.message}}
-}
-function treeToLevel(root){
- const level=[],q=[[root,1]];
- for(const [node,i] of q){
-  if(i>63)throw Error('重建结果超出 63 个层序位置，无法带入演示。');
-  while(level.length<i)level.push('#');
-  level[i-1]=node.label;
-  if(node.left)q.push([node.left,2*i]);
-  if(node.right)q.push([node.right,2*i+1]);
+const givenId=()=> pair==='pre'?'rebuildPre':'rebuildPost';
+const readSeq=id=>$(id).value.replace(/[\s,，、;；]+/g,'');
+const rebuildCodes={"pre": "BiTree Build(const char *P, const char *I, int n) {\n  if (n == 0) return NULL;\n  char root = P[0];\n  int k = 0;\n  while (k < n && I[k] != root) ++k;\n  if (k == n) return NULL;\n  BiTree T = NewNode(root);\n  T->lchild = Build(P + 1, I, k);\n  T->rchild = Build(P + k + 1, I + k + 1, n - k - 1);\n  return T;\n}", "post": "BiTree Build(const char *S, const char *I, int n) {\n  if (n == 0) return NULL;\n  char root = S[n - 1];\n  int k = 0;\n  while (k < n && I[k] != root) ++k;\n  if (k == n) return NULL;\n  BiTree T = NewNode(root);\n  T->lchild = Build(S, I, k);\n  T->rchild = Build(S + k, I + k + 1, n - k - 1);\n  return T;\n}"};
+function rebuildFrom(given,inorder){
+ const pre=pair==='pre',from=pre?'前序':'后序',target=pre?'post':'pre',to=pre?'后序':'前序';
+ if(!given||!inorder)throw Error(`请填写${from}和中序两组序列。`);
+ for(const seq of [given,inorder]){
+  if(!/^[a-zA-Z0-9]+$/.test(seq))throw Error('结点只能使用单个字母或数字。');
+  if(new Set(seq).size!==seq.length)throw Error('同一序列中不能有重复结点。');
  }
- return level;
+ if(given.length!==inorder.length)throw Error(from+'和中序长度不一致。');
+ if(!Array.from(given).every(ch=>inorder.includes(ch)))throw Error(from+'和中序的字符集合不一致。');
+ const steps=[],level=[],connected=[],source=rebuildCodes[pair];
+ // 每次递归只使用当前的两段序列。下标 i 同时确定结点在层序数组和图上的位置。
+ function build(order,mid,i){
+  if(i>63)throw Error('重建结果超出 63 个层序位置，无法带入演示。');
+  const n=mid.length,root=pre?order[0]:order.at(-1),k=mid.indexOf(root);
+  if(k<0)throw Error(`序列矛盾。根 ${root} 不在当前中序区间「${formatTree(mid)}」中。`);
+  const rest=pre?order.slice(1):order.slice(0,-1);
+  const parent=level[Math.floor(i/2)-1],side=i%2?'右':'左';
+  const context={order,mid,root,k,focus:[i],queue:[],visited:[],answer:[]};
+  const pending={...context,shown:[...connected,i],pending:true,vars:{n,root}};
+  steps.push({...pending,type:'定根',label:`根为 ${root}`,line:3,
+   why:`${from}的${pre?'第一':'最后一'}个结点是当前子树的根，取 ${root}。虚线表示待连接。`});
+  const vars={n,root,k};
+  if(n>1)steps.push({...pending,vars,split:true,type:'划分',label:`左 ${k} 个，右 ${n-k-1} 个`,line:5,
+   why:k===0?`${root} 在中序区间最左侧，左子树为空。去掉根后，其余结点都在右子树。`
+    :k===n-1?`${root} 在中序区间最右侧，右子树为空。去掉根后，其余结点都在左子树。`
+    :`中序中 ${root} 左边有 ${k} 个结点。${from}去掉根后，前 ${k} 个归左子树，其余归右子树。`});
+  while(level.length<i)level.push(null);
+  level[i-1]=root;
+  connected.push(i);
+  const attached={...context,vars,shown:[...connected],split:true};
+  steps.push({...attached,type:'连接',label:i===1?`根结点 ${root}`:`${parent} 的${side}孩子 ${root}`,line:7,
+   why:(i===1?`将 ${root} 放在整棵树的根位置。`:`把 ${root} 接到 ${parent} 的${side}侧。`)+(n===1?'区间只剩这一个结点，它是叶子。':'接下来递归处理非空子树。')});
+  if(k){
+   steps.push({...attached,type:'递归',label:`进入 ${root} 的左子树`,line:8,
+    why:`取出两组序列中的左段，共 ${k} 个结点，在左段中继续找根。`});
+   build(rest.slice(0,k),mid.slice(0,k),i*2);
+  }
+  if(k<n-1){
+   steps.push({...attached,shown:[...connected],type:'递归',label:`进入 ${root} 的右子树`,line:9,
+    why:`${k?'左子树已经建好':'左子树为空'}，用右段的 ${n-k-1} 个结点继续重建。`});
+   build(rest.slice(k),mid.slice(k+1),i*2+1);
+  }
+ }
+ build(given,inorder,1);
+ // 缺少的序列和遍历页共用同一 WebAssembly 模块。重建不改动遍历页输入。
+ const answer=[],offset=source.split('\n').length+1;
+ const finalTree={order:given,mid:inorder,queue:[],visited:[],focus:[],answer:[],vars:{n:given.length}};
+ steps.push({...finalTree,type:'重建',label:'二叉树已建好',line:10,why:`现在按${pre?'左、右、根':'根、左、右'}的顺序读取${to}序列。`});
+ for(const {node,tag,line} of collectEvents(target,level.length,level)){
+  const ch=level[node-1],side=tag===1?'左':'右';
+  if(tag===0)answer.push(ch);
+  steps.push({...finalTree,focus:[node],line:offset+line,answer:[...answer],visited:[...answer],
+   type:tag===0?'写入':'递归',label:tag===0?`${to}第 ${answer.length} 位 · ${ch}`:`进入${side}子树 ${ch}`,
+   why:tag===0?(pre?`${ch} 的左右子树均已处理，现在写入根 ${ch}。`:`前序先访问根，写入 ${ch}，再处理它的左右子树。`):`按${to}规则，进入 ${level[Math.floor(node/2)-1]} 的${side}子树，继续处理 ${ch}。`,
+   vars:{'T->data':ch,count:answer.length}});
+ }
+ const code=source+'\n\n'+treeCodes[target];
+ steps.push({...finalTree,visited:answer,answer,type:'完成',label:to+'推导完成',line:code.split('\n').length,
+  why:`已写出全部 ${answer.length} 个结点。可以带入遍历演示，核对${to}和层序存储。`});
+ return {steps,level,nodes:buildNodes(level),pos:0,code,name:from+' + 中序 → '+to,from,to,target};
 }
-let rebuiltNodes=null;
+function renderParts(el,s,inorder){
+ const input=inorder?s.mid:s.order;
+ const group=(seq,cls='',label='')=>`<span class="${cls}">${label?'<small>'+label+'</small>':''}${formatTree(seq)||'∅'}</span>`;
+ if(!s.root)el.innerHTML=group(input);
+ else{
+  const k=input.indexOf(s.root);
+  const root=group(s.root,'root','根');
+  if(!s.split){
+   el.innerHTML=(k?group(input.slice(0,k)):'')+root+(k+1<input.length?group(input.slice(k+1)):'');
+  }else{
+   const rest=input.slice(0,k)+input.slice(k+1);
+   const left=group(rest.slice(0,s.k),'leftPart','左'),right=group(rest.slice(s.k),'rightPart','右');
+   el.innerHTML=inorder?left+root+right:pair==='pre'?root+left+right:left+right+root;
+  }
+ }
+ const focus=el.querySelector('.root');
+ el.scrollLeft=focus?focus.offsetLeft-el.offsetLeft-(el.clientWidth-focus.offsetWidth)/2:0;
+}
+function renderRebuild(s){
+ const {nodes,level,from,to}=derivation;
+ const total=level.filter(Boolean).length;
+ const end=tPos===tSteps.length-1;
+ $('rebuildGiven').textContent=from;
+ $('rebuildTarget').textContent=to;
+ $('rebuildStatus').textContent=end?'推导完成':s.shown?'重建二叉树':'推导'+to;
+ $('rebuildCount').textContent=`${s.shown?s.shown.length-(s.pending?1:0):total} / ${total}`;
+ renderParts($('givenParts'),s,false);
+ renderParts($('inParts'),s,true);
+ $('rebuildAnswer').textContent=formatTree(s.answer)||'待推导';
+ $('rebuildAnswer').scrollLeft=end?0:$('rebuildAnswer').scrollWidth;
+ $('rebuildEnd').hidden=end;
+ $('useRebuilt').hidden=$('rebuildResult').hidden=!end;
+ $('rebuildLevel').textContent=end?formatTree(level):'';
+ drawTree($('treeBuildSvg'),nodes,s);
+}
 function clearResult(){
- rebuiltNodes=null;
- $('rebuildEmpty').hidden=false;
- $('rebuildResult').hidden=$('rebuildErr').hidden=true;
- $('treeBuildSvg').parentElement.hidden=true;
- $('rebuildLevel').textContent=$('rebuildStatus').textContent='';
- $('rebuildNotice').textContent='先从前序的第一位或后序的最后一位找到根，再用中序划分左右子树。';
+ derivation=null;
+ $('rebuildErr').hidden=true;
+ if(isRebuild())showTreeLesson();
+}
+function rebuildError(text){
+ $('rebuildErr').textContent=text;
+ $('rebuildErr').hidden=false;
 }
 function rebuildGo(){
  clearResult();
- const read=id=>$(id).value.replace(/[\s,，、;；]+/g,'');
- const r=rebuildFrom(read('rebuildPre'),read('rebuildIn'),read('rebuildPost'));
  try{
-  if(r.error)throw Error(r.error);
-  const level=treeToLevel(r.root);
-  rebuiltNodes=buildNodes(parseTree(formatTree(level)));
-  $('rebuildEmpty').hidden=true;
-  $('treeBuildSvg').parentElement.hidden=$('rebuildResult').hidden=false;
-  drawTree($('treeBuildSvg'),rebuiltNodes);
-  $('rebuildLevel').textContent=formatTree(level);
-  $('rebuildStatus').textContent=r.mode==='pre+in'?'前序 + 中序':'后序 + 中序';
-  const seq=read('rebuildIn'),k=seq.indexOf(r.root.label);
-  for(const id of ['rebuildPre','rebuildIn','rebuildPost'])$(id).value=formatTree(read(id));
-  $('rebuildNotice').textContent=`根结点为 ${r.root.label}。按中序划分，左子树为 ${formatTree(seq.slice(0,k))||'空'}，右子树为 ${formatTree(seq.slice(k+1))||'空'}。对子树重复这一步即可完成重建。`;
- }catch(e){
-  $('rebuildErr').textContent=e.message;
-  $('rebuildErr').hidden=false;
- }
+  const given=readSeq(givenId()),mid=readSeq('rebuildIn');
+  derivation=rebuildFrom(given,mid);
+  $(givenId()).value=formatTree(given);
+  $('rebuildIn').value=formatTree(mid);
+  $('rebuildAmount').value=mid.length;
+  syncRebuildAmount();
+  if(isRebuild())showTreeLesson();
+ }catch(e){rebuildError(e.message)}
+}
+function syncRebuildAmount(){
+ const n=$('rebuildAmount').valueAsNumber;
+ $('rebuildDec').disabled=n<=1;
+ $('rebuildInc').disabled=n>=treeLabels.length;
+}
+function useQuestion(level){
+ const sequence=mode=>collectEvents(mode,level.length,level).filter(e=>e.tag===0).map(e=>level[e.node-1]);
+ $(givenId()).value=formatTree(sequence(pair));
+ $('rebuildIn').value=formatTree(sequence('in'));
+ rebuildGo();
+}
+function initRebuild(){
+ const amount=$('rebuildAmount');
+ amount.oninput=syncRebuildAmount;
+ amount.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('rebuildRandom').click()}};
+ $('rebuildDec').onclick=()=>{amount.stepDown();syncRebuildAmount()};
+ $('rebuildInc').onclick=()=>{amount.stepUp();syncRebuildAmount()};
+ $('rebuildRandom').onclick=()=>{
+  treeStop();
+  const n=amount.valueAsNumber;
+  if(!Number.isInteger(n)||n<1||n>treeLabels.length)return rebuildError('随机题的结点数需为 1 至 62 的整数。');
+  useQuestion(randomTree(n,derivation?.level||[]));
+ };
+ document.querySelectorAll('[data-pair]').forEach(button=>button.onclick=()=>{
+  if(pair===button.dataset.pair)return;
+  $(givenId()).value='';
+  $(givenId()).parentElement.hidden=true;
+  pair=button.dataset.pair;
+  $(givenId()).parentElement.hidden=false;
+  document.querySelectorAll('[data-pair]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+  if(derivation)useQuestion(derivation.level);
+  else clearResult();
+ });
+ $('rebuildForm').onsubmit=e=>{e.preventDefault();rebuildGo()};
+ $('rebuildForm').oninput=clearResult;
+ $('rebuildClear').onclick=()=>{
+  for(const el of $('rebuildForm').querySelectorAll('input'))el.value='';
+  clearResult();$(givenId()).focus();
+ };
+ $('rebuildEnd').onclick=()=>{treeStop();treeGo(tSteps.length-1)};
+ $('useRebuilt').onclick=()=>{
+  $('treeValues').value=formatTree(derivation.level);
+  const target=derivation.target;
+  setTreePanel(false);treePrepare(target);
+ };
+ rebuildGo();
 }
 function setTreePanel(rebuild){
- treeStop();
  $('tabTraverse').setAttribute('aria-pressed',String(!rebuild));
  $('tabRebuild').setAttribute('aria-pressed',String(rebuild));
  $('treeModeTraverse').hidden=rebuild;
  $('treeModeRebuild').hidden=!rebuild;
- document.title=(rebuild?'三序互推':treeNames[treeMode])+' · 算法实验室';
- if(!rebuild)treeGo(tPos);
+ history.replaceState(null,'',rebuild?'#rebuild':'#tree');
+ showTreeLesson();
 }
 function initTree(){
  document.querySelectorAll('[data-tree]').forEach(b=>b.onclick=()=>treePrepare(b.dataset.tree));
@@ -2068,15 +2224,15 @@ function initTree(){
  $('treeRecords').onclick=e=>{const b=e.target.closest('[data-at]');if(b){treeStop();treeGo(+b.dataset.at)}};
  $('treeSpeed').onchange=treeSchedule;
  $('treeCopy').onclick=async()=>{
-  try{await navigator.clipboard.writeText(treeCodes[treeMode]);toast('已复制核心函数')}
+  try{await navigator.clipboard.writeText(activeLesson().code);toast('已复制核心函数')}
   catch{
    if($('modal').open)$('modal').close();
    dialog('复制核心函数','<textarea id="manualCopy" rows="10" readonly></textarea>');
-   $('manualCopy').value=treeCodes[treeMode];$('manualCopy').select();
+   $('manualCopy').value=activeLesson().code;$('manualCopy').select();
   }
  };
  $('treeZoom').onclick=()=>{
-  dialog('参考代码 · '+treeNames[treeMode],`<div class="largeTools"><span class="lang">C11</span><button class="plain" id="bigCopy" aria-label="复制核心函数" title="复制核心函数">${icon('copy')}</button></div><div class="watch">${$('treeWatch').innerHTML}</div><div class="largeCode">${$('treeSource').innerHTML}</div>`);
+  dialog('参考代码 · '+activeLesson().name,`<div class="largeTools"><span class="lang">C11</span><button class="plain" id="bigCopy" aria-label="复制核心函数" title="复制核心函数">${icon('copy')}</button></div><div class="watch">${$('treeWatch').innerHTML}</div><div class="largeCode">${$('treeSource').innerHTML}</div>`);
   $('bigCopy').onclick=()=>$('treeCopy').click();
   const box=document.querySelector('.largeCode');
   reveal(box,box.querySelector('.active'));
@@ -2086,31 +2242,20 @@ function initTree(){
   dialog(rebuild?'三序互推':treeNames[treeMode],(rebuild?'':`<p>${treeWhy[treeMode]}</p>`)+
    '<p><b>层序存储</b>　用逗号分隔结点，# 表示空位。根位于 A[1]，A[i] 的左、右孩子分别位于 A[2i] 和 A[2i+1]。最多支持 63 个位置。</p>'+
    '<p><b>结点数</b>　可使用 1 至 62 个不重复的字母或数字，空位不计入。增加时优先补空位，减少时从层序末尾移除。随机生成会按当前数量换一棵树。</p>'+
-   '<p><b>三序互推</b>　结点互不重复时，前序和中序、后序和中序都能唯一确定一棵二叉树。只有前序和后序时，无法判断独生子结点在左还是右。</p>');
+   '<p><b>三序互推</b>　结点互不重复时，前序和中序、后序和中序都能唯一确定一棵二叉树。推导时，先从前序首位或后序末位选根，再用中序划分左右子树。虚线表示结点待连接，∅ 表示空子树。只有前序和后序时，无法判断独生子结点在左还是右。</p>');
  };
  $('tabTraverse').onclick=()=>setTreePanel(false);
  $('tabRebuild').onclick=()=>setTreePanel(true);
- $('rebuildForm').onsubmit=e=>{e.preventDefault();rebuildGo()};
- $('rebuildForm').oninput=clearResult;
- $('rebuildClear').onclick=()=>{
-  for(const el of $('rebuildForm').querySelectorAll('input'))el.value='';
-  clearResult();$('rebuildPre').focus();
- };
- $('useRebuilt').onclick=()=>{
-  $('treeValues').value=$('rebuildLevel').textContent;
-  setTreePanel(false);treePrepare();
- };
  treePrepare();
- rebuildGo();
+ initRebuild();
  new ResizeObserver(()=>{
   if($('treeLab').hidden)return;
-  if(!$('treeModeTraverse').hidden)treeGo(tPos);
-  else if(rebuiltNodes)drawTree($('treeBuildSvg'),rebuiltNodes);
+  if(tSteps.length)treeGo(tPos);
  }).observe($('treeLab'));
 }
 function leaveTree(){
  if($('treeLab').hidden)return;
- if(location.hash==='#tree')history.replaceState(null,'',location.href.split('#')[0]);
+ if(['#tree','#rebuild'].includes(location.hash))history.replaceState(null,'',location.href.split('#')[0]);
  treeStop();$('treeLab').hidden=true;$('sortLab').hidden=false;
  $('treeLink').classList.remove('active');$('treeLink').setAttribute('aria-pressed','false');
 }
@@ -2118,7 +2263,6 @@ $('treeLink').onclick=()=>{
  closeMenu();
  if(!$('treeLab').hidden)return;
  if(!inGame&&!commit())return;
- if(!location.hash)history.replaceState(null,'','#tree');
  stop();
  if(inGame){
   inGame=false;$('game').removeAttribute('srcdoc');$('paging').hidden=true;
@@ -2127,11 +2271,11 @@ $('treeLink').onclick=()=>{
  $('treeLink').classList.add('active');$('treeLink').setAttribute('aria-pressed','true');
  document.querySelectorAll('[data-algo]').forEach(n=>{n.classList.remove('active');n.setAttribute('aria-pressed','false')});
  $('pageLink').classList.remove('active');
- window.scrollTo(0,0);setTreePanel($('treeModeTraverse').hidden);
+ window.scrollTo(0,0);setTreePanel(location.hash==='#rebuild'||isRebuild());
 };
 prepare();
 initTree();
-if(location.hash==='#tree')$('treeLink').click();
+if(['#tree','#rebuild'].includes(location.hash))$('treeLink').click();
 })();
 </script>
 </body>

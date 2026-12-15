@@ -8,7 +8,7 @@
 | 新增排序、改变比较顺序或轮次 | [代码与交互](implementation.md) | 两种语言同输入逐步核对，编译导出程序 |
 | 编辑器、记录、变量、代码展示或下载 | [代码与交互](implementation.md)、[界面与布局](interface.md) | 回放定位、切换语言、放大、复制和下载 |
 | 分页挑战 | [代码与交互](implementation.md)、[界面与布局](interface.md) | 预装状态、自动命中、策略、撤销和结算 |
-| 二叉树遍历与三序互推 | [树与遍历](tree.md)、[界面与布局](interface.md) | 四种遍历序列、队列状态、重建结果与错误输入 |
+| 二叉树遍历与三序互推 | [树与遍历](tree.md)、[界面与布局](interface.md) | 四种遍历序列、队列状态、随机出题、两种方向的推导回放与错误输入 |
 | 修改规范、检查或准备交付 | [验收清单](verification.md) | 文档链接、离线入口及本次改动涉及的场景 |
 
 ## 项目文件
@@ -20,7 +20,7 @@
 | [index.html](../index.html) | 自包含网页，含排序、二叉树、内嵌模块和分页挑战 |
 | [sort-algorithms.c](../sort-algorithms.c) / [sort-algorithms.cpp](../sort-algorithms.cpp) | 全部排序的独立示例程序，含两个冒泡方向 |
 | [tree-algorithms.c](../tree-algorithms.c) | 二叉树四种遍历的独立示例程序 |
-| [sort-preview.png](../sort-preview.png) / [tree-preview.png](../tree-preview.png) / [preview.png](../preview.png) | 排序菜单、层序遍历与独立分页画面的视觉对照图 |
+| [sort-preview.png](../sort-preview.png) / [tree-preview.png](../tree-preview.png) / [rebuild-preview.png](../rebuild-preview.png) / [preview.png](../preview.png) | 排序菜单、层序遍历、三序互推与独立分页画面的视觉对照图 |
 | [scripts/check_spec.py](../scripts/check_spec.py) | 本地检查入口和可选原生编译测试 |
 
 项目内的相对链接应在解压、复制目录或切换设备后继续有效。维护时从本目录中的实现与文档取材，避免引用个人电脑的绝对路径或临时构建目录。
