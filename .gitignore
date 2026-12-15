@@ -1,0 +1,13 @@
+# Local archives and desktop metadata
+/algorithm-lab.zip
+.DS_Store
+Thumbs.db
+
+# Local builds and Python cache
+__pycache__/
+*.py[cod]
+*.o
+*.exe
+*.dSYM/
+a.out
+/build/

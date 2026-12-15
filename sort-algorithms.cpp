@@ -1,0 +1,200 @@
+#include <iostream>
+#include <iomanip>
+#include <utility>
+
+using ElemType = double;
+
+void BubbleSort(ElemType A[], int n) {
+  for (int i = 0; i < n - 1; ++i) {
+    bool flag = false;
+    for (int j = 0; j < n - 1 - i; ++j) {
+      if (A[j] > A[j + 1]) {
+        std::swap(A[j], A[j + 1]);
+        flag = true;
+      }
+    }
+    if (!flag) return;
+  }
+}
+
+void BubbleSortRightToLeft(ElemType A[], int n) {
+  for (int i = 0; i < n - 1; ++i) {
+    bool flag = false;
+    for (int j = n - 1; j > i; --j) {
+      if (A[j - 1] > A[j]) {
+        std::swap(A[j - 1], A[j]);
+        flag = true;
+      }
+    }
+    if (!flag) return;
+  }
+}
+
+int Partition(ElemType A[], int low, int high) {
+  ElemType pivot = A[low];
+  while (low < high) {
+    while (low < high && A[high] >= pivot) --high;
+    A[low] = A[high];
+    while (low < high && A[low] <= pivot) ++low;
+    A[high] = A[low];
+  }
+  A[low] = pivot;
+  return low;
+}
+
+void QuickSort(ElemType A[], int low, int high) {
+  if (low < high) {
+    int pivotpos = Partition(A, low, high);
+    QuickSort(A, low, pivotpos - 1);
+    QuickSort(A, pivotpos + 1, high);
+  }
+}
+
+void SelectSort(ElemType A[], int n) {
+  for (int i = 0; i < n - 1; ++i) {
+    int min = i;
+    for (int j = i + 1; j < n; ++j) {
+      if (A[j] < A[min]) min = j;
+    }
+    if (min != i) {
+      std::swap(A[i], A[min]);
+    }
+  }
+}
+
+void InsertSort(ElemType A[], int n) {
+  for (int i = 2; i <= n; ++i) {
+    if (A[i] < A[i - 1]) {
+      A[0] = A[i];  // 哨兵
+      int j = i - 1;
+      while (A[0] < A[j]) {
+        A[j + 1] = A[j];
+        --j;
+      }
+      A[j + 1] = A[0];
+    }
+  }
+}
+
+void Merge(ElemType A[], ElemType B[],
+           int low, int mid, int high) {
+  int i = low, j = mid + 1, k = low;
+  for (int p = low; p <= high; ++p)
+    B[p] = A[p];
+  while (i <= mid && j <= high) {
+    if (B[i] <= B[j]) {
+      A[k++] = B[i++];
+    } else {
+      A[k++] = B[j++];
+    }
+  }
+  while (i <= mid) {
+    A[k++] = B[i++];
+  }
+  while (j <= high) {
+    A[k++] = B[j++];
+  }
+}
+
+void MergeSort(ElemType A[], ElemType B[],
+               int low, int high) {
+  if (low < high) {
+    int mid = low + (high - low) / 2;
+    MergeSort(A, B, low, mid);
+    MergeSort(A, B, mid + 1, high);
+    Merge(A, B, low, mid, high);
+  }
+}
+
+void HeadAdjust(ElemType A[], int k, int len) {
+  A[0] = A[k];  // 暂存待调整的结点
+  for (int i = 2 * k; i <= len; i *= 2) {
+    if (i < len && A[i] < A[i + 1]) ++i;
+    if (A[0] >= A[i]) break;
+    A[k] = A[i];
+    k = i;
+  }
+  A[k] = A[0];
+}
+
+void BuildMaxHeap(ElemType A[], int len) {
+  for (int k = len / 2; k >= 1; --k)
+    HeadAdjust(A, k, len);
+}
+
+void HeapSort(ElemType A[], int len) {
+  BuildMaxHeap(A, len);
+  for (int i = len; i > 1; --i) {
+    std::swap(A[1], A[i]);
+    HeadAdjust(A, 1, i - 1);
+  }
+}
+
+int main() {
+  std::cout << std::setprecision(15);
+  {
+    std::cout << "BubbleSort  ";
+    ElemType A[] = {42, 18, 67, 35, 82, 54, 26, 73, 48, 91, 31, 60};
+    const int n = (int)(sizeof A / sizeof A[0]);
+    BubbleSort(A, n);
+    for (int i = 0; i < n; ++i)
+      std::cout << A[i] << ' ';
+    std::cout << '\n';
+  }
+  {
+    std::cout << "BubbleSortRightToLeft  ";
+    ElemType A[] = {42, 18, 67, 35, 82, 54, 26, 73, 48, 91, 31, 60};
+    const int n = (int)(sizeof A / sizeof A[0]);
+    BubbleSortRightToLeft(A, n);
+    for (int i = 0; i < n; ++i)
+      std::cout << A[i] << ' ';
+    std::cout << '\n';
+  }
+  {
+    std::cout << "QuickSort  ";
+    ElemType A[] = {42, 18, 67, 35, 82, 54, 26, 73, 48, 91, 31, 60};
+    const int n = (int)(sizeof A / sizeof A[0]);
+    QuickSort(A, 0, n - 1);
+    for (int i = 0; i < n; ++i)
+      std::cout << A[i] << ' ';
+    std::cout << '\n';
+  }
+  {
+    std::cout << "SelectSort  ";
+    ElemType A[] = {42, 18, 67, 35, 82, 54, 26, 73, 48, 91, 31, 60};
+    const int n = (int)(sizeof A / sizeof A[0]);
+    SelectSort(A, n);
+    for (int i = 0; i < n; ++i)
+      std::cout << A[i] << ' ';
+    std::cout << '\n';
+  }
+  {
+    std::cout << "InsertSort  ";
+    ElemType A[] = {0, 42, 18, 67, 35, 82, 54, 26, 73, 48, 91, 31, 60};
+    const int n = (int)(sizeof A / sizeof A[0]) - 1;
+    InsertSort(A, n);
+    for (int i = 1; i <= n; ++i)
+      std::cout << A[i] << ' ';
+    std::cout << '\n';
+  }
+  {
+    std::cout << "MergeSort  ";
+    ElemType A[] = {42, 18, 67, 35, 82, 54, 26, 73, 48, 91, 31, 60};
+    const int n = (int)(sizeof A / sizeof A[0]);
+    ElemType B[sizeof A / sizeof A[0]];
+    MergeSort(A, B, 0, n - 1);
+    for (int i = 0; i < n; ++i)
+      std::cout << A[i] << ' ';
+    std::cout << '\n';
+  }
+  {
+    std::cout << "HeapSort  ";
+    ElemType A[] = {0, 42, 18, 67, 35, 82, 54, 26, 73, 48, 91, 31, 60};
+    const int n = (int)(sizeof A / sizeof A[0]) - 1;
+    HeapSort(A, n);
+    for (int i = 1; i <= n; ++i)
+      std::cout << A[i] << ' ';
+    std::cout << '\n';
+  }
+  return 0;
+}

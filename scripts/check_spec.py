@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Check local documentation, page contracts and standalone sorting examples."""
+import argparse
+import base64
+import json
+from html.parser import HTMLParser
+import re
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DOCS = ("README.md", "interface.md", "implementation.md", "verification.md")
+VARIANTS = (
+    "bubbleSort", "bubbleBack", "quickSort", "selectionSort",
+    "insertionSort", "mergeSort", "heapSort",
+)
+SAMPLE = [42, 18, 67, 35, 82, 54, 26, 73, 48, 91, 31, 60]
+CUSTOM = [3.5, -1, 0, 18, 5, -1, 2, 7, 8, 4, 0, 0.000001, -999999]
+
+
+def require(ok, message):
+    if not ok:
+        raise SystemExit("FAIL: " + message)
+
+
+def check_docs():
+    files = [ROOT / "AGENTS.md", ROOT / "Agent.md"]
+    files.extend(ROOT / "docs" / name for name in DOCS)
+    for file in files:
+        require(file.is_file(), f"missing {file.name}")
+    require("(Agent.md)" in files[0].read_text(), "AGENTS.md must link to Agent.md")
+    index = files[2].read_text()
+    for file in (ROOT / "docs").rglob("*.md"):
+        if file != files[2]:
+            require(f"({file.relative_to(ROOT / 'docs')})" in index,
+                    f"unindexed document {file.name}")
+            if file not in files:
+                files.append(file)
+    links = 0
+    for file in files:
+        for target in re.findall(r"\]\(([^)\n]+)\)", file.read_text()):
+            if target.startswith(("https://", "http://", "#")):
+                continue
+            path = (file.parent / target.split("#")[0]).resolve()
+            require(not Path(target).is_absolute() and ROOT in path.parents and path.is_file(),
+                    f"{file.name} has a broken or nonportable link to {target}")
+            links += 1
+    print(f"OK: {len(files)} documents, {links} local links")
+
+
+class Markup(HTMLParser):
+    """Ignore source strings inside inline scripts when inspecting controls."""
+
+    def __init__(self):
+        super().__init__()
+        self.ids = []
+        self.languages = set()
+        self.selects = {}
+
+    def handle_starttag(self, tag, attrs):
+        fields = dict(attrs)
+        if tag in {"script", "img", "link", "iframe"}:
+            require(not fields.get("src") and not fields.get("href"),
+                    f"review {tag} dependency; the page must work as one file")
+        if "id" in fields:
+            self.ids.append(fields["id"])
+        if "data-lang" in fields:
+            self.languages.add(fields["data-lang"])
+        if tag == "select":
+            self.selects[fields.get("id")] = fields.get("aria-label")
+
+
+def check_page():
+    page = (ROOT / "index.html").read_text(encoding="utf-8")
+    markup = Markup()
+    markup.feed(page)
+    markup.close()
+    for control in ("algoNav", "editor", "plot", "narration", "play", "prev", "next",
+                    "records", "source", "watch", "copy", "download", "gamePage", "slots"):
+        require(markup.ids.count(control) == 1, f"missing or duplicate #{control}")
+    for control in ("direction", "roundSelect", "speed", "mode"):
+        require(markup.selects.get(control), f"check accessible select #{control}")
+    for token in ("--blue:#3478f6", "--orange:#ef9841", "--green:#26ac82",
+                  "--mint:#59f5ce", "--pink:#ff859c"):
+        require(token in re.sub(r"\s+", "", page).lower(), f"review color {token}")
+    for width in (980, 750, 760, 520):
+        require(re.search(fr"max-width:\s*{width}px", page), f"review breakpoint {width}px")
+    require(markup.languages == {"c", "cpp"}, "expected C and C++ language buttons")
+    block = re.search(r"^const engines=(.+);$", page, re.M)
+    require(block, "missing embedded engines")
+    engines = json.loads(block[1])
+    require(set(engines) == {"c", "cpp"}, "unexpected language set")
+    for lang, engine in engines.items():
+        wasm = base64.b64decode(engine["binary"], validate=True)
+        require(wasm.startswith(b"\x00asm\x01\x00\x00\x00"), f"{lang} WebAssembly header")
+        require(tuple(engine["code"]) == VARIANTS, f"{lang} variant order")
+        bundle = (ROOT / f"sort-algorithms.{lang}").read_text()
+        for key, src in engine["code"].items():
+            name = f"{lang}/{key}"
+            require(src.count("INPUT") == 1 and "int main(" in src, f"{name} template")
+            start, end = engine["view"][key]
+            require(0 <= start < end <= len(src.splitlines()), f"{name} core range")
+            core = "\n".join(src.splitlines()[start:end])
+            require(not re.search(r"#include|\bmain\s*\(|\bvoid Swap\s*\(", core)
+                    and core.endswith("}"), f"{name} extra code in view")
+            if key == "bubbleBack":
+                core = core.replace("BubbleSort(", "BubbleSortRightToLeft(")
+            require(core in bundle, f"{name} displayed function differs from bundle")
+    print("OK: page structure, select labels, theme markers, module headers, 14 source views")
+    return engines
+
+
+def check_native(engines):
+    with tempfile.TemporaryDirectory() as folder:
+        for lang, tool, standard in (("c", "clang", "c11"), ("cpp", "clang++", "c++17")):
+            require(shutil.which(tool), f"{tool} is required by --native")
+            out = Path(folder) / "demo"
+
+            def run(program):
+                subprocess.run([tool, "-std=" + standard, "-Wall", "-Wextra", "-Werror",
+                                "-pedantic", str(program), "-o", str(out)], check=True)
+                return subprocess.check_output([str(out)], text=True, timeout=5).splitlines()
+
+            rows = run(ROOT / f"sort-algorithms.{lang}")
+            require(len(rows) == len(VARIANTS), f"{lang} bundle output")
+            for row in rows:
+                require(list(map(float, row.split()[1:])) == sorted(SAMPLE),
+                        f"{lang} incorrect sample output")
+            for key, template in engines[lang]["code"].items():
+                file = Path(folder) / f"{key}.{lang}"
+                file.write_text(template.replace("INPUT", ", ".join(map(str, CUSTOM))))
+                result = run(file)
+                require(len(result) == 1 and list(map(float, result[0].split())) == sorted(CUSTOM),
+                        f"{lang}/{key} incorrect custom output")
+            print(f"OK: {standard} bundle and {len(VARIANTS)} standalone programs")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--native", action="store_true", help="compile and run local C/C++ sources")
+    args = parser.parse_args()
+    check_docs()
+    programs = check_page()
+    if args.native:
+        check_native(programs)
