@@ -58,6 +58,7 @@ class Markup(HTMLParser):
         self.ids = []
         self.languages = set()
         self.selects = {}
+        self.inputs = {}
 
     def handle_starttag(self, tag, attrs):
         fields = dict(attrs)
@@ -68,6 +69,8 @@ class Markup(HTMLParser):
             self.ids.append(fields["id"])
         if "data-lang" in fields:
             self.languages.add(fields["data-lang"])
+        if tag == "input" and "id" in fields:
+            self.inputs[fields["id"]] = fields
         if tag == "select":
             self.selects[fields.get("id")] = fields.get("aria-label")
 
@@ -110,17 +113,23 @@ def check_page():
             require(core in bundle, f"{name} displayed function differs from bundle")
     require("treeSpeed2" not in markup.ids and "treeRoundLabel" not in markup.ids,
             "tree playback must use one speed control and one step counter")
-    check_tree_page(page)
+    check_tree_page(page, markup)
     print("OK: page structure, select labels, theme markers, module headers, 14 source views")
     return engines
 
 
-def check_tree_page(page):
+def check_tree_page(page, markup):
     """树实验：内嵌模块、四段教学源码与三序互推入口。"""
     for control in ("treeLab", "treeValues", "treeSvg", "treeRecords", "treeSource",
                     "treeBuildSvg", "treeNav", "treeLink", "treeSpeed", "treeSeek",
-                    "treeZoom", "treeProgress", "treeQueue", "useRebuilt", "treeWarning"):
-        require(page.count(f'id="{control}"') == 1, f"missing or duplicate #{control}")
+                    "treeZoom", "treeProgress", "treeQueue", "useRebuilt", "treeWarning",
+                    "treeAmount", "treeInc", "treeDec", "treeRandom"):
+        require(markup.ids.count(control) == 1, f"missing or duplicate #{control}")
+    amount = markup.inputs["treeAmount"]
+    require((amount.get("type"), amount.get("min"), amount.get("max")) == ("number", "1", "62"),
+            "expected 1–62 distinct labels")
+    require(markup.inputs["treeValues"].get("value") == "A, B, C, #, D, #, E",
+            "expected comma-separated tree sample")
     block = re.search(r"^const treeBinary=\"([A-Za-z0-9+/=]+)\";$", page, re.M)
     require(block, "missing embedded tree module")
     wasm = base64.b64decode(block[1], validate=True)
