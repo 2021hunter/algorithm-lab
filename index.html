@@ -498,7 +498,15 @@ select+svg{transition:transform .16s ease,color .16s ease}
 #treeRecords{padding-top:5px}
 #treeNarration strong{max-width:100%;overflow-wrap:anywhere}
 #rebuildTools,#rebuildForm{display:grid;gap:12px;align-items:center;margin-bottom:12px}
-#rebuildTools{grid-template-columns:1fr auto auto}
+#treeEditor,#rebuildTools{grid-template-columns:minmax(0,1fr) auto auto auto}
+.depthLimit .stepper{width:74px;justify-content:center}
+.depthLimit input{flex:1;min-width:0;height:100%}
+.depthLimit input::placeholder{color:var(--muted);font-weight:400}
+.depthLimit .plain{width:24px}
+.depthLimit .stepper:has([aria-invalid=true]){border-color:#ce7955}
+.depthHint{font-size:12px;color:var(--sub);margin:-5px 0 12px;line-height:1.6}
+.depthHint.error{color:#b44824}
+#treeRandom:disabled,#rebuildRandom:disabled{background:#fafafa;cursor:not-allowed}
 #rebuildTools .treeSwitch{justify-self:start}
 #rebuildForm{grid-template-columns:1fr 1fr auto auto}
 #rebuildForm label{font-size:13px;color:var(--sub);white-space:nowrap}
@@ -529,8 +537,7 @@ select+svg{transition:transform .16s ease,color .16s ease}
  #treeOrders{grid-row:1;grid-column:1/-1}
  #treeModes{margin-right:4px}
  .treeSwitch button{padding:0 9px}
- #rebuildForm,#rebuildTools{grid-template-columns:minmax(0,1fr) auto;gap:9px}
- #rebuildTools .treeSwitch{grid-column:1/-1;justify-self:stretch}
+ #rebuildForm{grid-template-columns:minmax(0,1fr) auto;gap:9px}
  #rebuildBody{grid-template-columns:minmax(0,1fr);gap:4px}
  #rebuildBody .treeStage{border:0}
  #rebuildInputs{gap:3px}
@@ -547,6 +554,17 @@ select+svg{transition:transform .16s ease,color .16s ease}
  #treeModes{order:3;width:100%;margin:0}
  .treeSwitch button{height:29px}
  .treeOut,.treeQueue{font-size:12px}
+}
+@media(max-width:810px),(min-width:981px) and (max-width:1060px){
+ #treeEditor,#rebuildTools{grid-template-columns:1fr 1fr auto;gap:10px}
+ #treeEditor .numbers,#rebuildTools .treeSwitch{grid-column:1/-1;justify-self:stretch}
+}
+@media(max-width:460px){
+ #treeEditor,#rebuildTools{grid-template-columns:1fr auto}
+ #treeRandom,#rebuildRandom{grid-column:1/-1}
+ #treeLab .sizing{gap:5px;white-space:nowrap}
+ #treeLab .stepper button{width:24px}
+ #treeLab .depthLimit .stepper{width:68px}
 }
 </style>
 </head>
@@ -612,8 +630,16 @@ select+svg{transition:transform .16s ease,color .16s ease}
     <input type="number" id="treeAmount" aria-label="结点数量" min="1" max="62" step="1" inputmode="numeric" title="1 至 62 个结点，空位不计入">
     <button id="treeInc" type="button" aria-label="增加一个结点"><i data-ico="plus"></i></button>
    </div></div>
+   <div class="sizing depthLimit">
+    <label for="treeMaxLevels">最大层数</label>
+    <div class="stepper">
+     <input id="treeMaxLevels" type="number" min="1" max="6" step="1" inputmode="numeric" placeholder="不限" autocomplete="off" aria-describedby="treeDepthHint" title="仅用于随机生成，根为第 1 层。留空不额外限制">
+     <button id="treeClearLevels" type="button" class="plain" title="清除层数限制" aria-label="清除层数限制" hidden><i data-ico="x"></i></button>
+    </div>
+   </div>
    <button id="treeRandom" type="button" class="outline"><i data-ico="shuffle"></i>随机生成</button>
   </form>
+  <div id="treeDepthHint" class="depthHint" role="status" hidden></div>
   <div id="treeWarning" role="alert" hidden></div>
  </div>
  <div id="treeModeRebuild" hidden>
@@ -627,8 +653,16 @@ select+svg{transition:transform .16s ease,color .16s ease}
     <input type="number" id="rebuildAmount" title="随机题的结点数，1 至 62" value="5" min="1" max="62" step="1" inputmode="numeric" aria-label="随机题结点数">
     <button id="rebuildInc" type="button" aria-label="增加一个出题结点"><i data-ico="plus"></i></button>
    </div></div>
+   <div class="sizing depthLimit">
+    <label for="rebuildMaxLevels">最大层数</label>
+    <div class="stepper">
+     <input id="rebuildMaxLevels" type="number" min="1" max="6" step="1" inputmode="numeric" placeholder="不限" autocomplete="off" aria-describedby="rebuildDepthHint" title="仅用于随机生成，根为第 1 层。留空不额外限制">
+     <button id="rebuildClearLevels" type="button" class="plain" title="清除层数限制" aria-label="清除层数限制" hidden><i data-ico="x"></i></button>
+    </div>
+   </div>
    <button id="rebuildRandom" class="outline"><i data-ico="shuffle"></i>随机生成</button>
   </div>
+  <div id="rebuildDepthHint" class="depthHint" role="status" hidden></div>
   <form id="rebuildForm" novalidate>
    <label class="numbers">前序<input id="rebuildPre" placeholder="如 A, B, D, C, E" value="A, B, D, C, E" spellcheck="false"></label>
    <label class="numbers" hidden>后序<input id="rebuildPost" placeholder="如 D, B, E, C, A" spellcheck="false"></label>
@@ -1794,9 +1828,44 @@ function parseTree(raw){
   seen.add(x);return x;
  });
 }
-// 只从已有结点的可用孩子位置中随机选取，避免孤立结点和过长的稀疏输入。
-function randomTree(n,previous=treeArr){
- const slots=Math.min(63,2*n-1);
+// 根在第 1 层。未设置上限时保持原有的随机位置范围。
+function generationLimit(prefix){
+ const input=$(prefix+'MaxLevels'),hint=$(prefix+'DepthHint');
+ const n=$(prefix+'Amount').valueAsNumber,h=input.valueAsNumber;
+ const unset=input.value===''&&!input.validity.badInput;
+ const bad=!unset&&(!Number.isInteger(h)||h<1||h>6);
+ const capacity=unset||bad?null:2**h-1;
+ const tooMany=capacity!==null&&Number.isInteger(n)&&n>capacity&&n<=treeLabels.length;
+ const invalid=bad||tooMany;
+ let message='';
+ if(bad)message='最大层数请填写 1 至 6 的整数，或留空取消限制。';
+ else if(capacity!==null){
+  message=h===6?'6 层有 63 个位置，最多可用 62 个不同结点。':h+' 层最多容纳 '+capacity+' 个结点。';
+  if(tooMany)message+='当前 '+n+' 个结点至少需要 '+Math.ceil(Math.log2(n+1))+' 层。';
+ }
+ hint.textContent=message;
+ hint.hidden=unset;
+ hint.classList.toggle('error',invalid);
+ input.setAttribute('aria-invalid',String(invalid));
+ $(prefix+'ClearLevels').hidden=unset;
+ $(prefix+'Random').disabled=invalid;
+ return {invalid,capacity};
+}
+function initGenerationLimit(prefix){
+ const input=$(prefix+'MaxLevels');
+ const refresh=()=>generationLimit(prefix);
+ const clear=()=>{input.value='';refresh();input.focus()};
+ input.oninput=refresh;
+ input.onkeydown=e=>{
+  if(e.key==='Enter'){e.preventDefault();refresh();$(prefix+'Random').click()}
+  if(e.key==='Escape'){e.preventDefault();clear()}
+ };
+ $(prefix+'ClearLevels').onclick=clear;
+ refresh();
+}
+// 只从已有结点的可用孩子位置中选取。限制候选位置使实际树高不超过上限。
+function randomTree(n,previous=treeArr,capacity=null){
+ const slots=capacity??Math.min(63,2*n-1);
  const arr=Array(slots).fill(null),available=[0];
  const labels=Array.from(treeLabels.slice(0,Math.max(26,n)));
  const pick=list=>list.splice(Math.floor(Math.random()*list.length),1)[0];
@@ -2049,10 +2118,13 @@ function treePlay(){
  tPlaying=true;treeControls();treeSchedule();
 }
 function syncTreeAmount(arr){
- const n=arr.filter(Boolean).length;
+ setTreeAmount(arr.filter(Boolean).length);
+}
+function setTreeAmount(n){
  $('treeAmount').value=n;
  $('treeDec').disabled=n===1;
  $('treeInc').disabled=n===treeLabels.length;
+ return generationLimit('tree');
 }
 function changeTreeCount(n,random=false){
  if(!Number.isInteger(n)||n<1||n>treeLabels.length){
@@ -2061,12 +2133,14 @@ function changeTreeCount(n,random=false){
   $('treeWarning').hidden=false;
   return;
  }
- treePrepare(treeMode,{size:n,random});
+ const limit=setTreeAmount(n);
+ if(limit.invalid)return;
+ treePrepare(treeMode,{size:n,random,capacity:limit.capacity});
 }
-function treePrepare(mode=treeMode,{size,random=false}={}){
+function treePrepare(mode=treeMode,{size,random=false,capacity=null}={}){
  treeStop();
  try{
-  const arr=random?randomTree(size):parseTree($('treeValues').value);
+  const arr=random?randomTree(size,treeArr,capacity):parseTree($('treeValues').value);
   treeArr=size&&!random?resizeTree(arr,size):arr;
   $('treeValues').value=formatTree(treeArr);
   $('treeValues').scrollLeft=0;
@@ -2238,6 +2312,7 @@ function syncRebuildAmount(){
  const n=$('rebuildAmount').valueAsNumber;
  $('rebuildDec').disabled=n<=1;
  $('rebuildInc').disabled=n>=treeLabels.length;
+ generationLimit('rebuild');
 }
 function useQuestion(level){
  const sequence=mode=>collectEvents(mode,level.length,level).filter(e=>e.tag===0).map(e=>level[e.node-1]);
@@ -2255,7 +2330,9 @@ function initRebuild(){
   treeStop();
   const n=amount.valueAsNumber;
   if(!Number.isInteger(n)||n<1||n>treeLabels.length)return rebuildError('随机题的结点数需为 1 至 62 的整数。');
-  useQuestion(randomTree(n,derivation?.level||[]));
+  const limit=generationLimit('rebuild');
+  if(limit.invalid)return;
+  useQuestion(randomTree(n,derivation?.level||[],limit.capacity));
  };
  document.querySelectorAll('[data-pair]').forEach(button=>button.onclick=()=>{
   if(pair===button.dataset.pair)return;
@@ -2293,7 +2370,7 @@ function initTree(){
  document.querySelectorAll('[data-tree]').forEach(b=>b.onclick=()=>treePrepare(b.dataset.tree));
  $('treeEditor').onsubmit=e=>{e.preventDefault();treePrepare()};
  const amount=$('treeAmount');
- amount.oninput=()=>{treeStop();$('treeWarning').hidden=true};
+ amount.oninput=()=>{treeStop();$('treeWarning').hidden=true;generationLimit('tree')};
  amount.onchange=()=>changeTreeCount(amount.valueAsNumber);
  amount.onkeydown=e=>{
   if(e.key==='Enter'){e.preventDefault();amount.blur()}
@@ -2341,10 +2418,13 @@ function initTree(){
   dialog(rebuild?'三序互推':treeNames[treeMode],(rebuild?'':`<p>${treeWhy[treeMode]}</p>`)+
    '<p><b>层序存储</b>　用逗号分隔结点，# 表示空位。根位于 A[1]，A[i] 的左、右孩子分别位于 A[2i] 和 A[2i+1]。最多支持 63 个位置。</p>'+
    '<p><b>结点数</b>　可使用 1 至 62 个不重复的字母或数字，空位不计入。增加时优先补空位，减少时从层序末尾移除。随机生成会按当前数量换一棵树。</p>'+
+   '<p><b>最大层数</b>　根为第 1 层。随机生成时可设置 1 至 6 层，留空则沿用默认规则。最多 h 层的树可容纳 2<sup>h</sup> − 1 个结点，实际层数可更少。手动输入序列不受此项限制。</p>'+
    '<p><b>三序互推</b>　结点互不重复时，前序和中序、后序和中序都能唯一确定一棵二叉树。推导时，先从前序首位或后序末位选根，再用中序划分左右子树。虚线表示结点待连接，∅ 表示空子树。只有前序和后序时，无法判断独生子结点在左还是右。</p>');
  };
  $('tabTraverse').onclick=()=>setTreePanel(false);
  $('tabRebuild').onclick=()=>setTreePanel(true);
+ initGenerationLimit('tree');
+ initGenerationLimit('rebuild');
  initTreeWidth();
  treePrepare();
  initRebuild();

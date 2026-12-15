@@ -128,6 +128,14 @@ def check_tree_page(page, markup):
                     "givenParts", "inParts", "rebuildEnd", "treeLesson", "treeWidthBar",
                     "treeWidth", "treeNarrow", "treeWiden", "treeFit", "treeWidthText"):
         require(markup.ids.count(control) == 1, f"missing or duplicate #{control}")
+    for prefix in ("tree", "rebuild"):
+        for suffix in ("MaxLevels", "ClearLevels", "DepthHint"):
+            require(markup.ids.count(prefix + suffix) == 1, f"missing {prefix}{suffix}")
+        limit = markup.inputs[prefix + "MaxLevels"]
+        require((limit.get("type"), limit.get("min"), limit.get("max"), limit.get("step"))
+                == ("number", "1", "6", "1") and not limit.get("value")
+                and "required" not in limit and limit.get("aria-describedby") == prefix + "DepthHint",
+                f"{prefix} needs an optional, initially empty 1–6 level limit")
     width = markup.inputs["treeWidth"]
     require(width.get("type") == "range" and width.get("value") == "100"
             and int(width["min"]) < 100 < int(width["max"]),
