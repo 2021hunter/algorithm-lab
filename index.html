@@ -2714,23 +2714,33 @@ function rbEdges(points){
  }
  return edges;
 }
-// 以轴和上升结点的中点为局部原点，插值夹角和半径。两者走相对的圆弧，不穿过彼此。
-function rbRotation(step,from,to){
+// SVG 居中且宽度随树形变化，先按屏幕上的起点、终点计算横向位移。
+// 较小的结点向左侧让位，较大的向右侧让位。横坐标按三次曲线单调变化，纵坐标沿用平滑插值。
+function rbRotation(step,before,target,stageWidth){
  const a=step.focus,b=step.related[0];
- const p=from.get(a),q=from.get(b),u=to.get(a),v=to.get(b);
- if(!p||!q||!u||!v)return null;
- const angle=Math.atan2(q.y-p.y,q.x-p.x);
- const delta=Math.atan2(v.y-u.y,v.x-u.x)-angle;
- const turn=Math.atan2(Math.sin(delta),Math.cos(delta));
- const r0=Math.hypot(q.y-p.y,q.x-p.x)/2,r1=Math.hypot(v.y-u.y,v.x-u.x)/2;
+ const inset=scene=>Math.max(0,stageWidth-scene.width)/2;
+ function track(id,side){
+  const p=before.points.get(id),q=target.points.get(id);
+  if(!p||!q)return null;
+  const dx=q.x+inset(target)-p.x-inset(before);
+  // 只将部分水平位移分配给曲线，剩余部分匀速跟随子树。
+  const bend=Math.min(Math.abs(dx),Math.abs(q.y-p.y)*.6);
+  return (node,t)=>{
+   const phase=dx*side>0?1-(1-t)**3:t**3;
+   node.x+=Math.sign(dx)*bend*(phase-t);
+  };
+ }
+ const axis=track(a,Math.sign(a-b)),child=track(b,Math.sign(b-a));
+ if(!axis||!child)return null;
  return (live,t)=>{
-  const x=rbMix(p.x+q.x,u.x+v.x,t)/2,y=rbMix(p.y+q.y,u.y+v.y,t)/2;
-  const r=rbMix(r0,r1,t),theta=angle+turn*t;
-  const dx=r*Math.cos(theta),dy=r*Math.sin(theta);
-  for(const [id,sign] of [[a,-1],[b,1]]){
-   const node=live.get(id);
-   node.x=x+sign*dx;node.y=y+sign*dy;
-  }
+  const p=live.get(a),q=live.get(b);
+  axis(p,t);child(q,t);
+  // 高亮圈半径最多为 1.23r，外侧描边共占 2px，再留 0.5px。
+  // 极小结点的描边也随半径缩小，此时可保留中心距的三分之一作为半径。
+  const distance=Math.hypot(q.x-p.x,q.y-p.y);
+  const limit=Math.max(distance/3,(distance-2.5)/(2*1.23));
+  p.r=Math.min(p.r,limit);
+  q.r=Math.min(q.r,limit);
  };
 }
 function rbNodeElement(point){
@@ -2761,7 +2771,7 @@ function drawRB(s,center=false,replay=false){
  const {width,height,points}=target;
  const from=before?.points||points;
  const moving=!!before,rotating=moving&&action.type.endsWith('旋');
- const rotatePair=rotating?rbRotation(action,from,points):null;
+ const rotatePair=rotating?rbRotation(action,before,target,stage.clientWidth):null;
  const duration=rotating?720:action.tag==='insert'?560:action.tag==='remove'?460:s.type==='变色'?400:320;
  const entering=moving&&s.tag==='insert'&&!from.has(s.focus);
  const live={points:new Map(),width,height};
