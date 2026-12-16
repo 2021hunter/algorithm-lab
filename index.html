@@ -3564,7 +3564,9 @@ function buildMST(n,edges,start,kruskal){
    why=key+' 的权值 '+w+' 是跨越已选和未选集合的最小值。'+(low.some((e,i)=>i!==v&&!used.has(i)&&e?.[2]===w)?'存在同权候选，优先选字母靠前的顶点 '+y+'。':'下一步接入 '+y+'。');
    Object.assign(vars,{u:y,['from['+y+']']:x,['low['+y+']']:w});
   }else if(tag==='ADD'||tag==='MERGE'){
-   used.add(u);used.add(v);chosen.push(edge);
+   used.add(u);used.add(v);
+   // Prim 可能从 C 接入 B。已选边与原图统一按端点升序保存，候选边仍保留接入方向。
+   chosen.push(u<v?edge:[v,u,w]);
    type='选边';label='加入 '+key+' · '+w;
    why=(kruskal?'两个端点属于不同分量，合并后不会成环。':'通过 '+key+' 将 '+y+' 加入树。')+'总权值从 '+(total-w)+' 变为 '+total+'。';
    if(kruskal)Object.assign(vars,{a:vertex(a),b:vertex(b),k:chosen.length});
