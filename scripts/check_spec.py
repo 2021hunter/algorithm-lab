@@ -10,6 +10,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from build_cpp_views import cpp_views
 from build_graph import graph_views
 from build_storage import storage_views
 from build_redblack import redblack_views
@@ -118,10 +119,28 @@ def check_page():
     require("treeSpeed2" not in markup.ids and "treeRoundLabel" not in markup.ids,
             "tree playback must use one speed control and one step counter")
     check_tree_page(page, markup)
+    check_cpp_views(page)
     check_graph(page, markup)
     check_redblack(page, markup)
     print("OK: page structure, select labels, theme markers, module headers, 14 source views")
     return engines
+
+
+def check_cpp_views(page):
+    panel = page.split('<main id="treeLab"', 1)[1].split('</main>', 1)[0]
+    require(re.findall(r'data-lang="(.*?)"', panel) == ["c", "cpp"],
+            "expected C and C++ controls in the tree and graph panel")
+    views = cpp_views(page)
+    embedded = re.search(r"^const treeCpp=(.+);$", page, re.M)
+    require(embedded and json.loads(embedded[1]) == views,
+            "stale C++ views, run scripts/build_cpp_views.py")
+    for name, view in {**graph_views(), **storage_views()}.items():
+        lines = views[name].splitlines()
+        for i in view["lines"].values():
+            require(1 <= i <= len(lines) and lines[i-1].strip(), f"invalid C++ line in {name}")
+    for fn, tag, line in redblack_views()["events"].values():
+        require(views["rb_" + fn].splitlines()[line-1].strip(), f"empty C++ line for {tag}")
+    print(f"OK: {len(views)} paired C and C++ tree and graph views")
 
 
 def check_graph(page, markup):
@@ -288,6 +307,10 @@ def check_native(engines):
         graph = Path(folder) / "graph"
         subprocess.run(compiler + [str(ROOT / "graph-traversal.c"), "-o", str(graph)], check=True)
         subprocess.run([str(graph)], check=True, timeout=10)
+        cpp = Path(folder) / "tree-graph-cpp"
+        subprocess.run(["clang++", "-std=c++17", "-Wall", "-Wextra", "-Werror", "-pedantic",
+                        str(ROOT / "tree-graph-algorithms.cpp"), "-o", str(cpp)], check=True)
+        subprocess.run([str(cpp)], check=True, timeout=10)
         rb = Path(folder) / "red-black"
         subprocess.run(compiler + [str(ROOT / "red-black-tree.c"), "-o", str(rb)], check=True)
         subprocess.run([str(rb)], check=True, timeout=10)

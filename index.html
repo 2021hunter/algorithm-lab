@@ -964,7 +964,7 @@ select+svg{transition:transform .16s ease,color .16s ease}
     <div id="treeRecords" aria-label="树实验步骤记录" tabindex="0"></div>
    </section>
    <section class="card codeCard">
-    <div class="panelhead"><h2><i data-ico="code"></i>参考代码</h2><span class="lang">C11</span><button class="plain" id="treeZoom" title="展开代码" aria-label="展开代码"><i data-ico="zoom"></i></button><button class="plain" id="treeCopy" title="复制核心函数" aria-label="复制核心函数"><i data-ico="copy"></i></button></div>
+    <div class="panelhead"><h2><i data-ico="code"></i>参考代码</h2><div class="langSwitch" role="group" aria-label="参考代码语言"><button data-lang="c" aria-pressed="true" title="C11">C</button><button data-lang="cpp" aria-pressed="false" title="C++17">C++</button></div><button class="plain" id="treeZoom" title="展开代码" aria-label="展开代码"><i data-ico="zoom"></i></button><button class="plain" id="treeCopy" title="复制核心函数" aria-label="复制核心函数"><i data-ico="copy"></i></button></div>
     <div id="treeWatch" aria-label="当前变量值"></div>
     <div id="treeSource" tabindex="0" aria-label="树实验代码，当前执行行以底色高亮"></div>
     <div id="treeCost"></div>
@@ -1723,7 +1723,7 @@ function message(text=''){
 function syntax(s){
  const comment=s.search(/\/[*/]/);
  if(comment>=0)return syntax(s.slice(0,comment))+'<span class="comment">'+esc(s.slice(comment))+'</span>';
- const token=/\b(?:ElemType|MGraph|Queue|continue|Node|RED|BLACK|NIL|BiTree|PTree|CTree|CTBox|CTNode|CSNode|CSTree|PTNode|struct|typedef|NULL|char|bool|true|false|include|return|for|while|if|else|const|int|double|void|break|sizeof|static|size_t|static_cast|std|vector|EXIT_FAILURE)\b|\b\d+\b|\b\w+(?=\()|[<>!=+*/&|-]+/g;
+ const token=/\b(?:ElemType|MGraph|Queue|queue|auto|nullptr|string_view|npos|continue|Node|RED|BLACK|NIL|BiTree|PTree|CTree|CTBox|CTNode|CSNode|CSTree|PTNode|struct|typedef|NULL|char|bool|true|false|include|return|for|while|if|else|const|int|double|void|break|sizeof|static|size_t|static_cast|std|vector|EXIT_FAILURE)\b|\b\d+\b|\b\w+(?=\()|[<>!=+*/&|-]+/g;
  let html='',at=0;
  for(const match of s.matchAll(token)){
    const i=match.index,word=match[0];
@@ -1814,9 +1814,12 @@ function go(index,instant=false){
  const line=source.firstChild.children[s.line-1];line.classList.add('active');reveal(source,line);
  controls()
 }
+function syncLanguage(){
+ document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===language)));
+}
 function renderSource(){
  const lang=language==='c'?'C':'C++';
- document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===language)));
+ syncLanguage();
  for(const [id,action] of [['download','下载'],['copy','复制']]){
    const label=action+'完整 '+lang+' 源码'+(id==='download'?' (.'+language+')':'');
    $(id).title=label;$(id).setAttribute('aria-label',label)
@@ -1828,8 +1831,20 @@ function renderSource(){
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-lang]');
  if(!b||b.dataset.lang===language)return;
- const frame=pos;
  language=b.dataset.lang;
+ if(!$('treeLab').hidden){
+  // 回放快照与代码语言无关。只更新两个代码视图，不重绘图形或重启计时器。
+  syncLanguage();
+  treeSourceView();
+  highlightTreeLine(tSteps[tPos].line);
+  if($('modal').open){
+   const box=$('dialogBody').querySelector('.largeCode');
+   box.innerHTML=$('treeSource').innerHTML;
+   reveal(box,box.querySelector('.active'));
+  }
+  return;
+ }
+ const frame=pos;
  ({steps,rounds,code,coreLines}=trace(variant(),input,language));
  renderSource();
  go(frame,true);
@@ -2281,15 +2296,15 @@ function buildSteps(mode,n){
     why:`从 ${treeArr[Math.floor(node/2)-1]} 进入右孩子 ${ch}，按相同顺序遍历这棵子树。`,line:e.line,vars:{i:node}});
   }else if(e.tag===3){
    queue.push(ch);
-   push({type:'入队',focus:[node],label:`EnQueue(${ch})`,
+   push({type:'入队',focus:[node],label:`${ch} 入队`,
     why:node===1?'先把根结点放入空队列。':`左孩子 ${ch} 入队，等待后续访问。`,line:node===1?4:9,vars:{i:node,q:formatTree(queue)}});
   }else if(e.tag===4){
    queue.push(ch);
-   push({type:'入队',focus:[node],label:`EnQueue(${ch})`,
+   push({type:'入队',focus:[node],label:`${ch} 入队`,
     why:`右孩子 ${ch} 入队，等待后续访问。`,line:11,vars:{i:node,q:formatTree(queue)}});
   }else if(e.tag===5){
    queue.shift();
-   push({type:'出队',focus:[node],label:`DeQueue(${ch})`,
+   push({type:'出队',focus:[node],label:`${ch} 出队`,
     why:`队头结点 ${ch} 出队，准备访问。`,line:e.line,vars:{i:node,q:formatTree(queue)}});
   }
  }
@@ -2353,11 +2368,8 @@ function treeGo(index,source){
  $('treeProgress').innerHTML=`<b>${tPos+1}</b> / ${tSteps.length} 步`;
  $('treeWatch').innerHTML=Object.entries(s.vars).map(([k,v])=>`<span>${k} = <b>${v}</b></span>`).join('');
  fitPanels();
- // 代码高亮
- const src=$('treeSource');
- src.querySelector('.active')?.classList.remove('active');
- const ln=src.querySelector(`[data-n="${s.line}"]`);
- if(ln){ln.classList.add('active');reveal(src,ln)}
+ treeSourceView();
+ highlightTreeLine(s.line);
  // 记录
  const rec=tRecordRows[tPos];
  if(rec){
@@ -2410,7 +2422,7 @@ function treePrepare(mode=treeMode,{size,random=false,capacity=null}={}){
   treeNodes=buildNodes(treeArr);
   syncTreeAmount(treeArr);
   $('treeSize').textContent=$('treeAmount').value;
-  traversal={steps:buildSteps(treeMode,treeN),pos:0,code:treeCodes[treeMode],name:treeNames[treeMode]};
+  traversal={steps:buildSteps(treeMode,treeN),pos:0,code:treeCodes[treeMode],cpp:treeCpp[treeMode],name:treeNames[treeMode]};
   showTreeLesson();
  }catch(e){
   $('treeWarning').textContent=e.message;
@@ -2509,7 +2521,7 @@ function showStorage(nodes,mode=storageMode,keep=false){
  const steps=storageSteps(nodes,mode);
  storageMode=mode;
  storageLesson={nodes,steps,pos:keep?storageLesson.pos:0,width:keep?storageLesson.width:100,
-  code:storageCodes[mode].code,name:storageNames[mode]};
+  code:storageCodes[mode].code,cpp:treeCpp[mode],name:storageNames[mode]};
  if(!keep)syncStorageInput(nodes);
  document.querySelectorAll('[data-storage]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.storage===mode)));
  $('storageHead').innerHTML='<tr>'+storageHeaders[mode].map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr>';
@@ -2595,7 +2607,7 @@ function explainStorage(){
  dialog(storageNames[mode],`<p>${storageTips[mode]}</p>
   <p>按输入顺序从 0 编号。根单独写，其他项写作「孩子(双亲)」。例如 A, B(A), C(A) 表示 B 和 C 是 A 的两个孩子。可用 1 至 62 个不重复的字母或数字，双亲必须先出现。</p>
   <p>点击结点或表行可定位到写入步骤。表中 — 表示尚未存入。切换表示法保留进度。最大层数只限制生成，根为第 1 层。</p>
-  <b>存储结构 · C11</b><pre id="storageTypes">${storageCodes[mode].types.split('\n').map(syntax).join('\n')}</pre>`);
+  <b>存储结构 · ${language==='cpp'?'C++17':'C11'}</b><pre id="storageTypes">${storageCodes[mode].types.split('\n').map(syntax).join('\n')}</pre>`);
 }
 function storageCount(n){
  $('storageAmount').value=n;
@@ -2695,7 +2707,7 @@ function buildRB(ops){
   for(const name of names){
    offsets[name]=n;parts.push(code[name]);n+=code[name].split('\n').length+1;
   }
-  return {offsets,code:parts.join('\n\n')};
+  return {offsets,code:parts.join('\n\n'),cpp:names.map(name=>treeCpp['rb_'+name]).join('\n\n')};
  });
  let round=0;
  function report(id,a,b,c,d,red,bh,count,ptr){
@@ -2721,7 +2733,7 @@ function buildRB(ops){
   if(api.run(item.op,item.key)<0)throw Error('红黑树校验未通过，请检查操作序列。');
   round++;
  }
- return {name:'红黑树',ops,starts,steps,sources,code:sources[ops[0].op].code,pos:0};
+ return {name:'红黑树',ops,starts,steps,sources,pos:0};
 }
 // C 快照按中序给出结点，空叶也占位。由下往上合并各层轮廓，避免偏斜子树把根推离中心。
 function layoutRB(rows,stage){
@@ -3008,8 +3020,6 @@ function drawRB(s,center=false,replay=false){
 }
 
 function renderRB(s,source){
- const code=rbLesson.sources[s.op].code;
- if(rbLesson.code!==code){rbLesson.code=code;treeSourceView(code)}
  $('rbCount').textContent=(s.rows.length/4-1)/2;
  $('rbHeight').textContent=s.bh<0?'调整中':s.bh;
  $('rbHeight').classList.toggle('pending',s.bh<0);
@@ -3104,7 +3114,7 @@ function explainRB(){
   '<p><b>插入</b>　先按搜索顺序插入红结点。出现双红时，叔叔红就变色并向上检查，叔叔黑则通过旋转和变色修复。重复值跳过。</p>'+
   '<p><b>删除</b>　有两个孩子时先找中序后继。若实际移去黑结点，根据替代结点、兄弟和近远两个侄子的颜色修复。近侧指靠近缺黑一侧。查找不会修改树。</p>'+
   '<p><b>操作序列</b>　用逗号分隔 1 至 62 次操作，如 41, 38, 31, 删38, 查31。整数范围为 −9999 至 9999。修改序列后点击「应用」，点击树图下方的任一项可回看。点击步骤记录中的插入、变色或旋转可重播该动作。</p>'+
-  '<p><b>C11 约定</b>　child[0] 为左孩子，child[1] 为右孩子。Rotate(x, 0) 左旋，Rotate(x, 1) 右旋。NIL 为共享黑色哨兵，pool 为预分配结点数组。</p>');
+  '<p><b>结点约定</b>　child[0] 为左孩子，child[1] 为右孩子。Rotate(x, 0) 左旋，Rotate(x, 1) 右旋。NIL 为共享黑色哨兵，pool 为预分配结点数组。</p>');
 }
 
 // ---------- 图遍历与生成森林 ----------
@@ -3206,7 +3216,7 @@ function buildGraph(n,edges,start,dfs,directed){
  const result=steps.at(-1),roots=starts.length;
  const name=dfs?'深度优先':'广度优先';
  return {name:name+'遍历',title:name+(roots===1?'树':'森林'),n,edges,start,dfs,directed,
-  steps,starts,result,pos:0,code:view.code,treeEdges:n-roots};
+  steps,starts,result,pos:0,code:view.code,cpp:treeCpp[dfs?'dfs':'bfs'],treeEdges:n-roots};
 }
 // 固定最终树的列位置，仅揭示当前快照已访问的顶点和树边，回退时不移动其他顶点。
 function graphLayout(lesson){
@@ -3418,7 +3428,7 @@ function explainGraph(){
   '<p><b>广度优先 BFS</b>　从起点开始，首次发现时标记、访问并入队。按队首到队尾显示，蓝色为队首。广度优先树的深度等于从该树根出发的最少边数。</p>'+
   '<p><b>深度优先 DFS</b>　沿未访问的邻接点深入，无路可走时返回上一层。递归栈从左到右显示，蓝色为栈顶。深度优先树记录递归路径，不保证最短。</p>'+
   '<p><b>树边与森林</b>　按字母顺序检查邻接点。首次发现顶点的边才加入树，已访问的顶点不再改换双亲。若仍有未访问的顶点，选择字母最小的未访问顶点开始新树。V 个顶点、k 棵树共有 V − k 条树边。有向图的树数受起点与可达性影响，不能据此计算强连通分量。</p>'+
-  '<p><b>参考代码</b>　使用邻接矩阵。有向边只填写起点行、终点列，无向边对称填写。FirstNeighbor 和 NextNeighbor 按列扫描，无后续邻接点时返回 −1。parent 记录双亲，depth 从 0 开始。辅助空间不计原图和回放快照。</p>');
+  '<p><b>参考代码</b>　使用邻接矩阵。有向边只填写起点行、终点列，无向边对称填写。C 用 FirstNeighbor 和 NextNeighbor 查找邻接点，C++ 直接扫描矩阵的对应行。parent 记录双亲，depth 从 0 开始。辅助空间不计原图和回放快照。</p>');
 }
 
 // 树实验共用回放控件，各自保存代码、步骤和当前位置。
@@ -3426,10 +3436,26 @@ let traversal=null,derivation=null,pair='pre';
 const isRebuild=()=>!$('treeModeRebuild').hidden;
 const activeLesson=()=>isGraph()?graphLesson:isRB()?rbLesson:isStorage()?storageLesson:isRebuild()?derivation:traversal;
 const treeTheme=type=>/访问|写入|完成|命中|树边/.test(type)?'done':/入队|出队|划分|接链|右兄弟|旋|变色|双红|修复/.test(type)?'move':'hot';
-function treeSourceView(code){
+const treeCpp={"bfs":"void BFS(const MGraph& G, int v) {\n  std::queue<int> Q;\n\n  parent[v] = -1;\n  depth[v] = 0;\n  visited[v] = true;\n  visit(v);\n  Q.push(v);\n  while (!Q.empty()) {\n    v = Q.front(); Q.pop();\n    for (int w = 0; w < G.vexnum; ++w) {\n      if (!G.edge[v][w]) continue;\n      if (visited[w]) {\n        continue;  // \u5df2\u8bbf\u95ee\uff0c\u4e0d\u91cd\u590d\u5165\u961f\n      }\n      visited[w] = true;\n      visit(w);\n      depth[w] = depth[v] + 1;\n      parent[w] = v;  // \u9996\u6b21\u53d1\u73b0\uff0c\u8bb0\u5f55\u6811\u8fb9\n      Q.push(w);\n    }\n  }\n}\n\nvoid BFSTraverse(const MGraph& G, int start) {\n  for (int v = 0; v < G.vexnum; ++v)\n    visited[v] = false;\n  BFS(G, start);\n  for (int v = 0; v < G.vexnum; ++v)\n    if (!visited[v]) BFS(G, v);\n}","dfs":"void DFS(const MGraph& G, int v, int p) {\n  depth[v] = p < 0 ? 0 : depth[p] + 1;\n  visited[v] = true;\n  visit(v);\n  parent[v] = p;  // \u6839\u7684\u53cc\u4eb2\u4e3a -1\n  for (int w = 0; w < G.vexnum; ++w) {\n    if (!G.edge[v][w]) continue;\n    if (visited[w]) {\n      continue;  // \u5df2\u8bbf\u95ee\uff0c\u907f\u514d\u6cbf\u73af\u91cd\u590d\u9012\u5f52\n    }\n    DFS(G, w, v);\n  }\n  return;\n}\n\nvoid DFSTraverse(const MGraph& G, int start) {\n  for (int v = 0; v < G.vexnum; ++v)\n    visited[v] = false;\n  DFS(G, start, -1);\n  for (int v = 0; v < G.vexnum; ++v)\n    if (!visited[v]) DFS(G, v, -1);\n}","pre":"void PreOrder(BiTree T) {\n  if (T != nullptr) {\n    visit(T);              /* \u8bbf\u95ee\u6839\u7ed3\u70b9 */\n    PreOrder(T->lchild);   /* \u9012\u5f52\u904d\u5386\u5de6\u5b50\u6811 */\n    PreOrder(T->rchild);   /* \u9012\u5f52\u904d\u5386\u53f3\u5b50\u6811 */\n  }\n}","in":"void InOrder(BiTree T) {\n  if (T != nullptr) {\n    InOrder(T->lchild);    /* \u9012\u5f52\u904d\u5386\u5de6\u5b50\u6811 */\n    visit(T);              /* \u8bbf\u95ee\u6839\u7ed3\u70b9 */\n    InOrder(T->rchild);    /* \u9012\u5f52\u904d\u5386\u53f3\u5b50\u6811 */\n  }\n}","post":"void PostOrder(BiTree T) {\n  if (T != nullptr) {\n    PostOrder(T->lchild);  /* \u9012\u5f52\u904d\u5386\u5de6\u5b50\u6811 */\n    PostOrder(T->rchild);  /* \u9012\u5f52\u904d\u5386\u53f3\u5b50\u6811 */\n    visit(T);              /* \u8bbf\u95ee\u6839\u7ed3\u70b9 */\n  }\n}","level":"void LevelOrder(BiTree T) {\n  std::queue<BiTree> Q;\n  if (T == nullptr) return;\n  Q.push(T);                /* \u6839\u7ed3\u70b9\u5165\u961f */\n  while (!Q.empty()) {\n    auto p = Q.front(); Q.pop();\n    visit(p);               /* \u8bbf\u95ee\u51fa\u961f\u7ed3\u70b9 */\n    if (p->lchild != nullptr)\n      Q.push(p->lchild);\n    if (p->rchild != nullptr)\n      Q.push(p->rchild);\n  }\n}","build_pre":"BiTree Build(std::string_view P, std::string_view I) {\n  if (I.empty() || I.size() != P.size()) return nullptr;\n  char root = P.front();\n  // \u4e2d\u5e8f\u5e8f\u5217\u4e2d\u6839\u7684\u4f4d\u7f6e\u7b49\u4e8e\u5de6\u5b50\u6811\u7684\u7ed3\u70b9\u6570\u3002\n  const auto k = I.find(root);\n  if (k == std::string_view::npos) return nullptr;\n  auto T = NewNode(root);\n  T->lchild = Build(P.substr(1, k), I.substr(0, k));\n  T->rchild = Build(P.substr(k + 1), I.substr(k + 1));\n  return T;\n}","build_post":"BiTree Build(std::string_view S, std::string_view I) {\n  if (I.empty() || I.size() != S.size()) return nullptr;\n  char root = S.back();\n  const auto n = I.size();\n  const auto k = I.find(root);\n  if (k == std::string_view::npos) return nullptr;\n  auto T = NewNode(root);\n  T->lchild = Build(S.substr(0, k), I.substr(0, k));\n  T->rchild = Build(S.substr(k, n - k - 1), I.substr(k + 1));\n  return T;\n}","parent":"void AppendParent(PTree& T, ElemType x, int p) {\n  int i = T.n++;\n  T.nodes[i].data = x;\n  T.nodes[i].parent = p;\n}","child":"void AppendChild(CTree& T, ElemType x, int p) {\n  int i = T.n++;\n  T.nodes[i] = CTBox{x, nullptr};\n  if (p == -1) return;\n  auto *q = &T.links[i - 1];\n  *q = CTNode{i, nullptr};\n  CTNode *last = T.nodes[p].firstchild;\n  if (last == nullptr) {\n    T.nodes[p].firstchild = q;\n  } else {\n    while (last->next) last = last->next;\n    last->next = q;\n  }\n}","sibling":"void AppendSibling(CSNode nodes[], int i, ElemType x, int p) {\n  auto *q = &nodes[i];\n  *q = CSNode{x, nullptr, nullptr};\n  if (p == -1) return;\n  CSTree last = nodes[p].firstchild;\n  if (last == nullptr) {\n    nodes[p].firstchild = q;\n  } else {\n    while (last->nextsibling)\n      last = last->nextsibling;\n    last->nextsibling = q;\n  }\n}","rb_rotate":"void Rotate(Node *x, bool dir) {\n  auto *y = x->child[!dir];\n  x->child[!dir] = y->child[dir];\n  if (y->child[dir] != NIL)\n    y->child[dir]->parent = x;\n  y->parent = x->parent;\n  if (x == root) root = y;\n  else {\n    auto *p = x->parent;\n    p->child[x == p->child[1]] = y;\n  }\n  y->child[dir] = x;\n  x->parent = y;\n}","rb_insert":"void Insert(int key) {\n  auto *p = NIL, *x = root;\n  while (x != NIL) {\n    p = x;\n    if (key == x->key) {\n      return;\n    }\n    x = x->child[key > x->key];\n  }\n  x = &pool.at(used++);\n  *x = Node{key, RED, p, {NIL, NIL}};\n  if (p == NIL) {\n    root = x;\n  } else {\n    p->child[key > p->key] = x;\n  }\n  while (x->parent->color == RED) {\n    p = x->parent;\n    auto *g = p->parent;\n    bool d = (p == g->child[1]);\n    auto *u = g->child[!d];\n    if (u->color == RED) {\n      p->color = u->color = BLACK;\n      g->color = RED;\n      x = g;\n    } else {\n      if (x == p->child[!d]) {\n        Rotate(p, d);\n        x = p;\n        p = x->parent;\n      }\n      p->color = BLACK;\n      g->color = RED;\n      Rotate(g, !d);\n    }\n  }\n  if (root->color == RED) {\n    root->color = BLACK;\n  }\n}","rb_find":"Node *Find(int key) {\n  auto *x = root;\n  while (x != NIL) {\n    if (key == x->key) {\n      return x;\n    }\n    x = x->child[key > x->key];\n  }\n  return NIL;\n}","rb_fix":"void FixDelete(Node *x) {\n  while (x != root && x->color == BLACK) {\n    auto *p = x->parent;\n    bool d = (x == p->child[1]);\n    auto *w = p->child[!d];\n    if (w->color == RED) {\n      w->color = BLACK;\n      p->color = RED;\n      Rotate(p, d);\n      w = p->child[!d];\n    }\n    if (w->child[0]->color == BLACK &&\n        w->child[1]->color == BLACK) {\n      w->color = RED;\n      x = p;\n    } else {\n      if (w->child[!d]->color == BLACK) {\n        auto *near = w->child[d];\n        near->color = BLACK;\n        w->color = RED;\n        Rotate(w, !d);\n        w = p->child[!d];\n      }\n      w->color = p->color;\n      p->color = BLACK;\n      w->child[!d]->color = BLACK;\n      Rotate(p, d);\n      x = root;\n    }\n  }\n  if (x->color == RED) {\n    x->color = BLACK;\n  }\n}","rb_delete":"void Delete(int key) {\n  auto *z = Find(key);\n  if (z == NIL) return;\n  auto *y = z;\n  if (z->child[0] != NIL && z->child[1] != NIL) {\n    y = z->child[1];\n    while (y->child[0] != NIL) {\n      y = y->child[0];\n    }\n  }\n  auto *x = y->child[y->child[0] == NIL];\n  auto *p = y->parent;\n  x->parent = p;\n  if (y != z) z->key = y->key;\n  if (y == root) {\n    root = x;\n  } else {\n    p->child[y == p->child[1]] = x;\n  }\n  if (y->color == BLACK)\n    FixDelete(x);\n}"};
+function treeCode(){
+ const lesson=activeLesson();
+ const view=isRB()?lesson.sources[tSteps[tPos].op]:lesson;
+ return language==='cpp'?view.cpp:view.code;
+}
+let shownTreeCode='';
+function treeSourceView(){
+ const code=treeCode();
+ if(shownTreeCode===code)return;
+ shownTreeCode=code;
  const lines=code.split('\n');
  $('treeSource').innerHTML='<div class="codeblock">'+lines.map((s,i)=>`<span class="line" data-n="${i+1}">${syntax(s)}</span>`).join('')+'</div>';
  $('treeSource').scrollLeft=$('treeSource').scrollTop=0;
+}
+function highlightTreeLine(line){
+ const src=$('treeSource');
+ src.querySelector('.active')?.classList.remove('active');
+ const ln=src.querySelector(`[data-n="${line}"]`);
+ if(ln){ln.classList.add('active');reveal(src,ln)}
 }
 function showTreeLesson(){
  treeStop();
@@ -3446,7 +3472,7 @@ function showTreeLesson(){
  tSteps=lesson?.steps||[];
  if(!$('treeLab').hidden)document.title=(isGraph()||isRB()||isStorage()?lesson.name:isRebuild()?'三序互推':treeNames[treeMode])+' · 算法实验室';
  if(!lesson)return;
- treeSourceView(lesson.code);
+ shownTreeCode='';
  $('treeRecords').innerHTML=tSteps.map((s,i)=>`<button data-at="${i}" class="record"><b>${String(i+1).padStart(2,'0')}</b><span class="tag ${treeTheme(s.type)}">${s.type}</span><span class="desc">${s.label}</span></button>`).join('');
  tRecordRows=$('treeRecords').querySelectorAll('.record');
  $('treeTotalSteps').textContent=`共 ${tSteps.length} 步`;
@@ -3519,7 +3545,7 @@ function rebuildFrom(given,inorder){
  const code=source+'\n\n'+treeCodes[target];
  steps.push({...finalTree,visited:answer,answer,type:'完成',label:to+'推导完成',line:code.split('\n').length,
   why:`已写出全部 ${answer.length} 个结点。可以带入遍历演示，核对${to}和层序存储。`});
- return {steps,level,nodes:buildNodes(level),pos:0,code,name:from+' + 中序 → '+to,from,to,target};
+ return {steps,level,nodes:buildNodes(level),pos:0,code,cpp:treeCpp['build_'+pair]+'\n\n'+treeCpp[target],name:from+' + 中序 → '+to,from,to,target};
 }
 function renderParts(el,s,inorder){
  const input=inorder?s.mid:s.order;
@@ -3669,15 +3695,17 @@ function initTree(){
  $('treeRecords').onclick=e=>{const b=e.target.closest('[data-at]');if(b){treeStop();treeGo(+b.dataset.at,'record')}};
  $('treeSpeed').onchange=treeSchedule;
  $('treeCopy').onclick=async()=>{
-  try{await navigator.clipboard.writeText(activeLesson().code);toast('已复制核心函数')}
+  const core=treeCode();
+  try{await navigator.clipboard.writeText(core);toast('已复制核心函数')}
   catch{
    if($('modal').open)$('modal').close();
    dialog('复制核心函数','<textarea id="manualCopy" rows="10" readonly></textarea>');
-   $('manualCopy').value=activeLesson().code;$('manualCopy').select();
+   $('manualCopy').value=core;$('manualCopy').select();
   }
  };
  $('treeZoom').onclick=()=>{
-  dialog('参考代码 · '+activeLesson().name,`<div class="largeTools"><span class="lang">C11</span><button class="plain" id="bigCopy" aria-label="复制核心函数" title="复制核心函数">${icon('copy')}</button></div><div class="watch">${$('treeWatch').innerHTML}</div><div class="largeCode">${$('treeSource').innerHTML}</div>`);
+  const controls=$('treeLab').querySelector('.langSwitch').outerHTML;
+  dialog('参考代码 · '+activeLesson().name,`<div class="largeTools">${controls}<button class="plain" id="bigCopy" aria-label="复制核心函数" title="复制核心函数">${icon('copy')}</button></div><div class="watch">${$('treeWatch').innerHTML}</div><div class="largeCode">${$('treeSource').innerHTML}</div>`);
   $('bigCopy').onclick=()=>$('treeCopy').click();
   const box=document.querySelector('.largeCode');
   reveal(box,box.querySelector('.active'));

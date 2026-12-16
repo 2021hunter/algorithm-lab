@@ -26,5 +26,5 @@
 
 - 每一步存入一个结点，末步汇总。表内 `—` 表示尚未存入，`NULL` 表示已初始化的空指针。点击记录、结点或表行可定位步骤。切换表示法保留树、步号与宽度，切换实验暂停播放。
 - [tree-storage.c](../tree-storage.c) 负责三种结构的写入和字段读取。调用前必须校验输入，初始化空表，按下标连续追加。模块通过 `report(owner, line)` 上报写入位置。页面读取实际字段生成独立快照，回退不重新修改指针。
-- 参考代码和复制只提供当前 C11 核心函数。「算法说明」列出配套类型。修改 C 源后用支持 wasm32 的 Clang 和 wasm-ld 运行 `python3 scripts/build_storage.py`。可用 `--linker 路径` 指定链接器。脚本从同一份源码生成 WebAssembly、可见代码及高亮行映射，内嵌到 [index.html](../index.html)。
+- 参考代码支持 C 和 C++，复制时只取所选语言的当前核心函数。「算法说明」列出配套类型。修改 C 源后用支持 wasm32 的 Clang 和 wasm-ld 运行 `python3 scripts/build_storage.py`。可用 `--linker 路径` 指定链接器。脚本从同一份源码生成 WebAssembly、可见代码及高亮行映射，内嵌到 [index.html](../index.html)。
 - 交付前运行 `python3 scripts/check_spec.py --native` 并按[验收清单](verification.md)在 Chrome 检查回放。

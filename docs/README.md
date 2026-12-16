@@ -22,6 +22,7 @@
 | [Agent.md](../Agent.md) | 全项目共同遵守的规则和完成条件 |
 | [index.html](../index.html) | 自包含网页，含排序、二叉树、树的存储、红黑树、图遍历、内嵌模块和分页挑战 |
 | [sort-algorithms.c](../sort-algorithms.c) / [sort-algorithms.cpp](../sort-algorithms.cpp) | 全部排序的独立示例程序，含两个冒泡方向 |
+| [tree-graph-algorithms.cpp](../tree-graph-algorithms.cpp) / [scripts/build_cpp_views.py](../scripts/build_cpp_views.py) | 树和图的 C++17 核心函数、原生测试及代码视图生成 |
 | [tree-algorithms.c](../tree-algorithms.c) | 二叉树四种遍历的独立示例程序 |
 | [tree-storage.c](../tree-storage.c) / [scripts/build_storage.py](../scripts/build_storage.py) | 三种存储结构、原生测试及离线模块生成 |
 | [red-black-tree.c](../red-black-tree.c) / [scripts/build_redblack.py](../scripts/build_redblack.py) | 红黑树的 C11 算法、性质检查和离线模块生成 |
