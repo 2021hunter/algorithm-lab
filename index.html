@@ -783,14 +783,28 @@ select+svg{transition:transform .16s ease,color .16s ease}
 }
 /* 红黑树 */
 #rbKey{width:62px}
+#rbPlot .legend{gap:13px}
+#rbTarget .stepper{padding-right:5px;gap:3px}
+#rbDelete{width:auto;height:28px;padding:0 10px;border-radius:6px;color:#bd3434;background:#fff1f0;font-size:13px}
+#rbDelete:hover{background:#ffe3df}
+#rbPhase button{white-space:nowrap;height:28px}
+@media(max-width:700px),(min-width:981px) and (max-width:1040px){
+ #rbPhase button{padding:0 8px}
+ #rbPlot .legend{gap:7px}
+}
+@media(max-width:370px){
+ #rbTarget .stepper{gap:0;padding:0 3px}
+ #rbKey{width:50px}
+ #treeLab #rbDelete{padding:0 6px;font-size:12px}
+ #rbEditor .sizing{font-size:12px}
+ #rbAmount{width:28px}
+}
 #rbPlot .topline{flex-wrap:wrap;min-height:34px}
-#rbPhase button{height:28px}
 #rbPhase button:disabled{opacity:.5}
 #rbSummary{display:flex;align-items:center;gap:12px;color:var(--sub);font-size:13px;min-height:35px;margin:2px 0 9px}
 #rbSummary span{white-space:nowrap}
 #rbSummary b{color:#36455a;font:600 14px/1.55 var(--mono);overflow-wrap:anywhere}
 #rbSummary span:last-child{margin-left:auto}
-#rbPlot .legend{gap:13px}
 #rbPlot .legend label{display:flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap}
 #rbNil{margin:0;accent-color:#26282e}
 #rbSvg text{font:600 14px var(--mono);text-anchor:middle;dominant-baseline:central;fill:#fff}
@@ -868,6 +882,7 @@ select+svg{transition:transform .16s ease,color .16s ease}
  #searchEditor:has(#searchSizeBox:not([hidden])) #searchRandom{grid-column:2}
  :is(#searchPhase,#rbPhase){order:3;margin:auto}
  #rbPlot .topline{row-gap:10px}
+ #treeLab #rbDelete{width:auto}
  #rbSummary{gap:7px;font-size:12px}
  #rbSummary b{font-size:13px}
  #searchPlot .legend{gap:6px}
@@ -1016,7 +1031,11 @@ select+svg{transition:transform .16s ease,color .16s ease}
  <div id="rbPanel" hidden>
   <form id="rbEditor" novalidate>
    <div class="numbers"><i data-ico="array"></i><input id="rbValues" value="41, 38, 31, 12, 19, 8" title="用逗号分隔，数字表示插入，也可写删 12、查 19" placeholder="如 41, 38, 31, 删 38, 查 31" aria-label="红黑树操作序列" autocomplete="off" spellcheck="false"><button type="submit" id="rbApply">应用</button></div>
-   <label class="sizing">目标<span class="stepper"><input id="rbKey" type="number" value="8" min="-9999" max="9999" step="1" required aria-label="红黑树查找目标"></span></label>
+   <div class="sizing" id="rbTarget"><label for="rbKey">目标</label>
+    <div class="stepper"><input id="rbKey" type="number" value="8" min="-9999" max="9999" step="1" required aria-label="红黑树查找或删除目标">
+     <button id="rbDelete" type="button" title="将删除目标追加到操作序列并演示">删除</button>
+    </div>
+   </div>
    <div class="sizing"><label for="rbAmount">操作数</label><div class="stepper">
     <button id="rbDec" type="button" aria-label="减少一次操作"><i data-ico="minus"></i></button>
     <input type="number" id="rbAmount" min="1" max="62" step="1" inputmode="numeric" title="1 至 62 次操作">
@@ -1173,7 +1192,7 @@ select+svg{transition:transform .16s ease,color .16s ease}
     <div class="topline">
      <div class="metrics"><span>结点 <b id="rbCount"></b></span><span>黑高 <b id="rbHeight"></b></span></div>
      <div class="treeSwitch" id="rbPhase" role="group" aria-label="红黑树演示阶段">
-      <button id="rbBuild">建树过程</button><button id="rbLookup">查找过程</button>
+      <button id="rbBuild">建树过程</button><button id="rbLookup">查找过程</button><button id="rbDeletePhase">删除过程</button>
      </div>
      <div class="legend"><span><i></i>当前</span><span><i></i>关联</span><label><input type="checkbox" id="rbNil">显示 NIL</label></div>
     </div>
@@ -2359,7 +2378,7 @@ const treeWhy={
  post:'先递归左子树，再递归右子树，最后访问根。根结点一定出现在序列最后面。',
  level:'按层从上到下、同层从左到右访问。用队列保存待访问结点，出队时访问并把孩子入队。'
 };
-const rbSource={"code":{"rotate":"void Rotate(Node *x, int dir) {\n  Node *y = x->child[!dir];\n  x->child[!dir] = y->child[dir];\n  if (y->child[dir] != NIL)\n    y->child[dir]->parent = x;\n  y->parent = x->parent;\n  if (x == root) root = y;\n  else {\n    Node *p = x->parent;\n    p->child[x == p->child[1]] = y;\n  }\n  y->child[dir] = x;\n  x->parent = y;\n}","insert":"void Insert(int key) {\n  Node *p = NIL, *x = root;\n  while (x != NIL) {\n    p = x;\n    if (key == x->key) {\n      return;\n    }\n    x = x->child[key > x->key];\n  }\n  x = &pool[used++];\n  *x = (Node){key, RED, p, {NIL, NIL}};\n  if (p == NIL) {\n    root = x;\n  } else {\n    p->child[key > p->key] = x;\n  }\n  while (x->parent->color == RED) {\n    p = x->parent;\n    Node *g = p->parent;\n    int d = (p == g->child[1]);\n    Node *u = g->child[!d];\n    if (u->color == RED) {\n      p->color = u->color = BLACK;\n      g->color = RED;\n      x = g;\n    } else {\n      if (x == p->child[!d]) {\n        Rotate(p, d);\n        x = p;\n        p = x->parent;\n      }\n      p->color = BLACK;\n      g->color = RED;\n      Rotate(g, !d);\n    }\n  }\n  if (root->color == RED) {\n    root->color = BLACK;\n  }\n}","find":"Node *Find(int key) {\n  Node *x = root;\n  while (x != NIL) {\n    if (key == x->key) {\n      return x;\n    }\n    x = x->child[key > x->key];\n  }\n  return NIL;\n}","fix":"void FixDelete(Node *x) {\n  while (x != root && x->color == BLACK) {\n    Node *p = x->parent;\n    int d = (x == p->child[1]);\n    Node *w = p->child[!d];\n    if (w->color == RED) {\n      w->color = BLACK;\n      p->color = RED;\n      Rotate(p, d);\n      w = p->child[!d];\n    }\n    if (w->child[0]->color == BLACK &&\n        w->child[1]->color == BLACK) {\n      w->color = RED;\n      x = p;\n    } else {\n      if (w->child[!d]->color == BLACK) {\n        Node *near = w->child[d];\n        near->color = BLACK;\n        w->color = RED;\n        Rotate(w, !d);\n        w = p->child[!d];\n      }\n      w->color = p->color;\n      p->color = BLACK;\n      w->child[!d]->color = BLACK;\n      Rotate(p, d);\n      x = root;\n    }\n  }\n  if (x->color == RED) {\n    x->color = BLACK;\n  }\n}","delete":"void Delete(int key) {\n  Node *z = Find(key);\n  if (z == NIL) return;\n  Node *y = z;\n  if (z->child[0] != NIL && z->child[1] != NIL) {\n    y = z->child[1];\n    while (y->child[0] != NIL) {\n      y = y->child[0];\n    }\n  }\n  Node *x = y->child[y->child[0] == NIL];\n  Node *p = y->parent;\n  x->parent = p;\n  if (y != z) z->key = y->key;\n  if (y == root) {\n    root = x;\n  } else {\n    p->child[y == p->child[1]] = x;\n  }\n  if (y->color == BLACK)\n    FixDelete(x);\n}"},"events":{"45":["insert","compare",4],"47":["insert","duplicate",6],"56":["insert","insert",13],"59":["insert","insert",15],"66":["insert","conflict",21],"70":["insert","uncleRed",24],"75":["insert","bend",28],"81":["insert","line",33],"83":["insert","straight",34],"88":["insert","rootBlack",38],"90":["insert","insertDone",40],"97":["find","locate",2],"99":["find","compare",4],"101":["find","found",5],"106":["find","miss",9],"117":["fix","deficit",5],"121":["fix","redSibling",8],"123":["fix","turnSibling",9],"129":["fix","pushBlack",14],"136":["fix","nearRed",20],"138":["fix","turnNear",21],"144":["fix","farRed",26],"146":["fix","turnFar",27],"152":["fix","absorb",32],"164":["delete","right",6],"167":["delete","minimum",8],"169":["delete","successor",9],"177":["delete","remove",16],"180":["delete","remove",18],"184":["delete","deleteDone",22]}};
+const rbSource={"code":{"rotate":"void Rotate(Node *x, int dir) {\n  Node *y = x->child[!dir];\n  x->child[!dir] = y->child[dir];\n  if (y->child[dir] != NIL)\n    y->child[dir]->parent = x;\n  y->parent = x->parent;\n  if (x == root) root = y;\n  else {\n    Node *p = x->parent;\n    p->child[x == p->child[1]] = y;\n  }\n  y->child[dir] = x;\n  x->parent = y;\n}","insert":"void Insert(int key) {\n  Node *p = NIL, *x = root;\n  while (x != NIL) {\n    p = x;\n    if (key == x->key) {\n      return;\n    }\n    x = x->child[key > x->key];\n  }\n  x = &pool[used++];\n  *x = (Node){key, RED, p, {NIL, NIL}};\n  if (p == NIL) {\n    root = x;\n  } else {\n    p->child[key > p->key] = x;\n  }\n  while (x->parent->color == RED) {\n    p = x->parent;\n    Node *g = p->parent;\n    int d = (p == g->child[1]);\n    Node *u = g->child[!d];\n    if (u->color == RED) {\n      p->color = u->color = BLACK;\n      g->color = RED;\n      x = g;\n    } else {\n      if (x == p->child[!d]) {\n        Rotate(p, d);\n        x = p;\n        p = x->parent;\n      }\n      p->color = BLACK;\n      g->color = RED;\n      Rotate(g, !d);\n    }\n  }\n  if (root->color == RED) {\n    root->color = BLACK;\n  }\n}","find":"Node *Find(int key) {\n  Node *x = root;\n  while (x != NIL) {\n    if (key == x->key) {\n      return x;\n    }\n    x = x->child[key > x->key];\n  }\n  return NIL;\n}","fix":"void FixDelete(Node *x) {\n  while (x != root && x->color == BLACK) {\n    Node *p = x->parent;\n    int d = (x == p->child[1]);\n    Node *w = p->child[!d];\n    if (w->color == RED) {\n      w->color = BLACK;\n      p->color = RED;\n      Rotate(p, d);\n      w = p->child[!d];\n    }\n    if (w->child[0]->color == BLACK &&\n        w->child[1]->color == BLACK) {\n      w->color = RED;\n      x = p;\n    } else {\n      if (w->child[!d]->color == BLACK) {\n        Node *near = w->child[d];\n        near->color = BLACK;\n        w->color = RED;\n        Rotate(w, !d);\n        w = p->child[!d];\n      }\n      w->color = p->color;\n      p->color = BLACK;\n      w->child[!d]->color = BLACK;\n      Rotate(p, d);\n      x = root;\n    }\n  }\n  if (x->color == RED) {\n    x->color = BLACK;\n  }\n}","delete":"void Delete(int key) {\n  Node *z = Find(key);\n  if (z == NIL) return;\n  Node *y = z;\n  if (z->child[0] != NIL && z->child[1] != NIL) {\n    y = z->child[1];\n    while (y->child[0] != NIL) {\n      y = y->child[0];\n    }\n  }\n  Node *x = y->child[y->child[0] == NIL];\n  Node *p = y->parent;\n  x->parent = p;\n  if (y != z) z->key = y->key;\n  if (y == root) {\n    root = x;\n  } else {\n    p->child[y == p->child[1]] = x;\n  }\n  if (y->color == BLACK)\n    FixDelete(x);\n}"},"events":{"45":["insert","compare",4],"47":["insert","duplicate",6],"56":["insert","insert",13],"59":["insert","insert",15],"66":["insert","conflict",21],"70":["insert","uncleRed",24],"75":["insert","bend",28],"81":["insert","line",33],"83":["insert","straight",34],"88":["insert","rootBlack",38],"90":["insert","insertDone",40],"97":["find","locate",2],"99":["find","compare",4],"101":["find","found",5],"106":["find","miss",9],"117":["fix","deficit",5],"121":["fix","redSibling",8],"123":["fix","turnSibling",9],"129":["fix","pushBlack",14],"136":["fix","nearRed",20],"138":["fix","turnNear",21],"144":["fix","farRed",26],"146":["fix","turnFar",27],"152":["fix","absorb",32],"164":["delete","right",6],"167":["delete","minimum",8],"169":["delete","successor",7],"177":["delete","remove",16],"180":["delete","remove",18],"184":["delete","deleteDone",22]}};
 const rbBinary="AGFzbQEAAAABKAZgCX9/f39/f39/fwBgAX8AYAV/f39/fwF/YAF/AX9gAABgAn9/AX8CDgEDZW52BnJlcG9ydAAAAwgHAQIDAQEEBQUDAQACBxgDBm1lbW9yeQIABXJlc2V0AAYDcnVuAAcKgDUHghIBCn9BgICEgAAhAQJAQQAoApSAhIAAIgJBgICEgABGDQADQCACIQFBAEEANgL8iYSAAEEAKAKUgISAAEGAgISAAEEAQfCxf0GQzgAQgoCAgAAhAkEAKAKEgISAACEDQX8hBAJAIAJBAEgNAEF/IAJBf2pBACgClICEgAAoAgQgA3IbIQQLQS0gASgCAEEAKAKAgISAACICIAIgAiADIARBACgC/ImEgABBgIqEgAAQgICAgAACQCAAIAEoAgAiAkcNAEEAQQA2AvyJhIAAQQAoApSAhIAAQYCAhIAAQQBB8LF/QZDOABCCgICAACECQQAoAoSAhIAAIQMCQAJAIAJBAE4NAEF/IQIMAQtBfyACQX9qQQAoApSAhIAAKAIEIANyGyECC0EvIAEoAgBBACgCgICEgAAiASABIAEgAyACQQAoAvyJhIAAQYCKhIAAEICAgIAADwsgASAAIAJKQQJ0akEMaigCACICQYCAhIAARw0ACwtBAEEAKAL4iYSAACICQQFqNgL4iYSAACACQRRsIgJBsICEgABqQYCAhIAANgIAIAJBrICEgABqQYCAhIAANgIAIAJBqICEgABqIAE2AgAgAkGkgISAAGpBATYCACACQaCAhIAAaiIEIAA2AgACQAJAIAFBgICEgABHDQBBACAENgKUgISAAEEAQQA2AvyJhIAAIARBgICEgABBAEHwsX9BkM4AEIKAgIAAIQFBACgChICEgAAhAgJAAkAgAUEATg0AQX8hAwwBC0F/IAFBf2pBACgClICEgAAoAgQgAnIbIQMLQTggBCgCAEEAKAKAgISAACIBIAEgASACIANBACgC/ImEgABBgIqEgAAQgICAgAAMAQsgASAAIAEoAgBKQQJ0akEMaiAENgIAQQBBADYC/ImEgABBACgClICEgABBgICEgABBAEHwsX9BkM4AEIKAgIAAIQJBACgChICEgAAhAwJAAkAgAkEATg0AQX8hAgwBC0F/IAJBf2pBACgClICEgAAoAgQgA3IbIQILQTsgBCgCACABKAIAQQAoAoCAhIAAIgEgASADIAJBACgC/ImEgABBgIqEgAAQgICAgAALAkAgBCgCCCICKAIEQQFHDQAgAkEEaiEFA0BBAEEANgL8iYSAACACKAIIIgFBDGoiBiACIAEoAhAiB0dBAnQiCGooAgAhA0F/IQACQEEAKAKUgISAAEGAgISAAEEAQfCxf0GQzgAQgoCAgAAiCUEASA0AQX8gCUF/akEAKAKUgISAACgCBEEAKAKEgISAAHIbIQALQcIAIAQoAgAgAigCACADKAIAIAEoAgAgAygCBCAAQQAoAvyJhIAAQYCKhIAAEICAgIAAAkACQCADKAIEQQFHDQAgA0EANgIEIAVBADYCACABQQE2AgRBAEEANgL8iYSAAAJAAkBBACgClICEgABBgICEgABBAEHwsX9BkM4AEIKAgIAAIgBBAE4NAEF/IQAMAQtBfyAAQX9qQQAoApSAhIAAKAIEQQAoAoSAhIAAchshAAtBxgAgBCgCACACKAIAIAMoAgAgASgCACADKAIEIABBACgC/ImEgABBgIqEgAAQgICAgAAgASEEDAELIAIgB0YhCQJAAkAgBCACIAhqQQxqIgUoAgAiAEYNACACIQAMAQsgBSAAIAlBAnRqQQxqIgooAgAiBzYCAAJAIAdBgICEgABGDQAgByACNgIICyAAIAIoAggiBTYCCAJAAkAgAkEAKAKUgISAAEcNAEEAIAA2ApSAhIAADAELIAUgAiAFKAIQRkECdGpBDGogADYCAAsgCiACNgIAIAIgADYCCEEAQQA2AvyJhIAAAkACQEEAKAKUgISAAEGAgISAAEEAQfCxf0GQzgAQgoCAgAAiAEEATg0AQX8hAAwBC0F/IABBf2pBACgClICEgAAoAgRBACgChICEgAByGyEAC0HLACACKAIAIAQoAgAgAygCACABKAIAIAMoAgQgAEEAKAL8iYSAAEGAioSAABCAgICAACACKAIIIQAgAiEECyAAQQA2AgQgAUEBNgIEQQBBADYC/ImEgAACQAJAQQAoApSAhIAAQYCAhIAAQQBB8LF/QZDOABCCgICAACICQQBODQBBfyECDAELQX8gAkF/akEAKAKUgISAACgCBEEAKAKEgISAAHIbIQILQdEAIAQoAgAgACgCACADKAIAIAEoAgAgAygCBCACQQAoAvyJhIAAQYCKhIAAEICAgIAAIAYgCUECdGoiAiACKAIAIgIgCGpBDGoiCSgCACIINgIAAkAgCEGAgISAAEYNACAIIAE2AggLIAIgASgCCCIINgIIAkACQCABQQAoApSAhIAARw0AQQAgAjYClICEgAAMAQsgCCABIAgoAhBGQQJ0akEMaiACNgIACyAJIAE2AgAgASACNgIIQQBBADYC/ImEgAACQAJAQQAoApSAhIAAQYCAhIAAQQBB8LF/QZDOABCCgICAACICQQBODQBBfyECDAELQX8gAkF/akEAKAKUgISAACgCBEEAKAKEgISAAHIbIQILQdMAIAEoAgAgACgCACADKAIAIAQoAgAgAygCBCACQQAoAvyJhIAAQYCKhIAAEICAgIAACyAEKAIIIgJBBGohBSACKAIEQQFGDQALCwJAQQAoApSAhIAAIgEoAgRBAUcNACABQQA2AgRBAEEANgL8iYSAACABQYCAhIAAQQBB8LF/QZDOABCCgICAACECQQAoAoSAhIAAIQMCQAJAIAJBAE4NAEF/IQIMAQtBfyACQX9qQQAoApSAhIAAKAIEIANyGyECC0HYACABKAIAQQAoAoCAhIAAIgEgASABIAMgAkEAKAL8iYSAAEGAioSAABCAgICAAEEAKAKUgISAACEBC0EAQQA2AvyJhIAAIAFBgICEgABBAEHwsX9BkM4AEIKAgIAAIQJBACgChICEgAAhAwJAAkAgAkEATg0AQX8hAgwBC0F/IAJBf2pBACgClICEgAAoAgQgA3IbIQILQdoAIAEoAgBBACgCgICEgAAiASABIAEgAyACQQAoAvyJhIAAQYCKhIAAEICAgIAAC/ACAQR/AkAgAEGAgISAAEcNAEEAQQAoAvyJhIAAIgBBAWo2AvyJhIAAIABBBHQiAEGAioSAAGpB8LF/NgIAIAEoAgAhASAAQYyKhIAAaiACNgIAIABBiIqEgABqQQA2AgAgAEGEioSAAGogATYCAEEBDwsgACgCDCAAIAJBAWoiBSADIAAoAgAQgoCAgAAhBkEAQQAoAvyJhIAAIgdBAWo2AvyJhIAAIAdBBHQiB0GAioSAAGogACgCADYCACAHQYSKhIAAaiABKAIANgIAIAAoAgQhCCAHQYyKhIAAaiACNgIAIAdBiIqEgABqIAg2AgAgACgCECAAIAUgACgCACAEEIKAgIAAIQdBfyECAkAgACgCCCABRw0AIAAoAgAiBSADTA0AIAUgBE4NAAJAAkAgACgCBCIAQQFHDQAgASgCBEEBRg0CIAZBAEgNAiAGIAdGDQEMAgsgBkEASA0BIAYgB0cNAQsgBiAARWohAgsgAguPBQEEf0EAQQA2AvyJhIAAQQAoApSAhIAAIgFBgICEgABBAEHwsX9BkM4AEIKAgIAAIQJBACgChICEgAAhAwJAAkAgAkEATg0AQX8hBAwBC0F/IAJBf2pBACgClICEgAAoAgQgA3IbIQQLQeEAIAEoAgBBACgCgICEgAAiAiACIAIgAyAEQQAoAvyJhIAAQYCKhIAAEICAgIAAAkAgAUGAgISAAEYNAANAQQBBADYC/ImEgABBACgClICEgABBgICEgABBAEHwsX9BkM4AEIKAgIAAIQJBACgChICEgAAhA0F/IQQCQCACQQBIDQBBfyACQX9qQQAoApSAhIAAKAIEIANyGyEEC0HjACABKAIAQQAoAoCAhIAAIgIgAiACIAMgBEEAKAL8iYSAAEGAioSAABCAgICAAAJAIAAgASgCACICRw0AQQBBADYC/ImEgABBACgClICEgABBgICEgABBAEHwsX9BkM4AEIKAgIAAIQJBACgChICEgAAhAwJAAkAgAkEATg0AQX8hBAwBC0F/IAJBf2pBACgClICEgAAoAgQgA3IbIQQLQeUAIAEoAgBBACgCgICEgAAiAiACIAIgAyAEQQAoAvyJhIAAQYCKhIAAEICAgIAAIAEPCyABIAAgAkpBAnRqQQxqKAIAIgFBgICEgABHDQALC0EAQQA2AvyJhIAAQQAoApSAhIAAQYCAhIAAQQBB8LF/QZDOABCCgICAACEBQQAoAoSAhIAAIQICQAJAIAFBAE4NAEF/IQMMAQtBfyABQX9qQQAoApSAhIAAKAIEIAJyGyEDC0HqAEEAKAKAgISAACIBIAEgASABIAIgA0EAKAL8iYSAAEGAioSAABCAgICAAEGAgISAAAvUDwEKfwJAAkAgAEEAKAKUgISAACIBRw0AIAAhAgwBCwNAAkAgACgCBEUNACAAIQIMAgtBAEEANgL8iYSAACAAKAIIIgIgACACKAIQIgNHIgRBAnRqQQxqIgUoAgAhBgJAAkAgAUGAgISAAEEAQfCxf0GQzgAQgoCAgAAiAUEATg0AQX8hAQwBC0F/IAFBf2pBACgClICEgAAoAgRBACgChICEgAByGyEBCyAAIANGIQNB9QAgACgCACACKAIAIAYoAgBBACgCgICEgAAgBigCBCABQQAoAvyJhIAAQYCKhIAAEICAgIAAAkAgBigCBEEBRw0AIAZBADYCBCACQQE2AgRBAEEANgL8iYSAAAJAAkBBACgClICEgABBgICEgABBAEHwsX9BkM4AEIKAgIAAIgFBAE4NAEF/IQEMAQtBfyABQX9qQQAoApSAhIAAKAIEQQAoAoSAhIAAchshAQtB+QAgACgCACACKAIAIAYoAgBBACgCgICEgAAgBigCBCABQQAoAvyJhIAAQYCKhIAAEICAgIAAIAUgBSgCACIBIANBAnRqQQxqIgcoAgAiCDYCAAJAIAhBgICEgABGDQAgCCACNgIICyABIAIoAggiCDYCCAJAAkAgAkEAKAKUgISAAEcNAEEAIAE2ApSAhIAADAELIAggAiAIKAIQRkECdGpBDGogATYCAAsgByACNgIAIAIgATYCCEEAQQA2AvyJhIAAAkACQEEAKAKUgISAAEGAgISAAEEAQfCxf0GQzgAQgoCAgAAiAUEATg0AQX8hAQwBC0F/IAFBf2pBACgClICEgAAoAgRBACgChICEgAByGyEBC0H7ACACKAIAIAYoAgAgACgCAEEAKAKAgISAACAAKAIEIAFBACgC/ImEgABBgIqEgAAQgICAgAAgBSgCACEGCwJAAkACQCAGKAIMKAIEDQAgBigCECgCBA0AIAZBATYCBEEAQQA2AvyJhIAAQQAoApSAhIAAQYCAhIAAQQBB8LF/QZDOABCCgICAACIFQQBODQFBfyEFDAILAkAgBkEMaiIIIARBAnRqKAIAIgEoAgQNACAIIANBAnRqIggoAgAiB0EANgIEIAZBATYCBEEAQQA2AvyJhIAAAkACQEEAKAKUgISAAEGAgISAAEEAQfCxf0GQzgAQgoCAgAAiAUEATg0AQX8hAQwBC0F/IAFBf2pBACgClICEgAAoAgRBACgChICEgAByGyEBC0GIASAAKAIAIAIoAgAgBigCACAHKAIAIAYoAgQgAUEAKAL8iYSAAEGAioSAABCAgICAACAIIAgoAgAiASAEQQJ0akEMaiIJKAIAIgo2AgACQCAKQYCAhIAARg0AIAogBjYCCAsgASAGKAIIIgg2AggCQAJAIAZBACgClICEgABHDQBBACABNgKUgISAAAwBCyAIIAYgCCgCEEZBAnRqQQxqIAE2AgALIAkgBjYCACAGIAE2AghBAEEANgL8iYSAAAJAAkBBACgClICEgABBgICEgABBAEHwsX9BkM4AEIKAgIAAIgFBAE4NAEF/IQEMAQtBfyABQX9qQQAoApSAhIAAKAIEQQAoAoSAhIAAchshAQtBigEgBigCACAHKAIAIAAoAgAgAigCACAAKAIEIAFBACgC/ImEgABBgIqEgAAQgICAgAAgBSgCACIGIARBAnRqQQxqKAIAIQELIAYgAigCBDYCBCACQQA2AgQgAUEANgIEQQBBADYC/ImEgAACQAJAQQAoApSAhIAAQYCAhIAAQQBB8LF/QZDOABCCgICAACIIQQBODQBBfyEIDAELQX8gCEF/akEAKAKUgISAACgCBEEAKAKEgISAAHIbIQgLQZABIAAoAgAgAigCACAGKAIAIAEoAgAgBigCBCAIQQAoAvyJhIAAQYCKhIAAEICAgIAAIAUgBSgCACIBIANBAnRqQQxqIggoAgAiAzYCAAJAIANBgICEgABGDQAgAyACNgIICyABIAIoAggiBTYCCAJAAkAgAkEAKAKUgISAAEcNAEEAIAE2ApSAhIAADAELIAUgAiAFKAIQRkECdGpBDGogATYCAAsgCCACNgIAIAIgATYCCEEAQQA2AvyJhIAAAkACQEEAKAKUgISAAEGAgISAAEEAQfCxf0GQzgAQgoCAgAAiBUEATg0AQX8hBQwBC0F/IAVBf2pBACgClICEgAAoAgRBACgChICEgAByGyEFC0GSASACKAIAIAYoAgAgACgCAEEAKAKAgISAACAAKAIEIAVBACgC/ImEgABBgIqEgAAQgICAgABBACgClICEgAAiAiEBDAMLQX8gBUF/akEAKAKUgISAACgCBEEAKAKEgISAAHIbIQULQYEBIAAoAgAgAigCACAGKAIAQQAoAoCAhIAAIAYoAgQgBUEAKAL8iYSAAEGAioSAABCAgICAACACIQAgAkEAKAKUgISAACIBRw0ACwsCQCACKAIEQQFHDQAgAkEANgIEQQBBADYC/ImEgAAgAUGAgISAAEEAQfCxf0GQzgAQgoCAgAAhBkEAKAKEgISAACEAAkACQCAGQQBODQBBfyEFDAELQX8gBkF/akEAKAKUgISAACgCBCAAchshBQtBmAEgAigCAEEAKAKAgISAACIGIAYgBiAAIAVBACgC/ImEgABBgIqEgAAQgICAgAALC44JAQR/AkAgABCDgICAACIBQYCAhIAARg0AAkACQAJAIAEoAgxBgICEgABHDQBBASEADAELAkAgASgCECIAQYCAhIAARw0AQQAhAAwBC0EAQQA2AvyJhIAAQQAoApSAhIAAQYCAhIAAQQBB8LF/QZDOABCCgICAACECQQAoAoSAhIAAIQMCQAJAIAJBAE4NAEF/IQIMAQtBfyACQX9qQQAoApSAhIAAKAIEIANyGyECC0GkASAAKAIAIAEoAgBBACgCgICEgAAiBCAEIAMgAkEAKAL8iYSAAEGAioSAABCAgICAAAJAIAAoAgwiAkGAgISAAEYNAANAIAIhAEEAQQA2AvyJhIAAQQAoApSAhIAAQYCAhIAAQQBB8LF/QZDOABCCgICAACECQQAoAoSAhIAAIQNBfyEEAkAgAkEASA0AQX8gAkF/akEAKAKUgISAACgCBCADchshBAtBpwEgACgCACABKAIAQQAoAoCAhIAAIgIgAiADIARBACgC/ImEgABBgIqEgAAQgICAgAAgACgCDCICQYCAhIAARw0ACwtBAEEANgL8iYSAAEEAKAKUgISAAEGAgISAAEEAQfCxf0GQzgAQgoCAgAAhAkEAKAKEgISAACEDAkACQCACQQBODQBBfyECDAELQX8gAkF/akEAKAKUgISAACgCBCADchshAgtBqQEgACgCACABKAIAQQAoAoCAhIAAIgQgBCADIAJBACgC/ImEgABBgIqEgAAQgICAgAAgAEEMaiAAKAIMQYCAhIAARkECdGooAgAiAiAAKAIIIgM2AggCQCAAIAFGDQAgASAAKAIANgIACyAAIQEMAQsgAUEMaiAAQQJ0aigCACICIAEoAggiAzYCCAsCQAJAIAFBACgClICEgABHDQBBACACNgKUgISAAEEAQQA2AvyJhIAAAkACQCACQYCAhIAAQQBB8LF/QZDOABCCgICAACIAQQBODQBBfyEADAELQX8gAEF/akEAKAKUgISAACgCBEEAKAKEgISAAHIbIQALQbEBIAIoAgAgAygCACABKAIAQQAoAoCAhIAAIAEoAgQgAEEAKAL8iYSAAEGAioSAABCAgICAAAwBCyADIAEgAygCEEZBAnRqQQxqIAI2AgBBAEEANgL8iYSAAAJAAkBBACgClICEgABBgICEgABBAEHwsX9BkM4AEIKAgIAAIgBBAE4NAEF/IQAMAQtBfyAAQX9qQQAoApSAhIAAKAIEQQAoAoSAhIAAchshAAtBtAEgAigCACADKAIAIAEoAgBBACgCgICEgAAgASgCBCAAQQAoAvyJhIAAQYCKhIAAEICAgIAACwJAIAEoAgQNACACEISAgIAAC0EAQQA2AvyJhIAAQQAoApSAhIAAIgNBgICEgABBAEHwsX9BkM4AEIKAgIAAIQBBACgChICEgAAhAgJAAkAgAEEATg0AQX8hBAwBC0F/IABBf2pBACgClICEgAAoAgQgAnIbIQQLQbgBIAMoAgBBACgCgICEgAAiACAAIAAgAiAEQQAoAvyJhIAAQYCKhIAAEICAgIAACwtYAEEAQYCAhIAANgKQgISAAEEAQYCAhIAANgKMgISAAEEAQYCAhIAANgKIgISAAEEAQvCx//8PNwKAgISAAEEAQYCAhIAANgKUgISAAEEAQQA2AviJhIAAC7cBAQF/QX4hAgJAIABBAksNACABQfCxf2pB4eN+SQ0AAkACQAJAAkAgAA4CAAECC0EAKAL4iYSAAEE9Sg0DIAEQgYCAgAAMAgsgARCFgICAAAwBCyABEIOAgIAAGgtBAEEANgL8iYSAAAJAQQAoApSAhIAAQYCAhIAAQQBB8LF/QZDOABCCgICAACIAQQBODQBBfw8LQX8gAEF/akEAKAKUgISAACgCBEEAKAKEgISAAHIbIQILIAIL";
 const storageCodes={"parent":{"code":"void AppendParent(PTree *T, ElemType x, int p) {\n  int i = T->n++;\n  T->nodes[i].data = x;\n  T->nodes[i].parent = p;\n}","lines":{"30":4},"types":"#define MaxSize 62\ntypedef char ElemType;\ntypedef struct {\n  ElemType data;\n  int parent;\n} PTNode;\ntypedef struct {\n  PTNode nodes[MaxSize];\n  int n;\n} PTree;"},"child":{"code":"void AppendChild(CTree *T, ElemType x, int p) {\n  int i = T->n++;\n  T->nodes[i] = (CTBox){x, NULL};\n  if (p == -1) return;\n  CTNode *q = &T->links[i - 1];\n  *q = (CTNode){i, NULL};\n  CTNode *last = T->nodes[p].firstchild;\n  if (last == NULL) {\n    T->nodes[p].firstchild = q;\n  } else {\n    while (last->next) last = last->next;\n    last->next = q;\n  }\n}","lines":{"53":3,"60":9,"64":12},"types":"#define MaxSize 62\ntypedef char ElemType;\ntypedef struct CTNode {\n  int child;\n  struct CTNode *next;\n} CTNode;\ntypedef struct {\n  ElemType data;\n  CTNode *firstchild;\n} CTBox;\ntypedef struct {\n  CTBox nodes[MaxSize];\n  CTNode links[MaxSize - 1];\n  int n;\n} CTree;"},"sibling":{"code":"void AppendSibling(CSNode nodes[], int i, ElemType x, int p) {\n  CSTree q = &nodes[i];\n  *q = (CSNode){x, NULL, NULL};\n  if (p == -1) return;\n  CSTree last = nodes[p].firstchild;\n  if (last == NULL) {\n    nodes[p].firstchild = q;\n  } else {\n    while (last->nextsibling)\n      last = last->nextsibling;\n    last->nextsibling = q;\n  }\n}","lines":{"79":3,"84":7,"89":11},"types":"#define MaxSize 62\ntypedef char ElemType;\ntypedef struct CSNode {\n  ElemType data;\n  struct CSNode *firstchild, *nextsibling;\n} CSNode, *CSTree;"}};
 const storageBinary="AGFzbQEAAAABFwRgAn9/AGAAAGAEf39/fwBgA39/fwF/Ag4BA2VudgZyZXBvcnQAAAMEAwECAwUDAQACByMEBm1lbW9yeQIABXJlc2V0AAEGYXBwZW5kAAIFZmllbGQAAwqEBQMYAEEAQQA2AsyLhIAAQQBBADYC2IeEgAALugMBAX8CQAJAAkAgAA4CAAECC0EAQQAoAsyLhIAAIgBBAWo2AsyLhIAAIABBA3QiAUHgh4SAAGogAzYCACABQdyHhIAAaiACOgAAIABBHhCAgICAAA8LQQBBACgC2IeEgAAiAUEBajYC2IeEgAAgAUEDdCIAQYGAhIAAakEANgAAIABBgICEgABqIAI6AAAgAEGEgISAAGpBADYAAAJAIANBf0cNACABQTUQgICAgAAPCyAAQeyDhIAAakEANgIAIABB6IOEgABqIgIgATYCAAJAIANBA3RBhICEgABqIgEoAgAiAA0AIAEgAjYCACADQTwQgICAgAAPCwNAIAAiAygCBCIADQALIAMgAjYCBCADKAIAQcAAEICAgIAADwsgAUEMbCIAQdGLhIAAakIANwAAIABB0IuEgABqIgQgAjoAACAAQdiLhIAAakEANgAAAkAgA0F/Rw0AIAFBzwAQgICAgAAPCwJAIANBDGxB1IuEgABqIgIoAgAiAA0AIAIgBDYCACADQdQAEICAgIAADwsDQCAAIgMoAggiAA0ACyADIAQ2AgggA0HQi4SAAGtBDG1B2QAQgICAgAALrAEBAX8CQAJAAkAgAA4CAAECCyABQQN0QeCHhIAAaigCAA8LIAFBA3RBhICEgABqKAIAIgBBAEchAwJAIABFDQAgAkEBSA0AA0AgACgCBCIAQQBHIQMgAEUNASACQQFLIQEgAkF/aiECIAENAAsLAkAgAw0AQX8PCyAAKAIADwsCQCABQQxsQQhBBCACG2pB0IuEgABqKAIAIgINAEF/DwsgAkHQi4SAAGtBDG0L";
@@ -2636,10 +2655,14 @@ function drawTree(svg,nodes,step,center=false){
   stage.scrollLeft=focus.x-stage.clientWidth/2;
  }
 }
+function treeReplayStart(){
+ const lesson=activeLesson();
+ return lesson?.lookup??lesson?.deletion??0;
+}
 function treeControls(){
  $('treePlay').disabled=tSteps.length<2;
  $('treePrev').disabled=tPos===0;$('treeNext').disabled=tPos===tSteps.length-1;
- $('treePlay').innerHTML=tPlaying?icon('pause')+'暂停演示':icon('play')+(tPos===tSteps.length-1?'重新播放':tPos&&tPos!==activeLesson()?.lookup?'继续演示':'自动演示');
+ $('treePlay').innerHTML=tPlaying?icon('pause')+'暂停演示':icon('play')+(tPos===tSteps.length-1?'重新播放':tPos&&tPos!==treeReplayStart()?'继续演示':'自动演示');
 }
 function treeGo(index,source){
  if(!tSteps.length)return;
@@ -2689,7 +2712,7 @@ function treeStop(){clearTimeout(tTimer);tPlaying=false;treeControls()}
 function treeSchedule(){clearTimeout(tTimer);if(tPlaying)tTimer=setTimeout(()=>{treeGo(tPos+1);treeSchedule()},900/Number($('treeSpeed').value))}
 function treePlay(){
  if(tPlaying){treeStop();return}
- if(tPos===tSteps.length-1)treeGo(activeLesson().lookup??0);
+ if(tPos===tSteps.length-1)treeGo(treeReplayStart());
  tPlaying=true;treeControls();treeSchedule();
 }
 function syncTreeAmount(arr){
@@ -2987,7 +3010,7 @@ function rbDescribe(tag,op,k,a,b,c,d,red){
   case 'rootBlack':return ['变色',`根 ${a} 变黑`,'根必须为黑色。所有根到叶子的路径同时增加一个黑结点。'];
   case 'insertDone':return ['完成',`已插入 ${k}`,'根为黑色，没有相邻的红结点，各条路径的黑结点数相等。'];
   case 'found':return ['命中',`找到 ${k}`,op===1?'检查孩子数量，确定实际要移除的结点。':'查找成功，无需改变树的结构和颜色。'];
-  case 'miss':return ['未找到',`树中没有 ${k}`,'已到达黑色空叶 NIL，查找结束，树保持不变。'];
+  case 'miss':return op===1?['未找到','无法删除 '+k,'目标不存在，已到达 NIL。树的结构和颜色保持不变。']:['未找到',`树中没有 ${k}`,'已到达黑色空叶 NIL，查找结束，树保持不变。'];
   case 'right':return ['后继',`进入 ${b} 的右子树`,'目标有两个非空孩子。寻找右子树中最小的结点作为后继。'];
   case 'minimum':return ['后继',`向左走到 ${a}`,'只要还有左孩子，就能找到更小的关键字。'];
   case 'successor':return ['后继',`选择后继 ${a}`,`${a} 没有左孩子。用它替换 ${b}，再移除后继的原位置。`];
@@ -3004,10 +3027,10 @@ function rbDescribe(tag,op,k,a,b,c,d,red){
   case 'deleteDone':return ['完成',`已删除 ${k}`,a===rbEmpty?'最后一个结点已删除，空树仍满足红黑树性质。':'已恢复红黑树的全部性质。'];
  }
 }
-function buildRB(ops,target){
+function buildRB(ops,target,appendLookup=true){
  // 单独的目标查询不占用操作配额。末项已经是同一查询时直接复用。
  const last=ops.at(-1);
- const actions=last.op===2&&last.key===target?ops:[...ops,{op:2,key:target}];
+ const actions=!appendLookup||(last.op===2&&last.key===target)?ops:[...ops,{op:2,key:target}];
  const {code,events}=rbSource,steps=[],starts=[];
  const sources=[['rotate','insert'],['rotate','find','fix','delete'],['find']].map(names=>{
   const offsets={},parts=[];
@@ -3020,7 +3043,7 @@ function buildRB(ops,target){
  let round=0,route=[];
  function report(id,a,b,c,d,red,bh,count,ptr){
   const {op,key}=actions[round],[fn,tag,ln]=events[id];
-  if(op===2&&tag==='compare')route.push(a);
+  if(fn==='find'&&tag==='compare')route.push(a);
   const [type,label,why]=rbDescribe(tag,op,key,a,b,c,d,red);
   const rows=new Int32Array(api.memory.buffer,ptr,count*4).slice();
   const vars={key};
@@ -3032,7 +3055,7 @@ function buildRB(ops,target){
    if(names[j]&&(v!==rbEmpty||j===0||names[j]==='u'&&d!==rbEmpty))vars[names[j]]=v===rbEmpty?'NIL':v;
   });
   const line=sources[op].offsets[fn]+ln;
-  steps.push({round,tag,type,label,why,vars,rows,bh,line,route:[...route],focus:tag==='insertDone'?key:a,related:[b,c,d],op});
+  steps.push({round,tag,type,label,why,vars,rows,bh,line,route:fn==='find'?[...route]:[],focus:tag==='insertDone'?key:a,related:[b,c,d],op});
  }
  const module=new WebAssembly.Module(Uint8Array.from(atob(rbBinary),c=>c.charCodeAt(0)));
  const api=new WebAssembly.Instance(module,{env:{report}}).exports;
@@ -3043,13 +3066,16 @@ function buildRB(ops,target){
   if(api.run(item.op,item.key)<0)throw Error('红黑树校验未通过，请检查操作序列。');
   round++;
  }
- const lookup=starts.at(-1);
+ // 单独发起删除时停在本次操作的结果，点击查找再对删除后的树查询。
+ const lookup=appendLookup?starts.at(-1):null;
+ const timeline=appendLookup?actions.slice(0,-1):actions;
+ const deletion=starts[timeline.findLastIndex(item=>item.op===1)];
  const rounds=actions.map(({op,key},i)=>({
   name:starts[i]===lookup?'查找':'第 '+(i+1)+' 轮',
   label:starts[i]===lookup?'目标 '+key:rbNames[op]+' '+key,
   start:starts[i],stop:starts[i+1]??steps.length
  }));
- return {name:'红黑树',ops,target,lookup,rounds,starts,steps,sources,pos:0};
+ return {name:'红黑树',ops,target,lookup,deletion,timeline,rounds,starts,steps,sources,pos:0};
 }
 // C 快照按中序给出结点，空叶也占位。由下往上合并各层轮廓，避免偏斜子树把根推离中心。
 function layoutRB(rows,stage){
@@ -3103,7 +3129,7 @@ function rbScene(s,stage){
   const parent=byKey.get(nd.p);
   nd.active=showGap&&parent&&nd.p===s.related[0]&&
    (s.tag!=='remove'||parent.children[Number(s.related[1]>=nd.p)]===nd);
-  if(s.tag==='miss'&&s.op===2){
+  if(s.tag==='miss'&&s.route){
    // 即使隐藏空叶，失败时也标出最后一次比较所走到的 NIL。
    nd.active=!parent||nd.p===s.route.at(-1)&&parent.children[Number(s.vars.key>nd.p)]===nd;
   }
@@ -3142,7 +3168,7 @@ function rbScene(s,stage){
  for(const nd of nodes){
   const {key,p,depth,nil,active}=nd;
   const id=nil?'nil:'+p+':'+Number(byKey.get(p)?.children[1]===nd):key;
-  const related=!nil&&(s.op===2?s.route.includes(key):
+  const related=!nil&&(isRB()&&s.route.length?s.route.includes(key):
    s.tag==='remove'?key===s.related[0]:s.related.includes(key));
   points.set(id,{id,p,nil,x:nd.x,y:top+depth*gapY,r:nil?nilRadius:radius,
    red:isSearch()?0:nd.red,blue:+active,orange:+(!active&&related),scale:1,opacity:1});
@@ -3210,7 +3236,7 @@ function drawRB(s,center=false,replay=false){
  cancelAnimationFrame(rbMotion);
  const prev=rbView,adjacent=prev?.lesson===lesson&&Math.abs(tPos-prev.pos)===1;
  const rotate=s.type.endsWith('旋');
- const replayAction=replay&&(rotate||s.tag==='insert'||s.type==='变色');
+ const replayAction=replay&&(rotate||s.tag==='insert'||s.tag==='remove'||s.type==='变色');
  const startRoot=tPos===0&&s.tag==='insert'&&!center&&(!prev||prev.lesson!==lesson||prev.pos!==0||replay);
  // 点击旋转、变色或插入记录可单独重放该动作。直接拖动进度条、缩放和改变布局立即定位。
  let before=null,action=s;
@@ -3352,8 +3378,10 @@ function renderRB(s,source){
  $('rbCount').textContent=(s.rows.length/4-1)/2;
  $('rbHeight').textContent=s.bh<0?'调整中':s.bh;
  $('rbHeight').classList.toggle('pending',s.bh<0);
- const lookup=tPos>=rbLesson.lookup;
- $('rbBuild').setAttribute('aria-pressed',String(!lookup));
+ const lookup=rbLesson.lookup!==null&&tPos>=rbLesson.lookup;
+ const deleting=s.op===1;
+ $('rbBuild').setAttribute('aria-pressed',String(!lookup&&!deleting));
+ $('rbDeletePhase').setAttribute('aria-pressed',String(deleting));
  $('rbLookup').setAttribute('aria-pressed',String(lookup));
  $('rbTimeline').hidden=lookup;
  $('rbSummary').hidden=!lookup;
@@ -3380,17 +3408,19 @@ function rbApply(load){
  try{
   const {ops,jump=0,target=$('rbKey').valueAsNumber}=load();
   if(ops.length>62)throw Error('最多支持 62 次操作，请先缩短序列。');
-  if(!Number.isInteger(target)||Math.abs(target)>9999)throw Error('查找目标应为 −9999 至 9999 的整数。');
-  const lesson=buildRB(ops,target);
+  if(!Number.isInteger(target)||Math.abs(target)>9999)throw Error('目标应为 −9999 至 9999 的整数。');
+  const lesson=buildRB(ops,target,jump!=='delete');
   // 为常见示例预留空间，插入和旋转时不让播放按钮上下跳动。
   lesson.levels=0;
   for(const {rows} of lesson.steps){
    for(let i=7;i<rows.length;i+=8)lesson.levels=Math.max(lesson.levels,rows[i]);
    if(lesson.levels>=4){lesson.levels=4;break}
   }
-  lesson.pos=jump==='lookup'?lesson.lookup:lesson.starts[jump];
+  lesson.pos=jump==='lookup'?lesson.lookup:jump==='delete'?lesson.deletion:lesson.starts[jump];
   $('rbKey').value=target;
   $('rbBuild').disabled=lesson.lookup===0;
+  $('rbDeletePhase').disabled=lesson.deletion===undefined;
+  $('rbDeletePhase').title=$('rbDeletePhase').disabled?'先在目标旁点击「删除」或打开删除示例':'回放当前或最近一次删除';
   if(jump)lesson.width=rbLesson?.width;
   rbLesson=lesson;
   $('rbWarning').hidden=true;
@@ -3400,7 +3430,7 @@ function rbApply(load){
   $('rbInsertSample').setAttribute('aria-pressed',String(input.value===input.defaultValue));
   $('rbDeleteSample').setAttribute('aria-pressed',String(input.value===rbDeleteExample));
   syncRBCount(ops.length);
-  $('rbOps').innerHTML=ops.slice(0,lesson.rounds.length-1).map(({op,key},i)=>`<button data-round="${i}" title="第 ${i+1} 次操作">${rbNames[op]} <b>${key}</b></button>`).join('');
+  $('rbOps').innerHTML=lesson.timeline.map(({op,key},i)=>`<button data-round="${i}" title="第 ${i+1} 次操作">${rbNames[op]} <b>${key}</b></button>`).join('');
   showTreeLesson();
  }catch(e){
   $('rbWarning').textContent=e.message;
@@ -3411,7 +3441,8 @@ function initRB(){
  const input=$('rbValues'),amount=$('rbAmount'),key=$('rbKey');
  function apply(lookup){
   treeStop();
-  if(input.value===rbLesson.ops.map(rbText).join(', ')&&key.valueAsNumber===rbLesson.target){
+  if(input.value===rbLesson.ops.map(rbText).join(', ')&&key.valueAsNumber===rbLesson.target&&
+     (!lookup||rbLesson.lookup!==null)){
    $('rbWarning').hidden=true;
    syncRBCount(rbLesson.ops.length);
    treeGo(lookup?rbLesson.lookup:0,lookup?'seek':'record');
@@ -3424,6 +3455,18 @@ function initRB(){
  key.onchange=()=>apply(true);
  $('rbBuild').onclick=()=>apply(false);
  $('rbLookup').onclick=()=>apply(true);
+ $('rbDelete').onclick=()=>rbApply(()=>{
+  const ops=parseRB(input.value);
+  if(ops.length>=62)throw Error('已达 62 次操作，请先缩短序列，再添加删除操作。');
+  const target=key.valueAsNumber;
+  ops.push({op:1,key:target});
+  return {ops,target,jump:'delete'};
+ });
+ $('rbDeletePhase').onclick=()=>{
+  treeStop();
+  const step=tSteps[tPos];
+  treeGo(step.op===1?rbLesson.starts[step.round]:rbLesson.deletion,'seek');
+ };
  function resize(n,random=false){
   rbApply(()=>{
    if(!Number.isInteger(n)||n<1||n>62)throw Error('操作数应为 1 至 62 的整数。');
@@ -3439,7 +3482,7 @@ function initRB(){
  $('rbEditor').onsubmit=e=>{
   e.preventDefault();
   const sameOps=input.value===rbLesson.ops.map(rbText).join(', ');
-  apply(document.activeElement===key||sameOps&&(key.valueAsNumber!==rbLesson.target||tPos>=rbLesson.lookup));
+  apply(document.activeElement===key||sameOps&&(key.valueAsNumber!==rbLesson.target||rbLesson.lookup!==null&&tPos>=rbLesson.lookup));
  };
  input.oninput=()=>{
   treeStop();$('rbWarning').hidden=true;
@@ -3479,8 +3522,8 @@ function explainRB(){
   '<p><b>五条性质</b>　每个结点为红或黑，根为黑色，所有空叶 NIL 为黑色，红结点的两个孩子均为黑色，从同一结点到所有后代空叶的路径含有相同数量的黑结点。</p>'+
   '<p><b>黑高</b>　从根出发，不计根本身，计入终点 NIL。调整过程中若暂时违反性质，黑高显示为「调整中」。勾选「显示 NIL」可见空叶。</p>'+
   '<p><b>插入</b>　先按搜索顺序插入红结点。出现双红时，叔叔红就变色并向上检查，叔叔黑则通过旋转和变色修复。重复值跳过。</p>'+
-  '<p><b>删除</b>　有两个孩子时先找中序后继。若实际移去黑结点，根据替代结点、兄弟和近远两个侄子的颜色修复。近侧指靠近缺黑一侧。查找不会修改树。</p>'+
-  '<p><b>操作序列</b>　用逗号分隔 1 至 62 次操作，如 41, 38, 31, 删38, 查31。整数范围为 −9999 至 9999。修改序列后点击「应用」，点击树图下方的任一项可回看。点击步骤记录中的插入、变色或旋转可重播该动作。</p>'+
+  '<p><b>删除</b>　填写目标并点击旁边的「删除」，系统在序列末尾追加一次操作，定位到删除的第一步。「删除过程」只回放当前或最近一次删除，点击「查找过程」可验证删除结果。有两个孩子时先找中序后继。若实际移去黑结点，根据替代结点、兄弟和近远两个侄子的颜色修复。近侧指靠近缺黑一侧。查找不会修改树。</p>'+
+  '<p><b>操作序列</b>　用逗号分隔 1 至 62 次操作，如 41, 38, 31, 删38, 查31。整数范围为 −9999 至 9999。修改序列后点击「应用」，点击树图下方的任一项可回看。点击步骤记录中的插入、删除、变色或旋转可重播该动作。</p>'+
   '<p><b>结点约定</b>　child[0] 为左孩子，child[1] 为右孩子。Rotate(x, 0) 左旋，Rotate(x, 1) 右旋。NIL 为共享黑色哨兵，pool 为预分配结点数组。</p>');
 }
 

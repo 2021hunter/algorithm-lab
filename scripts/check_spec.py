@@ -264,7 +264,7 @@ def check_redblack(page, markup):
     for control in ("rbLink", "rbPanel", "rbEditor", "rbValues", "rbRandom", "rbAmount",
                     "rbApply", "rbOps", "rbSvg", "rbHeight", "rbNil",
                     "rbSamples", "rbInsertSample", "rbDeleteSample", "rbKey", "rbPhase",
-                    "rbBuild", "rbLookup", "rbRoute", "rbComparisons"):
+                    "rbBuild", "rbLookup", "rbDelete", "rbDeletePhase", "rbRoute", "rbComparisons"):
         require(markup.ids.count(control) == 1, f"missing or duplicate #{control}")
     nav = page.split('<nav id="searchNav"', 1)[1].split('</nav>', 1)[0]
     require('id="rbLink"' in nav, "red-black tree belongs in search navigation")
@@ -281,9 +281,20 @@ def check_redblack(page, markup):
     expected = dict(locate="= root", compare="key == x->key", found="return x", miss="return NIL")
     lookup = {tag: line for fn, tag, line in views["events"].values() if fn == "find"}
     require(set(lookup) == set(expected), "missing red-black lookup steps")
-    for code in (views["code"]["find"], cpp_views(page)["rb_find"]):
+    cpp = cpp_views(page)
+    for code in (views["code"]["find"], cpp["rb_find"]):
         for tag, line in lookup.items():
             require(expected[tag] in code.splitlines()[line-1], f"red-black lookup line for {tag}")
+    deletion = dict(right="y = z->child[1]", minimum="y = y->child[0]",
+                    successor="while (y->child[0]", remove="= x;", deficit="p->child[!d]",
+                    turnSibling="Rotate(p, d)", turnNear="Rotate(w, !d)", turnFar="Rotate(p, d)")
+    seen = set()
+    for fn, tag, line in views["events"].values():
+        if tag in deletion:
+            seen.add(tag)
+            for code in (views["code"][fn], cpp["rb_" + fn]):
+                require(deletion[tag] in code.splitlines()[line-1], f"red-black deletion line for {tag}")
+    require(seen == set(deletion), "missing red-black deletion steps")
     for source in views["code"].values():
         require(not re.search(r"include|TRACE|main\(", source), "expected only core C11")
     print("OK: red-black module, controls and C11 trace mappings")

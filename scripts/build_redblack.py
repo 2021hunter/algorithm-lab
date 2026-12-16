@@ -22,7 +22,11 @@ def redblack_views():
                 tag = event[1]
                 offset = int(tag in ("insertDone", "deleteDone", "miss", "found", "duplicate")
                              or (name == "find" and tag == "compare"))
-                events[str(i + 1)] = [name, tag, len(body) + offset]
+                line = len(body) + offset
+                if tag == "successor":
+                    # The successor is final when the leftward loop condition fails.
+                    line = next(n for n, row in enumerate(body, 1) if "while (y->child[0]" in row)
+                events[str(i + 1)] = [name, tag, line]
             else:
                 body.append(lines[i])
         code[name] = "\n".join(body)

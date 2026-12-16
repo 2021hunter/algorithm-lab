@@ -37,7 +37,7 @@
 | [C11](../shortest-path.c) / [C++17](../shortest-path.cpp) / [构建](../scripts/build_mst.py) / [测试](../scripts/check_paths.py) | Dijkstra 与 Floyd 的离线模块、教学代码与最短路径对照 |
 | [Dijkstra 预览](../dijkstra-preview.png) / [Floyd 预览](../floyd-preview.png) | 单源距离表与各顶点间距离矩阵 |
 | [graph-preview.png](../graph-preview.png) | 多个遍历起点与生成森林 |
-| [建树预览](../red-black-preview.png) / [查找预览](../rb-lookup-preview.png) | 红黑树双红冲突、空叶与查找路径 |
+| [建树预览](../red-black-preview.png) / [查找预览](../rb-lookup-preview.png) / [删除预览](../rb-delete-preview.png) | 红黑树双红冲突、空叶、查找路径与删除修复 |
 | [storage-preview.png](../storage-preview.png) | 孩子兄弟表示法的视觉对照图 |
 | [sort-preview.png](../sort-preview.png) / [tree-preview.png](../tree-preview.png) / [rebuild-preview.png](../rebuild-preview.png) / [tree-width-preview.png](../tree-width-preview.png) / [preview.png](../preview.png) | 排序菜单、层序遍历、三序互推、大树宽度与独立分页画面的视觉对照图 |
 | [scripts/check_spec.py](../scripts/check_spec.py) | 本地检查入口和可选原生编译测试 |
