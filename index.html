@@ -496,6 +496,8 @@ select+svg{transition:transform .16s ease,color .16s ease}
  }
 }
 #treeRecords{padding-top:5px}
+#treeRecords:has(.roundGroup){padding-top:0}
+#treeRecords .roundGroup:has(.selected) .roundHead strong{color:#205fcf}
 #treeNarration strong{max-width:100%;overflow-wrap:anywhere}
 #rebuildTools,#rebuildForm{display:grid;gap:12px;align-items:center;margin-bottom:12px}
 :is(#treeEditor,#storageEditor),#rebuildTools{grid-template-columns:minmax(0,1fr) auto auto auto}
@@ -1939,6 +1941,24 @@ function controls(){
  $('prev').disabled=pos===0;$('next').disabled=pos===steps.length-1;
  $('play').innerHTML=playing?icon('pause')+'暂停演示':pos===steps.length-1?icon('play')+'重新播放':icon('play')+(pos?'继续演示':'自动演示');
 }
+function roundRecords(rounds,rows){
+ return rounds.map((r,i)=>{
+   const name=r.name??`第 ${i+1} 轮`;
+   const caption=`${name}，${r.label}，点击跳到第 ${r.start+1} 步`;
+   return `<div class="roundGroup" role="group" aria-label="${name}"><button class="roundHead" data-at="${r.start}" title="${esc(caption)}"><strong>${name}</strong><span>${esc(r.label)}</span><small>${r.stop-r.start} 步</small></button>${rows.slice(r.start,r.stop).join('')}</div>`;
+ }).join('');
+}
+function revealRound(records,rec){
+ const group=rec.parentElement;
+ const head=group.firstElementChild;
+ const bounds=records.getBoundingClientRect(), row=rec.getBoundingClientRect();
+ const top=bounds.top+head.offsetHeight;
+ if(row.top<top-0.5||row.bottom>bounds.bottom+0.5||rec===head.nextElementSibling){
+   const initial=group.getBoundingClientRect().top-bounds.top;
+   const offset=Math.max(initial,row.top-top-(bounds.height-head.offsetHeight-row.height)*.4);
+   records.scrollTop+=offset;
+ }
+}
 function go(index,instant=false){
  const old=pos;pos=Math.max(0,Math.min(index,steps.length-1));
  const s=steps[pos];
@@ -1957,15 +1977,7 @@ function go(index,instant=false){
  const prev=records.querySelector('.selected');
  if(prev){prev.classList.remove('selected');prev.removeAttribute('aria-current')}
  const rec=recordRows[pos];rec.classList.add('selected');rec.setAttribute('aria-current','step');
- const group=rec.parentElement;
- const head=group.firstElementChild;
- const bounds=records.getBoundingClientRect(), row=rec.getBoundingClientRect();
- const top=bounds.top+head.offsetHeight;
- if(row.top<top-0.5||row.bottom>bounds.bottom+0.5||pos===rounds[s.round-1].start){
-   const initial=group.getBoundingClientRect().top-bounds.top;
-   const offset=Math.max(initial,row.top-top-(bounds.height-head.offsetHeight-row.height)*.4);
-   records.scrollTop+=offset;
- }
+ revealRound(records,rec);
  source.querySelector('.active')?.classList.remove('active');
  const line=source.firstChild.children[s.line-1];line.classList.add('active');reveal(source,line);
  controls()
@@ -2027,11 +2039,7 @@ function prepare(){
  $('roundSelect').innerHTML=rounds.map((r,i)=>`<option value="${i+1}"><span>第 ${i+1} 轮</span> <span>${esc(r.label)}</span></option>`).join('');
  $('seek').max=steps.length;
  const rows=steps.map((s,i)=>`<button data-at="${i}" class="record" title="${esc(s.why)}"><b>${String(i+1).padStart(2,'0')}</b><span class="tag ${theme(s.type)}">${s.type}</span><span class="desc">${esc(s.label)}</span></button>`);
- $('records').innerHTML=rounds.map((r,i)=>{
-   const name=`第 ${i+1} 轮`;
-   const caption=`${name}，${r.label}，点击跳到第 ${r.start+1} 步`;
-   return `<div class="roundGroup" role="group" aria-label="${name}"><button class="roundHead" data-at="${r.start}" title="${esc(caption)}"><strong>${name}</strong><span>${esc(r.label)}</span><small>${r.stop-r.start} 步</small></button>${rows.slice(r.start,r.stop).join('')}</div>`;
- }).join('');
+ $('records').innerHTML=roundRecords(rounds,rows);
  recordRows=$('records').querySelectorAll('.record');
  renderSource();
  $('cost').innerHTML=`<span>平均时间 <b>${meta[2]}</b></span><span>辅助空间 <b>${meta[3]}</b></span><span>${meta[4]?'稳定':'不稳定'}</span>`;
@@ -2192,7 +2200,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){closeMenu();return}
  if(inGame||e.target.closest('input,textarea,select'))return;
  if(e.key==='?'){$('help').click();return}
- if(e.code==='Space'&&e.target.tagName==='BUTTON'&&e.target.closest('#sidebar,.langSwitch,.treeSwitch,#treeExplain,#treeEditor,#storageEditor,#rbEditor,#graphEditor,#mstEditor,#pathEditor,#pathTable,#pathRounds,#graphRootLinks,#rbOps,#rebuildForm,#rebuildTools,#rebuildPlot,#treeWidthBar,.panelhead'))return;
+ if(e.code==='Space'&&e.target.tagName==='BUTTON'&&e.target.closest('#sidebar,.langSwitch,.treeSwitch,#treeExplain,#treeEditor,#storageEditor,#rbEditor,#graphEditor,#mstEditor,#pathEditor,#pathTable,#pathRounds,.roundHead,#graphRootLinks,#rbOps,#rebuildForm,#rebuildTools,#rebuildPlot,#treeWidthBar,.panelhead'))return;
  if(!$('treeLab').hidden){
   if($('treeLesson').hidden)return;
   if(e.target.closest('.treeStage.pan')&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
@@ -2536,7 +2544,8 @@ function treeGo(index,source){
   const prev=$('treeRecords').querySelector('.selected');
   if(prev){prev.classList.remove('selected');prev.removeAttribute('aria-current')}
   rec.classList.add('selected');rec.setAttribute('aria-current','step');
-  reveal($('treeRecords'),rec);
+  if(isPaths())revealRound($('treeRecords'),rec);
+  else reveal($('treeRecords'),rec);
  }
  treeControls();
 }
@@ -3849,7 +3858,9 @@ const pairText=(a,b)=>vertex(a)+' → '+vertex(b);
 let pathLesson,pathModule;
 
 function buildPaths(n,edges,start,floyd,directed){
- const view=pathCodes[floyd?'floyd':'dijkstra'],steps=[],rounds=[],fixed=[];
+ const view=pathCodes[floyd?'floyd':'dijkstra'],steps=[],fixed=[];
+ // 第 0 组是初始化。Dijkstra 先确定源点并更新直达距离，此后才开始编号。
+ const rounds=[{start:0,name:'初始化',label:floyd?'距离矩阵':'源点 '+vertex(start),v:floyd?-1:start}];
  const weight=new Map();
  for(const [a,b,w] of edges){
   weight.set(edgeName([a,b]),w);
@@ -3877,12 +3888,13 @@ function buildPaths(n,edges,start,floyd,directed){
    why=floyd?'行是起点，列是终点。对角线为 0，其他位置填入直接边权，没有直达边记为 ∞。':
     '源点到自身的距离为 0，其余距离先记为 ∞。每轮从未确定的顶点中选出距离最小的一个。';
   }else if(tag==='SETTLE'){
-   fixed.push(j);rounds.push(steps.length);
+   fixed.push(j);
+   if(j!==start)rounds.push({start:steps.length,v:j,label:'确定 '+vertex(j)+' · 距离 '+d[0][j]});
    type='确定';label=vertex(j)+' · 距离 '+d[0][j];
    why=vertex(j)+' 的暂定距离最小，且所有边权非负，继续绕行也不会更短。';
    vars.u=vertex(j);vars['d[u]']=d[0][j];
   }else if(tag==='ROUND'){
-   rounds.push(steps.length);
+   rounds.push({start:steps.length,v:k,label:'中转点 '+vertex(k)});
    type='中转';label='第 '+(k+1)+' 轮 · '+vertex(k);
    why='本轮允许经过 '+vertex(k)+'，逐对比较经它中转的距离和原距离。两段路径都可达时才相加。';
    vars.k=vertex(k);
@@ -3906,7 +3918,7 @@ function buildPaths(n,edges,start,floyd,directed){
    type='完成';label=floyd?'各顶点间最短路径':'单源最短路径';
    why=(floyd?'所有顶点均已作为中转点。':'从 '+vertex(start)+' 可达 '+fixed.length+' 个顶点（含源点）。')+'点击距离查看路径，∞ 表示不可达。';
   }
-  steps.push({tag,line,i,j,k,d,path,routes,type,label,why,vars,fixed:[...fixed],round:rounds.length});
+  steps.push({tag,line,i,j,k,d,path,routes,type,label,why,vars,fixed:[...fixed],round:rounds.length-1});
  }
  pathModule??=new WebAssembly.Module(Uint8Array.from(atob(pathBinary),c=>c.charCodeAt(0)));
  const api=new WebAssembly.Instance(pathModule,{env:{report}}).exports;
@@ -3917,6 +3929,10 @@ function buildPaths(n,edges,start,floyd,directed){
   if(!directed)api.addEdge(b,a,w);
  }
  const valid=api.run(+floyd,start);
+ rounds.forEach((r,index)=>{
+  if(index)r.name='第 '+index+' 轮';
+  r.stop=rounds[index+1]?.start??steps.length;
+ });
  return {name:floyd?'Floyd 算法':'Dijkstra 算法',steps,rounds,n,edges,start,floyd,directed,valid,
   code:view.code,cpp:view.cpp,pos:0,text:edges.map(([a,b,w])=>vertex(a)+(directed?'→':'')+vertex(b)+':'+w).join(', ')};
 }
@@ -3975,9 +3991,10 @@ function initPaths(){
     $(id).setAttribute('aria-pressed',String(on));
    $('pathTableTitle').textContent=floyd?'距离矩阵':'单源距离表';
    $('pathSvg').parentElement.setAttribute('aria-label',directed?'带权有向图':'带权无向图');
-   $('pathRounds').innerHTML='<span>'+(floyd?'中转点':'确定顺序')+'</span>'+g.rounds.map((at,r)=>{
-    const v=floyd?g.steps[at].k:g.steps[at].j;
-    return '<button data-round="'+r+'" aria-label="第 '+(r+1)+' 轮 · '+vertex(v)+'">'+vertex(v)+'</button>';
+   $('pathRounds').innerHTML='<span>'+(floyd?'中转点':'确定顺序')+'</span>'+g.rounds.map((r,index)=>{
+    if(r.v<0)return '';
+    const title=r.name+' · '+r.label;
+    return '<button data-round="'+index+'" title="'+title+'" aria-label="'+title+'">'+vertex(r.v)+'</button>';
    }).join('');
    warning.hidden=!!g.valid;
    warning.textContent=g.valid?'':'图中存在负权环，无法得到完整的最短距离矩阵。可回放查看检测过程。';
@@ -4009,7 +4026,7 @@ function initPaths(){
  };
  $('pathRounds').onclick=e=>{
   const b=e.target.closest('[data-round]');
-  if(b){treeStop();treeGo(pathLesson.rounds[+b.dataset.round])}
+  if(b){treeStop();treeGo(pathLesson.rounds[+b.dataset.round].start)}
  };
  $('pathTable').onclick=e=>{
   const cell=e.target.closest('[data-target]');
@@ -4069,12 +4086,12 @@ function renderPaths(s){
   const via=!g.query&&i===s.k;
   node.setAttribute('class','tnode '+(via?'queued':i===a||i===b?'current':route.includes(i)||s.fixed.includes(i)?'done':''));
  });
- $('pathStatus').textContent=neg?'负权环':end?'点击距离查看路径':floyd?'第 '+s.round+' / '+n+' 轮':'已确定 '+s.fixed.length+' / '+n;
+ $('pathStatus').textContent=neg?'负权环':end?'点击距离查看路径':floyd?(s.round?'第 '+s.round+' / '+n+' 轮':'初始化'):'已确定 '+s.fixed.length+' / '+n;
  $('pathLabel').textContent=!neg&&(end||(!floyd&&s.fixed.includes(b)))?'最短路径':'当前路径';
  $('pathRoute').textContent=neg?'存在负权环':route.length?route.map(vertex).join(' → '):pairText(a,b)+(end?' 不可达':' 暂不可达');
  $('pathDist').textContent=neg?'—':distanceText(dist);
- $('pathRounds').querySelectorAll('button').forEach((el,r)=>{
-  if(r+1===s.round)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');
+ $('pathRounds').querySelectorAll('button').forEach(el=>{
+  if(+el.dataset.round===s.round)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');
  });
  const table=$('pathTable'),vertices=Array.from({length:n},(_,i)=>i);
  const attrs=(u,v)=>'data-source="'+u+'" data-target="'+v+'"';
@@ -4142,9 +4159,10 @@ function showTreeLesson(){
  if(!$('treeLab').hidden)document.title=(isPaths()||isMST()||isGraph()||isRB()||isStorage()?lesson.name:isRebuild()?'三序互推':treeNames[treeMode])+' · 算法实验室';
  if(!lesson)return;
  shownTreeCode='';
- $('treeRecords').innerHTML=tSteps.map((s,i)=>`<button data-at="${i}" class="record"><b>${String(i+1).padStart(2,'0')}</b><span class="tag ${treeTheme(s.type)}">${s.type}</span><span class="desc">${s.label}</span></button>`).join('');
+ const rows=tSteps.map((s,i)=>`<button data-at="${i}" class="record"><b>${String(i+1).padStart(2,'0')}</b><span class="tag ${treeTheme(s.type)}">${s.type}</span><span class="desc">${s.label}</span></button>`);
+ $('treeRecords').innerHTML=isPaths()?roundRecords(lesson.rounds,rows):rows.join('');
  tRecordRows=$('treeRecords').querySelectorAll('.record');
- $('treeTotalSteps').textContent=`共 ${tSteps.length} 步`;
+ $('treeTotalSteps').textContent=isPaths()?`共 ${lesson.rounds.length-1} 轮 · ${tSteps.length} 步`:`共 ${tSteps.length} 步`;
  $('treeSeek').max=tSteps.length;
  const level=!isRebuild()&&treeMode==='level';
  $('treeCost').innerHTML=isPaths()&&lesson.floyd?'<span>邻接矩阵</span><span>时间 <b>O(V³)</b></span><span>辅助空间 <b>O(V²)</b></span>':isMST()&&lesson.kruskal?'<span>并查集</span><span>时间 <b>O(V + E log E)</b></span><span>辅助空间 <b>O(V + log E)</b></span>':isPaths()||isMST()||isGraph()?'<span>邻接矩阵</span><span>时间 <b>O(V²)</b></span><span>辅助空间 <b>O(V)</b></span>':isRB()?'<span>单次操作 <b>O(log n)</b></span><span>辅助空间 <b>O(1)</b></span>':isStorage()?'<span>建表最坏时间 <b>'+(storageMode==='parent'?'O(n)':'O(n²)')+'</b></span><span>存储空间 <b>O(n)</b></span>':`<span>${isRebuild()?'最坏时间':'时间'} <b>${isRebuild()?'O(n²)':'O(n)'}</b></span><span>辅助空间 <b>${level?'O(w)':'O(h)'}</b></span><span>${level?'队列':'递归栈'}</span>`;
