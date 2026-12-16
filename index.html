@@ -54,14 +54,14 @@ h1{font-size:27px;letter-spacing:-.6px}
 }
 @media(max-width:390px){:is(#sortLab,#treeLab) header :is(#english,#treeEnglish){display:none}}
 :is(#explain,#treeExplain){color:#66686e;padding-right:5px;font-size:13px}
-:is(#editor,#treeEditor,#storageEditor){display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto auto;gap:16px;margin-bottom:19px}
+:is(#editor,#treeEditor,#storageEditor,#rbEditor){display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto auto;gap:16px;margin-bottom:19px}
 .numbers,.stepper{height:40px;border:1px solid #dedfe2;border-radius:10px;padding:0 5px;gap:7px;min-width:0}
 .numbers{padding-left:13px}
 .numbers>.ico{color:#67696e}
 .numbers:focus-within,.stepper:focus-within{border-color:#8baffd;box-shadow:0 0 0 3px #367ef610}
-:is(#values,#treeValues,#storageValues),.stepper input{border:0;outline:none;background:none;font-size:14px}
-:is(#values,#treeValues,#storageValues){width:100%;min-width:0;font-family:var(--mono);letter-spacing:-.15px;line-height:34px;text-overflow:ellipsis}
-:is(#values,#treeValues,#storageValues):focus{text-overflow:clip}
+:is(#values,#treeValues,#storageValues,#rbValues),.stepper input{border:0;outline:none;background:none;font-size:14px}
+:is(#values,#treeValues,#storageValues,#rbValues){width:100%;min-width:0;font-family:var(--mono);letter-spacing:-.15px;line-height:34px;text-overflow:ellipsis}
+:is(#values,#treeValues,#storageValues,#rbValues):focus{text-overflow:clip}
 #apply,.dark{background:#1b1b1d;color:white;font-size:13px;padding:5px 12px;border-radius:7px}
 #apply:hover,.dark:hover,:is(#play,#treePlay):hover{background:#39393b}
 .sizing{gap:10px;color:#62646a}
@@ -70,7 +70,7 @@ h1{font-size:27px;letter-spacing:-.6px}
 .stepper .ico{width:15px}
 .stepper input{appearance:textfield;-moz-appearance:textfield;text-align:center;width:40px;font-weight:550;padding:0}
 .stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{-webkit-appearance:none}
-:is(#warning,#treeWarning,#storageWarning){font-size:13px;margin:-8px 0 12px;color:#b44824}
+:is(#warning,#treeWarning,#storageWarning,#rbWarning){font-size:13px;margin:-8px 0 12px;color:#b44824}
 .card{border:1px solid var(--line);border-radius:16px;min-width:0;overflow:hidden;box-shadow:0 2px 4px #00000003;background:white}
 .visual{padding:20px 24px 15px}
 .topline{justify-content:space-between;gap:8px}
@@ -174,7 +174,7 @@ dialog::backdrop{background:#171a2344;backdrop-filter:blur(3px)}
  body.fold #expand{background:#f8f9fa}
  body.fold :is(#sortLab,#treeLab){padding-left:max(52px,3.5vw)}
 }
-@media(max-width:1160px){:root{--side:198px}#sidebar{padding:0 9px 15px}.logo{font-size:16px;gap:7px}:is(#sortLab,#treeLab){padding:26px 25px 34px}.details{grid-template-columns:minmax(0,0.76fr) minmax(0,1.24fr)}.visual{padding:18px 20px 14px}:is(#editor,#treeEditor,#storageEditor){gap:11px}.record{gap:8px}:is(#source,#treeSource){font-size:12px}.panelhead{padding:0 12px}.narration{font-size:13px}}
+@media(max-width:1160px){:root{--side:198px}#sidebar{padding:0 9px 15px}.logo{font-size:16px;gap:7px}:is(#sortLab,#treeLab){padding:26px 25px 34px}.details{grid-template-columns:minmax(0,0.76fr) minmax(0,1.24fr)}.visual{padding:18px 20px 14px}:is(#editor,#treeEditor,#storageEditor,#rbEditor){gap:11px}.record{gap:8px}:is(#source,#treeSource){font-size:12px}.panelhead{padding:0 12px}.narration{font-size:13px}}
 @media(max-width:980px){
  #workspace{margin-left:0}
  #sidebar{display:none;width:236px;padding:0 12px 15px}
@@ -191,7 +191,7 @@ dialog::backdrop{background:#171a2344;backdrop-filter:blur(3px)}
 }
 @media(max-width:750px){
  .details{grid-template-columns:1fr;gap:14px;margin-top:14px}
- :is(#editor,#treeEditor,#storageEditor){grid-template-columns:1fr auto;gap:12px;margin-bottom:14px}
+ :is(#editor,#treeEditor,#storageEditor,#rbEditor){grid-template-columns:1fr auto;gap:12px;margin-bottom:14px}
  .numbers{grid-column:1/-1}
  .sizing{font-size:13px}
  .outline,.stepper{height:35px;font-size:13px}
@@ -215,7 +215,7 @@ dialog::backdrop{background:#171a2344;backdrop-filter:blur(3px)}
  #game{height:calc(100dvh - 45px)}
  :is(#english,#treeEnglish){font-size:13px;margin-top:3px}
  :is(#explain,#treeExplain){font-size:12px;gap:4px}
- :is(#editor,#treeEditor,#storageEditor){gap:10px}
+ :is(#editor,#treeEditor,#storageEditor,#rbEditor){gap:10px}
  .topline{flex-wrap:wrap;gap:6px}
  .metrics{gap:7px;font-size:11px}.metrics b{font-size:12px;margin-left:1px}
  .metrics span+span:before{display:none}
@@ -235,7 +235,7 @@ dialog::backdrop{background:#171a2344;backdrop-filter:blur(3px)}
  .speed .ico{right:2px;width:12px}
  :is(#restart,#treeRestart){margin-left:0;padding:4px}
  :is(#cost,#treeCost){font-size:11px;gap:10px;padding:8px 10px}
- :is(#values,#treeValues,#storageValues){font-size:13px}
+ :is(#values,#treeValues,#storageValues,#rbValues){font-size:13px}
  .panelhead{height:46px}
  :is(#source,#treeSource){font-size:11px}
 }
@@ -256,7 +256,7 @@ dialog::backdrop{background:#171a2344;backdrop-filter:blur(3px)}
 @media(min-width:751px) and (max-height:900px){
  :is(#sortLab,#treeLab){padding-top:18px}
  header{margin-bottom:14px}
- :is(#editor,#treeEditor,#storageEditor){margin-bottom:14px}
+ :is(#editor,#treeEditor,#storageEditor,#rbEditor){margin-bottom:14px}
  .visual{padding:15px 21px 12px}
  #viewport{margin:9px 0 13px}
  .narration{min-height:42px;padding:8px 12px}
@@ -438,8 +438,8 @@ select+svg{transition:transform .16s ease,color .16s ease}
 .treeSwitch button:hover{background:#e6e8ec}
 .treeSwitch button[aria-pressed=true]{background:white;color:var(--text);box-shadow:0 1px 3px #181c2521;font-weight:600}
 #treeModes{margin:0 14px 0 auto}
-:is(#treeApply,#storageApply){padding:5px 10px;font-size:13px;background:#f2f3f5;border-radius:6px}
-:is(#treeApply,#storageApply):hover{background:#e6e8ec}
+:is(#treeApply,#storageApply,#rbApply){padding:5px 10px;font-size:13px;background:#f2f3f5;border-radius:6px}
+:is(#treeApply,#storageApply,#rbApply):hover{background:#e6e8ec}
 #treeLab.wideTree{max-width:1840px}
 #treeLab.wideTree #rebuildBody{grid-template-columns:minmax(0,1fr);gap:6px}
 #treeLab.wideTree #rebuildBody .treeStage{border:0}
@@ -597,6 +597,48 @@ select+svg{transition:transform .16s ease,color .16s ease}
  #storageTable table{font-size:12px}
  #storageTable th,#storageTable td{padding:0 5px}
 }
+/* 红黑树 */
+#rbSamples{display:flex;gap:4px;margin:0 14px 0 auto}
+#rbSamples button{font-size:13px}
+#rbPlot .topline{display:grid;grid-template-columns:1fr auto 1fr;row-gap:9px}
+#rbPlot .legend{justify-self:end;gap:13px}
+#rbPlot .legend label{display:flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap}
+#rbNil{margin:0;accent-color:#26282e}
+#rbActions{display:flex;align-items:center;padding:3px;gap:2px;background:#eff0f2;border-radius:10px}
+#rbKey{border:0;border-radius:7px;height:29px;width:66px;text-align:center;font:14px var(--mono);background:#fff;box-shadow:0 1px 3px #181c2521}
+#rbActions button{padding:5px 12px;font-size:13px;border-radius:7px}
+#rbActions button:hover{background:#fff}
+#rbSvg text{font:600 14px var(--mono);text-anchor:middle;dominant-baseline:central;fill:#fff}
+#rbSvg .rbEmpty{fill:var(--muted);font-size:14px;font-family:inherit}
+#rbTimeline{display:flex;align-items:center;gap:12px;color:var(--sub);font-size:12px;white-space:nowrap;margin:2px 0 9px}
+#rbOps{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding:3px}
+#rbOps button{flex-shrink:0;background:#f6f7f9;border-radius:7px;padding:5px 9px;font-size:12px;color:#555961;gap:5px}
+#rbOps button:hover{background:#ecedf0}
+#rbOps button[aria-current=step]{color:#205fc3;background:#e8f1ff;font-weight:600}
+#rbOps b{font:600 13px var(--mono)}
+#rbHeight.pending{color:#b46417;font-size:13px}
+#rbPlot .treeStage{margin-top:4px}
+@media(max-width:750px){
+ #rbPlot .topline{grid-template-columns:1fr auto}
+ #rbActions{grid-row:1;grid-column:1/-1}
+ #rbActions button{flex:1}
+ #rbPlot .legend{gap:7px}
+ #rbSamples{margin-right:4px}
+ #rbTimeline{gap:5px}
+}
+@media(max-width:520px){
+ #rbSamples{margin:0;gap:0}
+ #rbSamples button{font-size:12px;padding:5px}
+ #rbPlot .metrics{gap:7px}
+ #rbPlot .legend{gap:6px}
+ #rbHeight.pending{font-size:11px}
+ #rbNil{width:12px;height:12px}
+}
+@media(max-width:360px){
+ #rbPlot .metrics{gap:4px}
+ #rbPlot .legend{gap:4px}
+ #rbSamples button{padding:4px}
+}
 </style>
 </head>
 <body>
@@ -604,7 +646,7 @@ select+svg{transition:transform .16s ease,color .16s ease}
 <aside id="sidebar">
  <div class="logo"><span class="mark"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 19V12M11 21V6M17 18V9M23 15V5" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></span>算法实验室<button class="plain" id="collapse" title="收起侧栏" aria-label="收起侧栏"><i data-ico="panel"></i></button></div>
  <div class="navgroup"><div class="group-title">排序算法</div><nav id="algoNav" aria-label="排序算法"></nav></div>
- <div class="navgroup"><div class="group-title">树与图</div><nav id="treeNav" aria-label="树算法"><button class="navitem" id="treeLink"><i data-ico="tree"></i>二叉树遍历</button><button class="navitem" id="storageLink"><i data-ico="array"></i>树的存储</button></nav></div>
+ <div class="navgroup"><div class="group-title">树与图</div><nav id="treeNav" aria-label="树算法"><button class="navitem" id="treeLink"><i data-ico="tree"></i>二叉树遍历</button><button class="navitem" id="storageLink"><i data-ico="array"></i>树的存储</button><button class="navitem" id="rbLink"><i data-ico="rb"></i>红黑树</button></nav></div>
  <div class="navgroup"><div class="group-title">操作系统</div><button class="navitem" id="pageLink"><i data-ico="cpu"></i>分页挑战</button></div>
  <button id="help" class="navitem"><i data-ico="keys"></i>快捷键 <kbd>?</kbd></button>
 </aside>
@@ -651,8 +693,24 @@ select+svg{transition:transform .16s ease,color .16s ease}
    <button id="tabTraverse" aria-pressed="true">遍历演示</button>
    <button id="tabRebuild" aria-pressed="false">三序互推</button>
   </div>
+  <div id="rbSamples" hidden>
+   <button class="soft" id="rbInsertSample">插入示例</button>
+   <button class="soft" id="rbDeleteSample">删除示例</button>
+  </div>
   <button id="treeExplain" class="soft"><i data-ico="book"></i>算法说明</button>
  </header>
+ <div id="rbPanel" hidden>
+  <form id="rbEditor" novalidate>
+   <div class="numbers"><i data-ico="array"></i><input id="rbValues" value="41, 38, 31, 12, 19, 8" title="用逗号分隔，数字表示插入，也可写删 12、查 19" placeholder="如 41, 38, 31, 删 38, 查 31" aria-label="红黑树操作序列" autocomplete="off" spellcheck="false"><button type="submit" id="rbApply">应用</button></div>
+   <div class="sizing"><label for="rbAmount">操作数</label><div class="stepper">
+    <button id="rbDec" type="button" aria-label="减少一次操作"><i data-ico="minus"></i></button>
+    <input type="number" id="rbAmount" min="1" max="62" step="1" inputmode="numeric" title="1 至 62 次操作">
+    <button id="rbInc" type="button" aria-label="增加一次操作"><i data-ico="plus"></i></button>
+   </div></div>
+   <button id="rbRandom" type="button" class="outline"><i data-ico="shuffle"></i>随机生成</button>
+  </form>
+  <div id="rbWarning" role="alert" hidden></div>
+ </div>
  <div id="storagePanel" hidden>
   <form id="storageEditor" novalidate>
    <div class="numbers"><i data-ico="array"></i><input id="storageValues" title="根单独写，孩子写作 B(A)，用逗号分隔" value="A, B(A), C(A), D(A), E(B), F(B), G(D)" autocomplete="off" spellcheck="false" aria-label="根单独写，孩子写作 B(A)，用逗号分隔" placeholder="根单独写，孩子写作 B(A)，用逗号分隔"><button type="submit" id="storageApply">应用</button></div>
@@ -726,6 +784,20 @@ select+svg{transition:transform .16s ease,color .16s ease}
  </div>
  <div id="treeLesson">
   <section class="card visual">
+   <div id="rbPlot" hidden>
+    <div class="topline">
+     <div class="metrics"><span>结点 <b id="rbCount"></b></span><span>黑高 <b id="rbHeight"></b></span></div>
+     <form id="rbActions" aria-label="追加操作" title="追加到操作序列末尾" novalidate>
+      <input type="text" inputmode="numeric" aria-label="操作关键字" title="输入关键字，将操作追加到序列末尾" id="rbKey" value="15" autocomplete="off">
+      <button type="submit" class="soft" data-rb="0">插入</button>
+      <button type="submit" class="soft" data-rb="1">删除</button>
+      <button type="submit" class="soft" data-rb="2">查找</button>
+     </form>
+     <div class="legend"><span><i></i>当前</span><span><i></i>关联</span><label><input type="checkbox" id="rbNil">显示 NIL</label></div>
+    </div>
+    <div class="treeStage" tabindex="0" aria-label="红黑树图"><svg id="rbSvg" role="img" aria-label="红黑树"></svg></div>
+    <div id="rbTimeline"><span>操作序列</span><div id="rbOps" role="group" aria-label="跳转到指定操作"></div></div>
+   </div>
    <div id="storagePlot" hidden>
     <div class="topline">
      <div class="metrics"><span>已存入 <b id="storageCount"></b></span></div>
@@ -1526,6 +1598,7 @@ const icons={
  code:'m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18',
  copy:'M9 9h12v12H9zM5 15H3V3h12v2',
  download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',x:'M6 6l12 12M6 18 18 6',
+ rb:'M12 3a2.5 2.5 0 1 0 .01 0M5 15a2.5 2.5 0 1 0 .01 0M19 15a2.5 2.5 0 1 0 .01 0M11 8l-5 7M13 8l5 7',
  tree:'M12 3v6m0 0H6v5m6-5h6v5M6 14v3m12-3v3'
 };
 const icon=key=>`<svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="${icons[key]}"/></svg>`;
@@ -1552,7 +1625,7 @@ function message(text=''){
 function syntax(s){
  const comment=s.indexOf('/*');
  if(comment>=0)return syntax(s.slice(0,comment))+'<span class="comment">'+esc(s.slice(comment))+'</span>';
- const token=/\b(?:ElemType|BiTree|PTree|CTree|CTBox|CTNode|CSNode|CSTree|PTNode|struct|typedef|NULL|char|bool|true|false|include|return|for|while|if|else|const|int|double|void|break|sizeof|static|size_t|static_cast|std|vector|EXIT_FAILURE)\b|\b\d+\b|\b\w+(?=\()|[<>!=+*/&|-]+/g;
+ const token=/\b(?:ElemType|Node|RED|BLACK|NIL|BiTree|PTree|CTree|CTBox|CTNode|CSNode|CSTree|PTNode|struct|typedef|NULL|char|bool|true|false|include|return|for|while|if|else|const|int|double|void|break|sizeof|static|size_t|static_cast|std|vector|EXIT_FAILURE)\b|\b\d+\b|\b\w+(?=\()|[<>!=+*/&|-]+/g;
  let html='',at=0;
  for(const match of s.matchAll(token)){
    const i=match.index,word=match[0];
@@ -1825,7 +1898,7 @@ $('help').onclick=()=>{
  closeMenu();
  const playbackKeys=row('播放或暂停','<kbd>Space</kbd>')+row('上一步 / 下一步','<kbd>←</kbd> <kbd>→</kbd>')+row('回到起点 / 跳到末尾','<kbd>Home</kbd> <kbd>End</kbd>');
  if(!$('treeLab').hidden){
-  dialog('快捷键',playbackKeys+row(isStorage()?'应用树输入':isRebuild()?'开始推导':'应用层序输入','<kbd>Enter</kbd>'));
+  dialog('快捷键',playbackKeys+row(isRB()?'应用操作序列':isStorage()?'应用树输入':isRebuild()?'开始推导':'应用层序输入','<kbd>Enter</kbd>'));
   return;
  }
  dialog('快捷键',inGame?row('选择页框','1 – 4')+row('提示','H')+row('撤销','Z'):playbackKeys+row('应用数组','<kbd>Enter</kbd>')+row('显示快捷键','<kbd>?</kbd>')+'<p>点击轮次标题可回到该轮第一步。也可以选择轮次、点击任意步骤或拖动进度条。切换算法会用原始输入重新演示。</p>')
@@ -1850,7 +1923,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){closeMenu();return}
  if(inGame||e.target.closest('input,textarea,select'))return;
  if(e.key==='?'){$('help').click();return}
- if(e.code==='Space'&&e.target.tagName==='BUTTON'&&e.target.closest('#sidebar,.langSwitch,.treeSwitch,#treeExplain,#treeEditor,#storageEditor,#rebuildForm,#rebuildTools,#rebuildPlot,#treeWidthBar,.panelhead'))return;
+ if(e.code==='Space'&&e.target.tagName==='BUTTON'&&e.target.closest('#sidebar,.langSwitch,.treeSwitch,#treeExplain,#treeEditor,#storageEditor,#rbEditor,#rbSamples,#rbActions,#rbOps,#rebuildForm,#rebuildTools,#rebuildPlot,#treeWidthBar,.panelhead'))return;
  if(!$('treeLab').hidden){
   if($('treeLesson').hidden)return;
   if(e.target.closest('.treeStage.pan')&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
@@ -1875,6 +1948,8 @@ const treeWhy={
  post:'先递归左子树，再递归右子树，最后访问根。根结点一定出现在序列最后面。',
  level:'按层从上到下、同层从左到右访问。用队列保存待访问结点，出队时访问并把孩子入队。'
 };
+const rbSource={"code":{"rotate":"void Rotate(Node *x, int dir) {\n  Node *y = x->child[!dir];\n  x->child[!dir] = y->child[dir];\n  if (y->child[dir] != NIL)\n    y->child[dir]->parent = x;\n  y->parent = x->parent;\n  if (x == root) root = y;\n  else {\n    Node *p = x->parent;\n    p->child[x == p->child[1]] = y;\n  }\n  y->child[dir] = x;\n  x->parent = y;\n}","insert":"void Insert(int key) {\n  Node *p = NIL, *x = root;\n  while (x != NIL) {\n    p = x;\n    if (key == x->key) {\n      return;\n    }\n    x = x->child[key > x->key];\n  }\n  x = &pool[used++];\n  *x = (Node){key, RED, p, {NIL, NIL}};\n  if (p == NIL) {\n    root = x;\n  } else {\n    p->child[key > p->key] = x;\n  }\n  while (x->parent->color == RED) {\n    p = x->parent;\n    Node *g = p->parent;\n    int d = (p == g->child[1]);\n    Node *u = g->child[!d];\n    if (u->color == RED) {\n      p->color = u->color = BLACK;\n      g->color = RED;\n      x = g;\n    } else {\n      if (x == p->child[!d]) {\n        Rotate(p, d);\n        x = p;\n        p = x->parent;\n      }\n      p->color = BLACK;\n      g->color = RED;\n      Rotate(g, !d);\n    }\n  }\n  if (root->color == RED) {\n    root->color = BLACK;\n  }\n}","find":"Node *Find(int key) {\n  Node *x = root;\n  while (x != NIL) {\n    if (key == x->key) {\n      return x;\n    }\n    x = x->child[key > x->key];\n  }\n  return NIL;\n}","fix":"void FixDelete(Node *x) {\n  while (x != root && x->color == BLACK) {\n    Node *p = x->parent;\n    int d = (x == p->child[1]);\n    Node *w = p->child[!d];\n    if (w->color == RED) {\n      w->color = BLACK;\n      p->color = RED;\n      Rotate(p, d);\n      w = p->child[!d];\n    }\n    if (w->child[0]->color == BLACK &&\n        w->child[1]->color == BLACK) {\n      w->color = RED;\n      x = p;\n    } else {\n      if (w->child[!d]->color == BLACK) {\n        Node *near = w->child[d];\n        near->color = BLACK;\n        w->color = RED;\n        Rotate(w, !d);\n        w = p->child[!d];\n      }\n      w->color = p->color;\n      p->color = BLACK;\n      w->child[!d]->color = BLACK;\n      Rotate(p, d);\n      x = root;\n    }\n  }\n  if (x->color == RED) {\n    x->color = BLACK;\n  }\n}","delete":"void Delete(int key) {\n  Node *z = Find(key);\n  if (z == NIL) return;\n  Node *y = z;\n  if (z->child[0] != NIL && z->child[1] != NIL) {\n    y = z->child[1];\n    while (y->child[0] != NIL) {\n      y = y->child[0];\n    }\n  }\n  Node *x = y->child[y->child[0] == NIL];\n  Node *p = y->parent;\n  x->parent = p;\n  if (y != z) z->key = y->key;\n  if (y == root) {\n    root = x;\n  } else {\n    p->child[y == p->child[1]] = x;\n  }\n  if (y->color == BLACK)\n    FixDelete(x);\n}"},"events":{"45":["insert","compare",4],"47":["insert","duplicate",6],"56":["insert","insert",13],"59":["insert","insert",15],"66":["insert","conflict",21],"70":["insert","uncleRed",24],"75":["insert","bend",28],"81":["insert","line",33],"83":["insert","straight",34],"88":["insert","rootBlack",38],"90":["insert","insertDone",40],"97":["find","locate",2],"99":["find","compare",3],"101":["find","found",5],"106":["find","miss",9],"117":["fix","deficit",5],"121":["fix","redSibling",8],"123":["fix","turnSibling",9],"129":["fix","pushBlack",14],"136":["fix","nearRed",20],"138":["fix","turnNear",21],"144":["fix","farRed",26],"146":["fix","turnFar",27],"152":["fix","absorb",32],"164":["delete","right",6],"167":["delete","minimum",8],"169":["delete","successor",9],"177":["delete","remove",16],"180":["delete","remove",18],"184":["delete","deleteDone",22]}};
+const rbBinary="AGFzbQEAAAABKAZgCX9/f39/f39/fwBgAX8AYAV/f39/fwF/YAF/AX9gAABgAn9/AX8CDgEDZW52BnJlcG9ydAAAAwgHAQIDAQEEBQUDAQACBxgDBm1lbW9yeQIABXJlc2V0AAYDcnVuAAcKgDUHghIBCn9BgICEgAAhAQJAQQAoApSAhIAAIgJBgICEgABGDQADQCACIQFBAEEANgL8iYSAAEEAKAKUgISAAEGAgISAAEEAQfCxf0GQzgAQgoCAgAAhAkEAKAKEgISAACEDQX8hBAJAIAJBAEgNAEF/IAJBf2pBACgClICEgAAoAgQgA3IbIQQLQS0gASgCAEEAKAKAgISAACICIAIgAiADIARBACgC/ImEgABBgIqEgAAQgICAgAACQCAAIAEoAgAiAkcNAEEAQQA2AvyJhIAAQQAoApSAhIAAQYCAhIAAQQBB8LF/QZDOABCCgICAACECQQAoAoSAhIAAIQMCQAJAIAJBAE4NAEF/IQIMAQtBfyACQX9qQQAoApSAhIAAKAIEIANyGyECC0EvIAEoAgBBACgCgICEgAAiASABIAEgAyACQQAoAvyJhIAAQYCKhIAAEICAgIAADwsgASAAIAJKQQJ0akEMaigCACICQYCAhIAARw0ACwtBAEEAKAL4iYSAACICQQFqNgL4iYSAACACQRRsIgJBsICEgABqQYCAhIAANgIAIAJBrICEgABqQYCAhIAANgIAIAJBqICEgABqIAE2AgAgAkGkgISAAGpBATYCACACQaCAhIAAaiIEIAA2AgACQAJAIAFBgICEgABHDQBBACAENgKUgISAAEEAQQA2AvyJhIAAIARBgICEgABBAEHwsX9BkM4AEIKAgIAAIQFBACgChICEgAAhAgJAAkAgAUEATg0AQX8hAwwBC0F/IAFBf2pBACgClICEgAAoAgQgAnIbIQMLQTggBCgCAEEAKAKAgISAACIBIAEgASACIANBACgC/ImEgABBgIqEgAAQgICAgAAMAQsgASAAIAEoAgBKQQJ0akEMaiAENgIAQQBBADYC/ImEgABBACgClICEgABBgICEgABBAEHwsX9BkM4AEIKAgIAAIQJBACgChICEgAAhAwJAAkAgAkEATg0AQX8hAgwBC0F/IAJBf2pBACgClICEgAAoAgQgA3IbIQILQTsgBCgCACABKAIAQQAoAoCAhIAAIgEgASADIAJBACgC/ImEgABBgIqEgAAQgICAgAALAkAgBCgCCCICKAIEQQFHDQAgAkEEaiEFA0BBAEEANgL8iYSAACACKAIIIgFBDGoiBiACIAEoAhAiB0dBAnQiCGooAgAhA0F/IQACQEEAKAKUgISAAEGAgISAAEEAQfCxf0GQzgAQgoCAgAAiCUEASA0AQX8gCUF/akEAKAKUgISAACgCBEEAKAKEgISAAHIbIQALQcIAIAQoAgAgAigCACADKAIAIAEoAgAgAygCBCAAQQAoAvyJhIAAQYCKhIAAEICAgIAAAkACQCADKAIEQQFHDQAgA0EANgIEIAVBADYCACABQQE2AgRBAEEANgL8iYSAAAJAAkBBACgClICEgABBgICEgABBAEHwsX9BkM4AEIKAgIAAIgBBAE4NAEF/IQAMAQtBfyAAQX9qQQAoApSAhIAAKAIEQQAoAoSAhIAAchshAAtBxgAgBCgCACACKAIAIAMoAgAgASgCACADKAIEIABBACgC/ImEgABBgIqEgAAQgICAgAAgASEEDAELIAIgB0YhCQJAAkAgBCACIAhqQQxqIgUoAgAiAEYNACACIQAMAQsgBSAAIAlBAnRqQQxqIgooAgAiBzYCAAJAIAdBgICEgABGDQAgByACNgIICyAAIAIoAggiBTYCCAJAAkAgAkEAKAKUgISAAEcNAEEAIAA2ApSAhIAADAELIAUgAiAFKAIQRkECdGpBDGogADYCAAsgCiACNgIAIAIgADYCCEEAQQA2AvyJhIAAAkACQEEAKAKUgISAAEGAgISAAEEAQfCxf0GQzgAQgoCAgAAiAEEATg0AQX8hAAwBC0F/IABBf2pBACgClICEgAAoAgRBACgChICEgAByGyEAC0HLACACKAIAIAQoAgAgAygCACABKAIAIAMoAgQgAEEAKAL8iYSAAEGAioSAABCAgICAACACKAIIIQAgAiEECyAAQQA2AgQgAUEBNgIEQQBBADYC/ImEgAACQAJAQQAoApSAhIAAQYCAhIAAQQBB8LF/QZDOABCCgICAACICQQBODQBBfyECDAELQX8gAkF/akEAKAKUgISAACgCBEEAKAKEgISAAHIbIQILQdEAIAQoAgAgACgCACADKAIAIAEoAgAgAygCBCACQQAoAvyJhIAAQYCKhIAAEICAgIAAIAYgCUECdGoiAiACKAIAIgIgCGpBDGoiCSgCACIINgIAAkAgCEGAgISAAEYNACAIIAE2AggLIAIgASgCCCIINgIIAkACQCABQQAoApSAhIAARw0AQQAgAjYClICEgAAMAQsgCCABIAgoAhBGQQJ0akEMaiACNgIACyAJIAE2AgAgASACNgIIQQBBADYC/ImEgAACQAJAQQAoApSAhIAAQYCAhIAAQQBB8LF/QZDOABCCgICAACICQQBODQBBfyECDAELQX8gAkF/akEAKAKUgISAACgCBEEAKAKEgISAAHIbIQILQdMAIAEoAgAgACgCACADKAIAIAQoAgAgAygCBCACQQAoAvyJhIAAQYCKhIAAEICAgIAACyAEKAIIIgJBBGohBSACKAIEQQFGDQALCwJAQQAoApSAhIAAIgEoAgRBAUcNACABQQA2AgRBAEEANgL8iYSAACABQYCAhIAAQQBB8LF/QZDOABCCgICAACECQQAoAoSAhIAAIQMCQAJAIAJBAE4NAEF/IQIMAQtBfyACQX9qQQAoApSAhIAAKAIEIANyGyECC0HYACABKAIAQQAoAoCAhIAAIgEgASABIAMgAkEAKAL8iYSAAEGAioSAABCAgICAAEEAKAKUgISAACEBC0EAQQA2AvyJhIAAIAFBgICEgABBAEHwsX9BkM4AEIKAgIAAIQJBACgChICEgAAhAwJAAkAgAkEATg0AQX8hAgwBC0F/IAJBf2pBACgClICEgAAoAgQgA3IbIQILQdoAIAEoAgBBACgCgICEgAAiASABIAEgAyACQQAoAvyJhIAAQYCKhIAAEICAgIAAC/ACAQR/AkAgAEGAgISAAEcNAEEAQQAoAvyJhIAAIgBBAWo2AvyJhIAAIABBBHQiAEGAioSAAGpB8LF/NgIAIAEoAgAhASAAQYyKhIAAaiACNgIAIABBiIqEgABqQQA2AgAgAEGEioSAAGogATYCAEEBDwsgACgCDCAAIAJBAWoiBSADIAAoAgAQgoCAgAAhBkEAQQAoAvyJhIAAIgdBAWo2AvyJhIAAIAdBBHQiB0GAioSAAGogACgCADYCACAHQYSKhIAAaiABKAIANgIAIAAoAgQhCCAHQYyKhIAAaiACNgIAIAdBiIqEgABqIAg2AgAgACgCECAAIAUgACgCACAEEIKAgIAAIQdBfyECAkAgACgCCCABRw0AIAAoAgAiBSADTA0AIAUgBE4NAAJAAkAgACgCBCIAQQFHDQAgASgCBEEBRg0CIAZBAEgNAiAGIAdGDQEMAgsgBkEASA0BIAYgB0cNAQsgBiAARWohAgsgAguPBQEEf0EAQQA2AvyJhIAAQQAoApSAhIAAIgFBgICEgABBAEHwsX9BkM4AEIKAgIAAIQJBACgChICEgAAhAwJAAkAgAkEATg0AQX8hBAwBC0F/IAJBf2pBACgClICEgAAoAgQgA3IbIQQLQeEAIAEoAgBBACgCgICEgAAiAiACIAIgAyAEQQAoAvyJhIAAQYCKhIAAEICAgIAAAkAgAUGAgISAAEYNAANAQQBBADYC/ImEgABBACgClICEgABBgICEgABBAEHwsX9BkM4AEIKAgIAAIQJBACgChICEgAAhA0F/IQQCQCACQQBIDQBBfyACQX9qQQAoApSAhIAAKAIEIANyGyEEC0HjACABKAIAQQAoAoCAhIAAIgIgAiACIAMgBEEAKAL8iYSAAEGAioSAABCAgICAAAJAIAAgASgCACICRw0AQQBBADYC/ImEgABBACgClICEgABBgICEgABBAEHwsX9BkM4AEIKAgIAAIQJBACgChICEgAAhAwJAAkAgAkEATg0AQX8hBAwBC0F/IAJBf2pBACgClICEgAAoAgQgA3IbIQQLQeUAIAEoAgBBACgCgICEgAAiAiACIAIgAyAEQQAoAvyJhIAAQYCKhIAAEICAgIAAIAEPCyABIAAgAkpBAnRqQQxqKAIAIgFBgICEgABHDQALC0EAQQA2AvyJhIAAQQAoApSAhIAAQYCAhIAAQQBB8LF/QZDOABCCgICAACEBQQAoAoSAhIAAIQICQAJAIAFBAE4NAEF/IQMMAQtBfyABQX9qQQAoApSAhIAAKAIEIAJyGyEDC0HqAEEAKAKAgISAACIBIAEgASABIAIgA0EAKAL8iYSAAEGAioSAABCAgICAAEGAgISAAAvUDwEKfwJAAkAgAEEAKAKUgISAACIBRw0AIAAhAgwBCwNAAkAgACgCBEUNACAAIQIMAgtBAEEANgL8iYSAACAAKAIIIgIgACACKAIQIgNHIgRBAnRqQQxqIgUoAgAhBgJAAkAgAUGAgISAAEEAQfCxf0GQzgAQgoCAgAAiAUEATg0AQX8hAQwBC0F/IAFBf2pBACgClICEgAAoAgRBACgChICEgAByGyEBCyAAIANGIQNB9QAgACgCACACKAIAIAYoAgBBACgCgICEgAAgBigCBCABQQAoAvyJhIAAQYCKhIAAEICAgIAAAkAgBigCBEEBRw0AIAZBADYCBCACQQE2AgRBAEEANgL8iYSAAAJAAkBBACgClICEgABBgICEgABBAEHwsX9BkM4AEIKAgIAAIgFBAE4NAEF/IQEMAQtBfyABQX9qQQAoApSAhIAAKAIEQQAoAoSAhIAAchshAQtB+QAgACgCACACKAIAIAYoAgBBACgCgICEgAAgBigCBCABQQAoAvyJhIAAQYCKhIAAEICAgIAAIAUgBSgCACIBIANBAnRqQQxqIgcoAgAiCDYCAAJAIAhBgICEgABGDQAgCCACNgIICyABIAIoAggiCDYCCAJAAkAgAkEAKAKUgISAAEcNAEEAIAE2ApSAhIAADAELIAggAiAIKAIQRkECdGpBDGogATYCAAsgByACNgIAIAIgATYCCEEAQQA2AvyJhIAAAkACQEEAKAKUgISAAEGAgISAAEEAQfCxf0GQzgAQgoCAgAAiAUEATg0AQX8hAQwBC0F/IAFBf2pBACgClICEgAAoAgRBACgChICEgAByGyEBC0H7ACACKAIAIAYoAgAgACgCAEEAKAKAgISAACAAKAIEIAFBACgC/ImEgABBgIqEgAAQgICAgAAgBSgCACEGCwJAAkACQCAGKAIMKAIEDQAgBigCECgCBA0AIAZBATYCBEEAQQA2AvyJhIAAQQAoApSAhIAAQYCAhIAAQQBB8LF/QZDOABCCgICAACIFQQBODQFBfyEFDAILAkAgBkEMaiIIIARBAnRqKAIAIgEoAgQNACAIIANBAnRqIggoAgAiB0EANgIEIAZBATYCBEEAQQA2AvyJhIAAAkACQEEAKAKUgISAAEGAgISAAEEAQfCxf0GQzgAQgoCAgAAiAUEATg0AQX8hAQwBC0F/IAFBf2pBACgClICEgAAoAgRBACgChICEgAByGyEBC0GIASAAKAIAIAIoAgAgBigCACAHKAIAIAYoAgQgAUEAKAL8iYSAAEGAioSAABCAgICAACAIIAgoAgAiASAEQQJ0akEMaiIJKAIAIgo2AgACQCAKQYCAhIAARg0AIAogBjYCCAsgASAGKAIIIgg2AggCQAJAIAZBACgClICEgABHDQBBACABNgKUgISAAAwBCyAIIAYgCCgCEEZBAnRqQQxqIAE2AgALIAkgBjYCACAGIAE2AghBAEEANgL8iYSAAAJAAkBBACgClICEgABBgICEgABBAEHwsX9BkM4AEIKAgIAAIgFBAE4NAEF/IQEMAQtBfyABQX9qQQAoApSAhIAAKAIEQQAoAoSAhIAAchshAQtBigEgBigCACAHKAIAIAAoAgAgAigCACAAKAIEIAFBACgC/ImEgABBgIqEgAAQgICAgAAgBSgCACIGIARBAnRqQQxqKAIAIQELIAYgAigCBDYCBCACQQA2AgQgAUEANgIEQQBBADYC/ImEgAACQAJAQQAoApSAhIAAQYCAhIAAQQBB8LF/QZDOABCCgICAACIIQQBODQBBfyEIDAELQX8gCEF/akEAKAKUgISAACgCBEEAKAKEgISAAHIbIQgLQZABIAAoAgAgAigCACAGKAIAIAEoAgAgBigCBCAIQQAoAvyJhIAAQYCKhIAAEICAgIAAIAUgBSgCACIBIANBAnRqQQxqIggoAgAiAzYCAAJAIANBgICEgABGDQAgAyACNgIICyABIAIoAggiBTYCCAJAAkAgAkEAKAKUgISAAEcNAEEAIAE2ApSAhIAADAELIAUgAiAFKAIQRkECdGpBDGogATYCAAsgCCACNgIAIAIgATYCCEEAQQA2AvyJhIAAAkACQEEAKAKUgISAAEGAgISAAEEAQfCxf0GQzgAQgoCAgAAiBUEATg0AQX8hBQwBC0F/IAVBf2pBACgClICEgAAoAgRBACgChICEgAByGyEFC0GSASACKAIAIAYoAgAgACgCAEEAKAKAgISAACAAKAIEIAVBACgC/ImEgABBgIqEgAAQgICAgABBACgClICEgAAiAiEBDAMLQX8gBUF/akEAKAKUgISAACgCBEEAKAKEgISAAHIbIQULQYEBIAAoAgAgAigCACAGKAIAQQAoAoCAhIAAIAYoAgQgBUEAKAL8iYSAAEGAioSAABCAgICAACACIQAgAkEAKAKUgISAACIBRw0ACwsCQCACKAIEQQFHDQAgAkEANgIEQQBBADYC/ImEgAAgAUGAgISAAEEAQfCxf0GQzgAQgoCAgAAhBkEAKAKEgISAACEAAkACQCAGQQBODQBBfyEFDAELQX8gBkF/akEAKAKUgISAACgCBCAAchshBQtBmAEgAigCAEEAKAKAgISAACIGIAYgBiAAIAVBACgC/ImEgABBgIqEgAAQgICAgAALC44JAQR/AkAgABCDgICAACIBQYCAhIAARg0AAkACQAJAIAEoAgxBgICEgABHDQBBASEADAELAkAgASgCECIAQYCAhIAARw0AQQAhAAwBC0EAQQA2AvyJhIAAQQAoApSAhIAAQYCAhIAAQQBB8LF/QZDOABCCgICAACECQQAoAoSAhIAAIQMCQAJAIAJBAE4NAEF/IQIMAQtBfyACQX9qQQAoApSAhIAAKAIEIANyGyECC0GkASAAKAIAIAEoAgBBACgCgICEgAAiBCAEIAMgAkEAKAL8iYSAAEGAioSAABCAgICAAAJAIAAoAgwiAkGAgISAAEYNAANAIAIhAEEAQQA2AvyJhIAAQQAoApSAhIAAQYCAhIAAQQBB8LF/QZDOABCCgICAACECQQAoAoSAhIAAIQNBfyEEAkAgAkEASA0AQX8gAkF/akEAKAKUgISAACgCBCADchshBAtBpwEgACgCACABKAIAQQAoAoCAhIAAIgIgAiADIARBACgC/ImEgABBgIqEgAAQgICAgAAgACgCDCICQYCAhIAARw0ACwtBAEEANgL8iYSAAEEAKAKUgISAAEGAgISAAEEAQfCxf0GQzgAQgoCAgAAhAkEAKAKEgISAACEDAkACQCACQQBODQBBfyECDAELQX8gAkF/akEAKAKUgISAACgCBCADchshAgtBqQEgACgCACABKAIAQQAoAoCAhIAAIgQgBCADIAJBACgC/ImEgABBgIqEgAAQgICAgAAgAEEMaiAAKAIMQYCAhIAARkECdGooAgAiAiAAKAIIIgM2AggCQCAAIAFGDQAgASAAKAIANgIACyAAIQEMAQsgAUEMaiAAQQJ0aigCACICIAEoAggiAzYCCAsCQAJAIAFBACgClICEgABHDQBBACACNgKUgISAAEEAQQA2AvyJhIAAAkACQCACQYCAhIAAQQBB8LF/QZDOABCCgICAACIAQQBODQBBfyEADAELQX8gAEF/akEAKAKUgISAACgCBEEAKAKEgISAAHIbIQALQbEBIAIoAgAgAygCACABKAIAQQAoAoCAhIAAIAEoAgQgAEEAKAL8iYSAAEGAioSAABCAgICAAAwBCyADIAEgAygCEEZBAnRqQQxqIAI2AgBBAEEANgL8iYSAAAJAAkBBACgClICEgABBgICEgABBAEHwsX9BkM4AEIKAgIAAIgBBAE4NAEF/IQAMAQtBfyAAQX9qQQAoApSAhIAAKAIEQQAoAoSAhIAAchshAAtBtAEgAigCACADKAIAIAEoAgBBACgCgICEgAAgASgCBCAAQQAoAvyJhIAAQYCKhIAAEICAgIAACwJAIAEoAgQNACACEISAgIAAC0EAQQA2AvyJhIAAQQAoApSAhIAAIgNBgICEgABBAEHwsX9BkM4AEIKAgIAAIQBBACgChICEgAAhAgJAAkAgAEEATg0AQX8hBAwBC0F/IABBf2pBACgClICEgAAoAgQgAnIbIQQLQbgBIAMoAgBBACgCgICEgAAiACAAIAAgAiAEQQAoAvyJhIAAQYCKhIAAEICAgIAACwtYAEEAQYCAhIAANgKQgISAAEEAQYCAhIAANgKMgISAAEEAQYCAhIAANgKIgISAAEEAQvCx//8PNwKAgISAAEEAQYCAhIAANgKUgISAAEEAQQA2AviJhIAAC7cBAQF/QX4hAgJAIABBAksNACABQfCxf2pB4eN+SQ0AAkACQAJAAkAgAA4CAAECC0EAKAL4iYSAAEE9Sg0DIAEQgYCAgAAMAgsgARCFgICAAAwBCyABEIOAgIAAGgtBAEEANgL8iYSAAAJAQQAoApSAhIAAQYCAhIAAQQBB8LF/QZDOABCCgICAACIAQQBODQBBfw8LQX8gAEF/akEAKAKUgISAACgCBEEAKAKEgISAAHIbIQILIAIL";
 const storageCodes={"parent":{"code":"void AppendParent(PTree *T, ElemType x, int p) {\n  int i = T->n++;\n  T->nodes[i].data = x;\n  T->nodes[i].parent = p;\n}","lines":{"30":4},"types":"#define MaxSize 62\ntypedef char ElemType;\ntypedef struct {\n  ElemType data;\n  int parent;\n} PTNode;\ntypedef struct {\n  PTNode nodes[MaxSize];\n  int n;\n} PTree;"},"child":{"code":"void AppendChild(CTree *T, ElemType x, int p) {\n  int i = T->n++;\n  T->nodes[i] = (CTBox){x, NULL};\n  if (p == -1) return;\n  CTNode *q = &T->links[i - 1];\n  *q = (CTNode){i, NULL};\n  CTNode *last = T->nodes[p].firstchild;\n  if (last == NULL) {\n    T->nodes[p].firstchild = q;\n  } else {\n    while (last->next) last = last->next;\n    last->next = q;\n  }\n}","lines":{"53":3,"60":9,"64":12},"types":"#define MaxSize 62\ntypedef char ElemType;\ntypedef struct CTNode {\n  int child;\n  struct CTNode *next;\n} CTNode;\ntypedef struct {\n  ElemType data;\n  CTNode *firstchild;\n} CTBox;\ntypedef struct {\n  CTBox nodes[MaxSize];\n  CTNode links[MaxSize - 1];\n  int n;\n} CTree;"},"sibling":{"code":"void AppendSibling(CSNode nodes[], int i, ElemType x, int p) {\n  CSTree q = &nodes[i];\n  *q = (CSNode){x, NULL, NULL};\n  if (p == -1) return;\n  CSTree last = nodes[p].firstchild;\n  if (last == NULL) {\n    nodes[p].firstchild = q;\n  } else {\n    while (last->nextsibling)\n      last = last->nextsibling;\n    last->nextsibling = q;\n  }\n}","lines":{"79":3,"84":7,"89":11},"types":"#define MaxSize 62\ntypedef char ElemType;\ntypedef struct CSNode {\n  ElemType data;\n  struct CSNode *firstchild, *nextsibling;\n} CSNode, *CSTree;"}};
 const storageBinary="AGFzbQEAAAABFwRgAn9/AGAAAGAEf39/fwBgA39/fwF/Ag4BA2VudgZyZXBvcnQAAAMEAwECAwUDAQACByMEBm1lbW9yeQIABXJlc2V0AAEGYXBwZW5kAAIFZmllbGQAAwqEBQMYAEEAQQA2AsyLhIAAQQBBADYC2IeEgAALugMBAX8CQAJAAkAgAA4CAAECC0EAQQAoAsyLhIAAIgBBAWo2AsyLhIAAIABBA3QiAUHgh4SAAGogAzYCACABQdyHhIAAaiACOgAAIABBHhCAgICAAA8LQQBBACgC2IeEgAAiAUEBajYC2IeEgAAgAUEDdCIAQYGAhIAAakEANgAAIABBgICEgABqIAI6AAAgAEGEgISAAGpBADYAAAJAIANBf0cNACABQTUQgICAgAAPCyAAQeyDhIAAakEANgIAIABB6IOEgABqIgIgATYCAAJAIANBA3RBhICEgABqIgEoAgAiAA0AIAEgAjYCACADQTwQgICAgAAPCwNAIAAiAygCBCIADQALIAMgAjYCBCADKAIAQcAAEICAgIAADwsgAUEMbCIAQdGLhIAAakIANwAAIABB0IuEgABqIgQgAjoAACAAQdiLhIAAakEANgAAAkAgA0F/Rw0AIAFBzwAQgICAgAAPCwJAIANBDGxB1IuEgABqIgIoAgAiAA0AIAIgBDYCACADQdQAEICAgIAADwsDQCAAIgMoAggiAA0ACyADIAQ2AgggA0HQi4SAAGtBDG1B2QAQgICAgAALrAEBAX8CQAJAAkAgAA4CAAECCyABQQN0QeCHhIAAaigCAA8LIAFBA3RBhICEgABqKAIAIgBBAEchAwJAIABFDQAgAkEBSA0AA0AgACgCBCIAQQBHIQMgAEUNASACQQFLIQEgAkF/aiECIAENAAsLAkAgAw0AQX8PCyAAKAIADwsCQCABQQxsQQhBBCACG2pB0IuEgABqKAIAIgINAEF/DwsgAkHQi4SAAGtBDG0L";
 const treeLabels='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
@@ -2024,6 +2099,7 @@ function initTreeWidth(){
   const lesson=activeLesson();
   slider.value=value;
   lesson.width=slider.valueAsNumber;
+  if(isRB())return drawRB(tSteps[tPos],true);
   if(isStorage())return drawStorageTree(tSteps[tPos],true);
   const nodes=isRebuild()?derivation.nodes:treeNodes;
   drawTree($(isRebuild()?'treeBuildSvg':'treeSvg'),nodes,tSteps[tPos],true);
@@ -2146,6 +2222,7 @@ function drawTree(svg,nodes,step,center=false){
  }
 }
 function treeControls(){
+ $('treePlay').disabled=tSteps.length<2;
  $('treePrev').disabled=tPos===0;$('treeNext').disabled=tPos===tSteps.length-1;
  $('treePlay').innerHTML=tPlaying?icon('pause')+'暂停演示':icon('play')+(tPos===tSteps.length-1?'重新播放':tPos?'继续演示':'自动演示');
 }
@@ -2156,7 +2233,8 @@ function treeGo(index){
  if(tPos===tSteps.length-1)treeStop();
  const lesson=activeLesson();
  lesson.pos=tPos;
- if(isStorage())renderStorage(s);
+ if(isRB())renderRB(s);
+ else if(isStorage())renderStorage(s);
  else if(isRebuild())renderRebuild(s);
  else{
   drawTree($('treeSvg'),treeNodes,s);
@@ -2171,7 +2249,7 @@ function treeGo(index){
  $('treeWhy').textContent=s.why;
  $('treeNarration').dataset.theme=treeTheme(s.type);
  $('treeSeek').value=tPos+1;
- $('treeSeek').style.setProperty('--at',(tPos/(tSteps.length-1)*100)+'%');
+ $('treeSeek').style.setProperty('--at',(tPos/Math.max(1,tSteps.length-1)*100)+'%');
  $('treeProgress').innerHTML=`<b>${tPos+1}</b> / ${tSteps.length} 步`;
  $('treeWatch').innerHTML=Object.entries(s.vars).map(([k,v])=>`<span>${k} = <b>${v}</b></span>`).join('');
  fitPanels();
@@ -2461,32 +2539,295 @@ function initStorage(){
   if(target){treeStop();treeGo(Number(target.dataset.index))}
  };
 }
+// 红黑树。C 模块产生中序布局、事件和黑高，界面只读取当前帧。
+const isRB=()=>!$('rbPanel').hidden;
+const rbNames=['插入','删除','查找'],rbEmpty=-10000;
+let rbLesson=null;
+function parseRB(value){
+ const list=value.trim().split(/[,，、]/);
+ if(list.length>62)throw Error('最多支持 62 次操作，请缩短序列。');
+ return list.map((part,i)=>{
+  const m=part.trim().match(/^(插入?|删除?|查找?)?\s*(-?\d+)$/);
+  if(!m||Math.abs(Number(m[2]))>9999)throw Error('第 '+(i+1)+' 项有误。请输入 −9999 到 9999 的整数，用逗号分隔，如 41, 38, 删 41, 查 38。');
+  return {op:m[1]?.startsWith('删')?1:m[1]?.startsWith('查')?2:0,key:Number(m[2])};
+ });
+}
+function rbText({op,key}){return (op?rbNames[op][0]:'')+key}
+function rbDescribe(tag,op,k,a,b,c,d,red){
+ const val=x=>x===rbEmpty?'NIL':x;
+ const rotate=why=>[a<b?'左旋':'右旋',`以 ${a} 为轴${a<b?'左':'右'}旋`,`${b} 上移，${a} 成为它的${a<b?'左':'右'}孩子。${why}`];
+ switch(tag){
+  case 'locate':return ['定位',rbNames[op]+' '+k,a===rbEmpty?'当前为空树，根指向黑色空叶 NIL。':'从根结点 '+a+' 开始，按关键字确定查找方向。'];
+  case 'compare':return ['比较',`${k} ${k===a?'=':k<a?'＜':'＞'} ${a}`,k===a?'关键字相等，已定位该结点。':`按二叉搜索树的顺序，继续向 ${a} 的${k<a?'左':'右'}子树查找。`];
+  case 'duplicate':return ['跳过',`${k} 已存在`,'本实验不重复存入同一关键字，树形和颜色保持不变。'];
+  case 'insert':return ['插入',b===rbEmpty?`${a} 成为根`:`${a} 成为 ${b} 的${a<b?'左':'右'}孩子`,'新结点先染红，避免增加这条路径的黑结点数。'];
+  case 'conflict':return ['双红',`${a} 与双亲 ${b} 均为红色`,`祖父为 ${d}，叔叔 ${val(c)} 为${red?'红色，先变色再向上检查。':'黑色，需要判断是直线还是折线。'}`];
+  case 'uncleRed':return ['变色',`${b}、${c} 变黑，${d} 变红`,'双亲和叔叔都是红色。变色后各路径黑结点数不变，继续检查祖父。'];
+  case 'bend':return rotate('先把折线变成直线。');
+  case 'line':return ['变色',`${b} 变黑，${d} 变红`,`叔叔为黑，三个结点已排成直线。交换双亲和祖父的颜色，再对 ${d} 旋转。`];
+  case 'straight':return rotate('旋转保持中序顺序，消除双红。');
+  case 'rootBlack':return ['变色',`根 ${a} 变黑`,'根必须为黑色。所有根到叶子的路径同时增加一个黑结点。'];
+  case 'insertDone':return ['完成',`已插入 ${k}`,'根为黑色，没有相邻的红结点，各条路径的黑结点数相等。'];
+  case 'found':return ['命中',`找到 ${k}`,op===1?'检查孩子数量，确定实际要移除的结点。':'查找成功，无需改变树的结构和颜色。'];
+  case 'miss':return ['未找到',`树中没有 ${k}`,'已到达黑色空叶 NIL，查找结束，树保持不变。'];
+  case 'right':return ['后继',`进入 ${b} 的右子树`,'目标有两个非空孩子。寻找右子树中最小的结点作为后继。'];
+  case 'minimum':return ['后继',`向左走到 ${a}`,'只要还有左孩子，就能找到更小的关键字。'];
+  case 'successor':return ['后继',`选择后继 ${a}`,`${a} 没有左孩子。用它替换 ${b}，再移除后继的原位置。`];
+  case 'remove':return ['删除',`移除 ${k}`,`${val(a)} 接替${c===k?'原结点':'后继'}的位置。${red?'移去的是红结点，黑高不变。':'移去的是黑结点，检查能否补回一个黑色。'}`];
+  case 'deficit':return ['修复',`${val(a)} 一侧少一个黑色`,`双亲是 ${b}，兄弟 ${c} 为${red?'红色，先转为黑兄弟情形。':'黑色，检查兄弟的两个孩子。'}`];
+  case 'redSibling':return ['变色',`${c} 变黑，${b} 变红`,'兄弟为红色，交换它与双亲的颜色，准备旋转。'];
+  case 'turnSibling':return rotate('重新选取黑色兄弟。');
+  case 'pushBlack':return ['变色',`兄弟 ${c} 变红`,`兄弟和它的两个孩子均为黑色，两侧同时少一个黑色，转到双亲 ${b} 处理。`];
+  case 'nearRed':return ['变色',`${d} 变黑，${c} 变红`,'兄弟的近侧孩子红、远侧孩子黑。先交换颜色，再旋转兄弟。'];
+  case 'turnNear':return rotate('转成远侧孩子为红的情形。');
+  case 'farRed':return ['变色',`${b} 和远侧孩子 ${d} 变黑`,`兄弟 ${c} 继承双亲原色，随后旋转双亲，补齐缺少的黑色。`];
+  case 'turnFar':return rotate('两侧的黑结点数重新相等。');
+  case 'absorb':return ['变色',`${a} 由红变黑`,'把红结点染黑，补回这条路径缺少的一个黑色。'];
+  case 'deleteDone':return ['完成',`已删除 ${k}`,a===rbEmpty?'最后一个结点已删除，空树仍满足红黑树性质。':'已恢复红黑树的全部性质。'];
+ }
+}
+function buildRB(ops){
+ const {code,events}=rbSource,steps=[],starts=[];
+ const sources=[['rotate','insert'],['rotate','find','fix','delete'],['find']].map(names=>{
+  const offsets={},parts=[];
+  let n=0;
+  for(const name of names){
+   offsets[name]=n;parts.push(code[name]);n+=code[name].split('\n').length+1;
+  }
+  return {offsets,code:parts.join('\n\n')};
+ });
+ let round=0;
+ function report(id,a,b,c,d,red,bh,count,ptr){
+  const {op,key}=ops[round],[fn,tag,ln]=events[id];
+  const [type,label,why]=rbDescribe(tag,op,key,a,b,c,d,red);
+  const rows=new Int32Array(api.memory.buffer,ptr,count*4).slice();
+  const vars={key};
+  const names=fn==='insert'?(tag==='straight'?['g','p','u','x']:tag==='bend'?['p','x','u','g']:['x','p','u','g']):
+   fn==='fix'?(tag.startsWith('turn')?(tag==='turnNear'?['w','near','x','p']:['p','w','x']):['x','p','w',tag==='nearRed'?'near':'far']):
+   tag==='remove'?['x','p','y']:fn==='delete'?['y','z']:['x'];
+  if(tag==='rootBlack')names[0]='root';
+  if(!tag.endsWith('Done'))[a,b,c,d].forEach((v,j)=>{
+   if(names[j]&&(v!==rbEmpty||j===0||names[j]==='u'&&d!==rbEmpty))vars[names[j]]=v===rbEmpty?'NIL':v;
+  });
+  const line=sources[op].offsets[fn]+ln;
+  steps.push({round,tag,type,label,why,vars,rows,bh,line,focus:tag==='insertDone'?key:a,related:[b,c,d],op});
+ }
+ const module=new WebAssembly.Module(Uint8Array.from(atob(rbBinary),c=>c.charCodeAt(0)));
+ const api=new WebAssembly.Instance(module,{env:{report}}).exports;
+ api.reset();
+ for(const item of ops){
+  starts.push(steps.length);
+  if(api.run(item.op,item.key)<0)throw Error('红黑树校验未通过，请检查操作序列。');
+  round++;
+ }
+ return {name:'红黑树',ops,starts,steps,sources,code:sources[ops[0].op].code,pos:0};
+}
+let rbMotion=0,rbPrevious=null;
+function drawRB(s,center=false){
+ cancelAnimationFrame(rbMotion);
+ const svg=$('rbSvg'),stage=svg.parentElement,showNil=$('rbNil').checked;
+ if(!stage.clientWidth)return;
+ const n=(s.rows.length/4-1)/2;
+ const width=treeDisplayWidth(n+1,Math.min(stage.clientWidth,Math.max(490,(n+1)*80)));
+ const nodes=[],byKey=new Map(),last=[],gapX=[],pitch=(width-56)/Math.max(1,n);
+ const showGap=s.focus===rbEmpty&&['deficit','redSibling','nearRed','farRed','pushBlack','remove'].includes(s.tag);
+ for(let i=0;i<s.rows.length;i+=4){
+  const [key,p,red,depth]=s.rows.subarray(i,i+4),nil=key===rbEmpty;
+  // 后继接替双亲的关键字时，原后继在其右侧，故相等时也选右空叶。
+  const removedRight=s.related[1]>=p;
+  const gap=showGap&&nil&&p===s.related[0]&&n>0&&
+   (s.tag!=='remove'||s.rows[i+(removedRight?-4:4)]===p);
+  if(nil&&!showNil&&!gap)continue;
+  const x=n?28+pitch*i/8:width/2;
+  if(last[depth]!=null)gapX[depth]=Math.min(gapX[depth]??Infinity,x-last[depth]);
+  last[depth]=x;
+  const node={key,p,red,depth,nil,x,active:nil?gap:key===s.focus};
+  nodes.push(node);
+  if(!nil)byKey.set(key,node);
+ }
+ const levels=Math.max(0,...nodes.map(nd=>nd.depth));
+ const gapY=Math.min(68,Math.max(49,(innerHeight*.26-54)/Math.max(1,levels)));
+ const height=Math.max(174,54+levels*gapY);
+ svg.setAttribute('width',width);svg.setAttribute('height',height);
+ stage.classList.toggle('pan',width>stage.clientWidth);
+ const previous=rbPrevious;
+ const animate=previous&&previous.lesson===rbLesson&&Math.abs(previous.pos-tPos)===1&&
+  (s.type.endsWith('旋')||previous.type.endsWith('旋'))&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ rbPrevious={lesson:rbLesson,pos:tPos,type:s.type,byKey};
+ const edges=[],groups=[];
+ nodes.forEach((nd,i)=>{
+  const {active,key,p,red,depth,nil}=nd;
+  nd.y=height/2+(depth-levels/2)*gapY;
+  const r=Math.min(nil?15:19,(gapX[depth]??Infinity)*.39),font=Math.min(nil?10:14,r*2/(String(key).length*.6+.32));
+  const related=!nil&&(s.tag==='remove'?key===s.related[0]:s.related.includes(key));
+  const halo=active?'#3478f6':related?'#ee9b36':'';
+  const text=nil?'NIL':key;
+  if(p!==rbEmpty)edges.push(`<path class="tedge${active?' lit':''}" data-to="${i}"/>`);
+  const fill=red?'#d9414b':'#282b32';
+  const shape=nil?`<rect x="-${r}" y="-${r*.62}" width="${r*2}" height="${r*1.24}" rx="4" fill="${fill}"/>`:`<circle r="${r}" fill="${fill}"/>`;
+  const ring=halo?`<circle r="${r+Math.min(4,r*.23)}" stroke="${halo}" stroke-width="${Math.min(2,r*.2)}" fill="none"/>`:'';
+  groups.push(`<g data-rb-node="${text}" data-color="${red?'red':'black'}"><title>${text} · ${red?'红':'黑'}结点${active?' · 当前':''}</title>${ring}${shape}<text style="font-size:${font}px">${text}</text></g>`);
+ });
+ svg.innerHTML=edges.join('')+groups.join('')+(nodes.length?'':`<text x="${width/2}" y="${height/2}" class="rbEmpty">空树 · NIL</text>`);
+ const points=svg.querySelectorAll('g'),paths=svg.querySelectorAll('path');
+ function place(t){
+  nodes.forEach((nd,i)=>{
+   const old=animate&&previous.byKey.get(nd.key);
+   nd.cx=old?old.x+(nd.x-old.x)*t:nd.x;
+   nd.cy=old?old.y+(nd.y-old.y)*t:nd.y;
+   points[i].setAttribute('transform',`translate(${nd.cx} ${nd.cy})`);
+  });
+  paths.forEach(path=>{
+   const nd=nodes[path.dataset.to],p=byKey.get(nd.p);
+   path.setAttribute('d',`M${p.cx},${p.cy} L${nd.cx},${nd.cy}`);
+  });
+ }
+ if(animate){
+  const start=performance.now(),duration=Math.min(280,680/Number($('treeSpeed').value));
+  function frame(now){
+   const t=Math.max(0,Math.min(1,(now-start)/duration));
+   place(t*t*(3-2*t));
+   if(t<1)rbMotion=requestAnimationFrame(frame);
+  }
+  frame(start);
+ }else place(1);
+ const focus=nodes.find(nd=>nd.active)||nodes.find(nd=>!nd.depth);
+ if(focus&&(center||focus.x<stage.scrollLeft+25||focus.x>stage.scrollLeft+stage.clientWidth-25))
+  stage.scrollLeft=focus.x-stage.clientWidth/2;
+}
+function renderRB(s){
+ const code=rbLesson.sources[s.op].code;
+ if(rbLesson.code!==code){rbLesson.code=code;treeSourceView(code)}
+ $('rbCount').textContent=(s.rows.length/4-1)/2;
+ $('rbHeight').textContent=s.bh<0?'调整中':s.bh;
+ $('rbHeight').classList.toggle('pending',s.bh<0);
+ const box=$('rbOps'),active=box.children[s.round];
+ box.querySelector('[aria-current]')?.removeAttribute('aria-current');
+ active.setAttribute('aria-current','step');
+ const b=box.getBoundingClientRect(),a=active.getBoundingClientRect();
+ if(a.left<b.left||a.right>b.right)box.scrollLeft+=a.left-b.left+(a.width-b.width)/2;
+ drawRB(s);
+}
+function syncRBCount(n){
+ $('rbAmount').value=n;
+ $('rbDec').disabled=n<=1;
+ $('rbInc').disabled=n>=62;
+}
+function rbApply(load){
+ treeStop();
+ try{
+  const {ops,jump=0}=load();
+  if(ops.length>62)throw Error('最多支持 62 次操作，请先缩短序列。');
+  const lesson=buildRB(ops);
+  lesson.pos=lesson.starts[jump];
+  if(jump)lesson.width=rbLesson?.width;
+  rbLesson=lesson;
+  $('rbWarning').hidden=true;
+  $('rbValues').value=ops.map(rbText).join(', ');
+  $('rbValues').scrollLeft=0;
+  syncRBCount(ops.length);
+  $('rbOps').innerHTML=ops.map(({op,key},i)=>`<button data-round="${i}" title="第 ${i+1} 次操作">${rbNames[op]} <b>${key}</b></button>`).join('');
+  showTreeLesson();
+ }catch(e){
+  $('rbWarning').textContent=e.message;
+  $('rbWarning').hidden=false;
+ }
+}
+function initRB(){
+ const input=$('rbValues'),amount=$('rbAmount');
+ function resize(n,random=false){
+  rbApply(()=>{
+   if(!Number.isInteger(n)||n<1||n>62)throw Error('操作数应为 1 至 62 的整数。');
+   const ops=random?[]:parseRB(input.value).slice(0,n);
+   const available=Array.from({length:99},(_,i)=>i+1).filter(k=>!ops.some(x=>x.key===k));
+   while(ops.length<n){
+    const key=available.splice(Math.floor(Math.random()*available.length),1)[0];
+    ops.push({op:0,key});
+   }
+   return {ops};
+  });
+ }
+ $('rbEditor').onsubmit=e=>{e.preventDefault();rbApply(()=>({ops:parseRB(input.value)}))};
+ input.oninput=()=>{
+  treeStop();$('rbWarning').hidden=true;
+  try{syncRBCount(parseRB(input.value).length)}catch{syncRBCount(rbLesson.ops.length)}
+ };
+ input.onkeydown=e=>{
+  if(e.key==='Escape'){
+   input.value=rbLesson.ops.map(rbText).join(', ');
+   syncRBCount(rbLesson.ops.length);$('rbWarning').hidden=true;input.blur();
+  }
+ };
+ amount.oninput=()=>{treeStop();$('rbWarning').hidden=true};
+ amount.onchange=()=>resize(amount.valueAsNumber);
+ amount.onkeydown=e=>{
+  if(e.key==='Enter'){e.preventDefault();amount.blur()}
+  if(e.key==='Escape'){syncRBCount(rbLesson.ops.length);$('rbWarning').hidden=true;amount.blur()}
+ };
+ $('rbRandom').onclick=()=>resize(amount.valueAsNumber,true);
+ $('rbInc').onclick=()=>resize(amount.valueAsNumber+1);
+ $('rbDec').onclick=()=>resize(amount.valueAsNumber-1);
+ $('rbInsertSample').onclick=()=>rbApply(()=>({ops:parseRB(input.defaultValue)}));
+ $('rbDeleteSample').onclick=()=>rbApply(()=>({ops:parseRB('7, 3, 18, 10, 22, 8, 11, 26, 删3, 删10, 删18, 删22'),jump:8}));
+ $('rbKey').oninput=()=>{treeStop();$('rbWarning').hidden=true};
+ $('rbActions').onsubmit=e=>{
+  e.preventDefault();
+  rbApply(()=>{
+   const raw=$('rbKey').value.trim();
+   if(!/^-?\d+$/.test(raw)||Math.abs(Number(raw))>9999)throw Error('操作关键字应为 −9999 到 9999 的整数。');
+   const ops=parseRB(input.value),jump=ops.length;
+   ops.push({op:Number(e.submitter?.dataset.rb||0),key:Number(raw)});
+   return {ops,jump};
+  });
+ };
+ $('rbOps').onclick=e=>{
+  const b=e.target.closest('[data-round]');
+  if(b){treeStop();treeGo(rbLesson.starts[+b.dataset.round])}
+ };
+ $('rbNil').onchange=()=>drawRB(tSteps[tPos],true);
+}
+function explainRB(){
+ dialog('红黑树 · Red-Black Tree',
+  '<p>红黑树是一种平衡的二叉搜索树。左边的关键字较小，右边较大。红色和黑色为结点本身的颜色，蓝圈表示当前结点，橙圈表示关联结点。</p>'+
+  '<p><b>五条性质</b>　每个结点为红或黑，根为黑色，所有空叶 NIL 为黑色，红结点的两个孩子均为黑色，从同一结点到所有后代空叶的路径含有相同数量的黑结点。</p>'+
+  '<p><b>黑高</b>　从根出发，不计根本身，计入终点 NIL。调整过程中若暂时违反性质，黑高显示为「调整中」。勾选「显示 NIL」可见空叶。</p>'+
+  '<p><b>插入</b>　先按搜索顺序插入红结点。出现双红时，叔叔红就变色并向上检查，叔叔黑则通过旋转和变色修复。重复值跳过。</p>'+
+  '<p><b>删除</b>　有两个孩子时先找中序后继。若实际移去黑结点，根据替代结点、兄弟和近远两个侄子的颜色修复。近侧指靠近缺黑一侧。查找不会修改树。</p>'+
+  '<p><b>操作序列</b>　用逗号分隔 1 至 62 次操作，如 41, 38, 31, 删38, 查31。整数范围为 −9999 至 9999。图上按钮向序列末尾追加操作并定位到该操作。点击下方任一项可回看。</p>'+
+  '<p><b>C11 约定</b>　child[0] 为左孩子，child[1] 为右孩子。Rotate(x, 0) 左旋，Rotate(x, 1) 右旋。NIL 为共享黑色哨兵，pool 为预分配结点数组。</p>');
+}
+
 // 树实验共用回放控件，各自保存代码、步骤和当前位置。
 let traversal=null,derivation=null,pair='pre';
 const isRebuild=()=>!$('treeModeRebuild').hidden;
-const activeLesson=()=>isStorage()?storageLesson:isRebuild()?derivation:traversal;
-const treeTheme=type=>/访问|写入|完成/.test(type)?'done':/入队|出队|划分|接链|右兄弟/.test(type)?'move':'hot';
+const activeLesson=()=>isRB()?rbLesson:isStorage()?storageLesson:isRebuild()?derivation:traversal;
+const treeTheme=type=>/访问|写入|完成|命中/.test(type)?'done':/入队|出队|划分|接链|右兄弟|旋|变色|双红|修复/.test(type)?'move':'hot';
+function treeSourceView(code){
+ const lines=code.split('\n');
+ $('treeSource').innerHTML='<div class="codeblock">'+lines.map((s,i)=>`<span class="line" data-n="${i+1}">${syntax(s)}</span>`).join('')+'</div>';
+ $('treeSource').scrollLeft=$('treeSource').scrollTop=0;
+}
 function showTreeLesson(){
  treeStop();
  const lesson=activeLesson();
  $('treeLesson').hidden=!lesson;
  const nodes=isRebuild()?derivation?.nodes:treeNodes;
- $('treeLab').classList.toggle('wideTree',isStorage()?lesson.nodes.length>14:!!nodes&&nodes.at(-1).depth>=4);
+ $('treeLab').classList.toggle('wideTree',isRB()?lesson.ops.length>14:isStorage()?lesson.nodes.length>14:!!nodes&&nodes.at(-1).depth>=4);
  $('rebuildEmpty').hidden=!!derivation;
+ $('rbPlot').hidden=!isRB();
  $('storagePlot').hidden=!isStorage();
- $('traversePlot').hidden=isStorage()||isRebuild();
+ $('traversePlot').hidden=isRB()||isStorage()||isRebuild();
  $('rebuildPlot').hidden=!isRebuild();
  tSteps=lesson?.steps||[];
- if(!$('treeLab').hidden)document.title=(isStorage()?lesson.name:isRebuild()?'三序互推':treeNames[treeMode])+' · 算法实验室';
+ if(!$('treeLab').hidden)document.title=(isRB()||isStorage()?lesson.name:isRebuild()?'三序互推':treeNames[treeMode])+' · 算法实验室';
  if(!lesson)return;
- const lines=lesson.code.split('\n');
- $('treeSource').innerHTML='<div class="codeblock">'+lines.map((s,i)=>`<span class="line" data-n="${i+1}">${syntax(s)}</span>`).join('')+'</div>';
+ treeSourceView(lesson.code);
  $('treeRecords').innerHTML=tSteps.map((s,i)=>`<button data-at="${i}" class="record"><b>${String(i+1).padStart(2,'0')}</b><span class="tag ${treeTheme(s.type)}">${s.type}</span><span class="desc">${s.label}</span></button>`).join('');
  tRecordRows=$('treeRecords').querySelectorAll('.record');
  $('treeTotalSteps').textContent=`共 ${tSteps.length} 步`;
  $('treeSeek').max=tSteps.length;
  const level=!isRebuild()&&treeMode==='level';
- $('treeCost').innerHTML=isStorage()?'<span>建表最坏时间 <b>'+(storageMode==='parent'?'O(n)':'O(n²)')+'</b></span><span>存储空间 <b>O(n)</b></span>':`<span>${isRebuild()?'最坏时间':'时间'} <b>${isRebuild()?'O(n²)':'O(n)'}</b></span><span>辅助空间 <b>${level?'O(w)':'O(h)'}</b></span><span>${level?'队列':'递归栈'}</span>`;
+ $('treeCost').innerHTML=isRB()?'<span>单次操作 <b>O(log n)</b></span><span>辅助空间 <b>O(1)</b></span>':isStorage()?'<span>建表最坏时间 <b>'+(storageMode==='parent'?'O(n)':'O(n²)')+'</b></span><span>存储空间 <b>O(n)</b></span>':`<span>${isRebuild()?'最坏时间':'时间'} <b>${isRebuild()?'O(n²)':'O(n)'}</b></span><span>辅助空间 <b>${level?'O(w)':'O(h)'}</b></span><span>${level?'队列':'递归栈'}</span>`;
  $('treeRecords').scrollTop=$('treeSource').scrollLeft=$('treeSource').scrollTop=0;
  treeGo(lesson.pos);
 }
@@ -2717,6 +3058,7 @@ function initTree(){
   reveal(box,box.querySelector('.active'));
  };
  $('treeExplain').onclick=()=>{
+  if(isRB())return explainRB();
   if(isStorage())return explainStorage();
   const rebuild=$('treeModeTraverse').hidden;
   dialog(rebuild?'三序互推':treeNames[treeMode],(rebuild?'':`<p>${treeWhy[treeMode]}</p>`)+
@@ -2730,6 +3072,7 @@ function initTree(){
  initGenerationLimit('tree');
  initGenerationLimit('rebuild');
  initStorage();
+ initRB();
  initTreeWidth();
  treePrepare();
  initRebuild();
@@ -2740,44 +3083,50 @@ function initTree(){
 }
 function leaveTree(){
  if($('treeLab').hidden)return;
- if(['#tree','#rebuild','#storage'].includes(location.hash))history.replaceState(null,'',location.href.split('#')[0]);
+ if(['#tree','#rebuild','#storage','#rbtree'].includes(location.hash))history.replaceState(null,'',location.href.split('#')[0]);
  treeStop();$('treeLab').hidden=true;$('sortLab').hidden=false;
- for(const link of [$('treeLink'),$('storageLink')]){
+ for(const link of [$('treeLink'),$('storageLink'),$('rbLink')]){
   link.classList.remove('active');link.setAttribute('aria-pressed','false');
  }
 }
-function openTree(storage){
+function openTree(linkId){
+ const storage=linkId==='storageLink',rb=linkId==='rbLink';
  closeMenu();
- if(!$('treeLab').hidden&&storage===isStorage())return;
+ if(!$('treeLab').hidden&&$(linkId).classList.contains('active'))return;
  if(!$('sortLab').hidden&&!commit())return;
  stop();
  if(inGame){
   inGame=false;$('game').removeAttribute('srcdoc');$('paging').hidden=true;
  }
  $('sortLab').hidden=true;$('treeLab').hidden=false;
- for(const link of [$('treeLink'),$('storageLink')]){
-  const active=storage===(link.id==='storageLink');
+ for(const link of [$('treeLink'),$('storageLink'),$('rbLink')]){
+  const active=link.id===linkId;
   link.classList.toggle('active',active);link.setAttribute('aria-pressed',String(active));
  }
  document.querySelectorAll('[data-algo]').forEach(n=>{n.classList.remove('active');n.setAttribute('aria-pressed','false')});
  $('pageLink').classList.remove('active');
- $('treeTitle').textContent=storage?'树的存储':'二叉树遍历';
- $('treeEnglish').textContent=storage?'Tree Storage':'Binary Tree Traversal';
- $('treeModes').hidden=storage;
+ $('treeTitle').textContent=rb?'红黑树':storage?'树的存储':'二叉树遍历';
+ $('treeEnglish').textContent=rb?'Red-Black Tree':storage?'Tree Storage':'Binary Tree Traversal';
+ $('treeModes').hidden=storage||rb;
+ $('rbPanel').hidden=$('rbSamples').hidden=!rb;
  $('storagePanel').hidden=!storage;
  window.scrollTo(0,0);
- if(storage){
-  $('treeModeTraverse').hidden=$('treeModeRebuild').hidden=true;
+ if(storage||rb)$('treeModeTraverse').hidden=$('treeModeRebuild').hidden=true;
+ if(rb){
+  history.replaceState(null,'','#rbtree');
+  if(rbLesson)showTreeLesson();
+  else $('rbInsertSample').click();
+ }else if(storage){
   history.replaceState(null,'','#storage');
   if(storageLesson)showTreeLesson();
   else showStorage(parseStorage($('storageValues').value));
  }else setTreePanel(location.hash==='#rebuild'||$('tabRebuild').getAttribute('aria-pressed')==='true');
 }
-$('treeLink').onclick=()=>openTree(false);
-$('storageLink').onclick=()=>openTree(true);
+for(const id of ['treeLink','storageLink','rbLink'])$(id).onclick=()=>openTree(id);
 prepare();
 initTree();
-if(location.hash==='#storage')$('storageLink').click();
+if(location.hash==='#rbtree')$('rbLink').click();
+else if(location.hash==='#storage')$('storageLink').click();
 else if(['#tree','#rebuild'].includes(location.hash))$('treeLink').click();
 })();
 </script>

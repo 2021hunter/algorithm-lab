@@ -2,7 +2,7 @@
 
 一个可以离线使用的中文算法学习网页。用自己的数据逐步观察排序，或者扮演操作系统做页面置换决策。
 
-[打开算法实验室](https://2021hunter.github.io/algorithm-lab/) · [二叉树遍历](https://2021hunter.github.io/algorithm-lab/#tree) · [三序互推练习](https://2021hunter.github.io/algorithm-lab/#rebuild) · [树的存储](https://2021hunter.github.io/algorithm-lab/#storage)
+[打开算法实验室](https://2021hunter.github.io/algorithm-lab/) · [二叉树遍历](https://2021hunter.github.io/algorithm-lab/#tree) · [三序互推练习](https://2021hunter.github.io/algorithm-lab/#rebuild) · [树的存储](https://2021hunter.github.io/algorithm-lab/#storage) · [红黑树](https://2021hunter.github.io/algorithm-lab/#rbtree)
 
 ## 快速开始
 
@@ -46,6 +46,12 @@
 试试 `A, B(A), C(A), D(A), E(B), F(B), G(D)`。点击 F，再切换三种表示法，观察双亲下标、孩子链表和右兄弟指针的变化。点击「算法说明」查看结构定义，参考代码区同步高亮 [C11 核心函数](tree-storage.c)。
 
 ![树的存储与右兄弟指针](storage-preview.png)
+
+## 红黑树
+
+选择「树与图 → 红黑树」，输入 `41, 38, 31, 12, 19, 8, 删12, 查19`，或使用插入、删除示例。点击操作序列跳到某个关键字，逐步查看比较、变色、左右旋和黑高变化。打开「显示 NIL」可以检查空叶。支持追加插入、删除和查找，详见[操作说明](docs/red-black.md)和 [C11 源码](red-black-tree.c)。
+
+![红黑树插入与调整](red-black-preview.png)
 
 ## 分页挑战
 

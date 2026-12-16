@@ -11,6 +11,7 @@ import tempfile
 from pathlib import Path
 
 from build_storage import storage_views
+from build_redblack import redblack_views
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ("README.md", "interface.md", "implementation.md", "verification.md", "tree.md")
@@ -116,8 +117,28 @@ def check_page():
     require("treeSpeed2" not in markup.ids and "treeRoundLabel" not in markup.ids,
             "tree playback must use one speed control and one step counter")
     check_tree_page(page, markup)
+    check_redblack(page, markup)
     print("OK: page structure, select labels, theme markers, module headers, 14 source views")
     return engines
+
+
+def check_redblack(page, markup):
+    for control in ("rbLink", "rbPanel", "rbEditor", "rbValues", "rbRandom", "rbAmount",
+                    "rbActions", "rbOps", "rbSvg", "rbHeight", "rbNil", "rbDeleteSample"):
+        require(markup.ids.count(control) == 1, f"missing or duplicate #{control}")
+    binary = re.search(r'^const rbBinary="([A-Za-z0-9+/=]+)";$', page, re.M)
+    require(binary and base64.b64decode(binary[1], validate=True).startswith(b"\x00asm\x01\0\0\0"),
+            "expected an offline red-black module")
+    embedded = re.search(r"^const rbSource=(.+);$", page, re.M)
+    views = redblack_views()
+    require(embedded and json.loads(embedded[1]) == views,
+            "stale red-black views, run scripts/build_redblack.py")
+    for fn, tag, line in views["events"].values():
+        require(1 <= line <= len(views["code"][fn].splitlines()),
+                f"invalid red-black source line for {tag}")
+    for source in views["code"].values():
+        require(not re.search(r"include|TRACE|main\(", source), "expected only core C11")
+    print("OK: red-black module, controls and C11 trace mappings")
 
 
 def check_tree_page(page, markup):
@@ -234,6 +255,9 @@ def check_native(engines):
             subprocess.run(compiler + ["-x", "c", "-fsyntax-only", "-"], input=source,
                            text=True, check=True)
         print("OK: three storage functions with their displayed types")
+        rb = Path(folder) / "red-black"
+        subprocess.run(compiler + [str(ROOT / "red-black-tree.c"), "-o", str(rb)], check=True)
+        subprocess.run([str(rb)], check=True, timeout=10)
         page = (ROOT / "index.html").read_text()
         views = json.loads(re.search(r"^const treeCodes=(.+);$", page, re.M)[1])
         # Supply the helpers deliberately omitted from the core-function view.
