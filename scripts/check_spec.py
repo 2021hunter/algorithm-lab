@@ -127,10 +127,12 @@ def check_page():
 def check_graph(page, markup):
     for control in ("graphLink", "graphBFS", "graphDFS", "graphEditor", "graphStart",
                     "graphKinds", "graphUndirected", "graphDirected",
+                    "graphRootCount", "graphRoots", "graphRootLinks",
                     "graphAmount", "graphValues", "graphRandom", "graphSvg", "graphTreeSvg",
                     "graphOrder", "graphBuffer", "graphTreeTitle", "graphEdgeCount"):
         require(markup.ids.count(control) == 1, f"missing or duplicate #{control}")
-    require(markup.selects.get("graphStart"), "graph start needs an accessible name")
+    for control in ("graphStart", "graphRootCount"):
+        require(markup.selects.get(control), f"check accessible select #{control}")
     binary = re.search(r'^const graphBinary="([A-Za-z0-9+/=]+)";$', page, re.M)
     require(binary and base64.b64decode(binary[1], validate=True).startswith(b"\x00asm\x01\0\0\0"),
             "expected an offline graph module")

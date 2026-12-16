@@ -26,7 +26,7 @@
 | [tree-storage.c](../tree-storage.c) / [scripts/build_storage.py](../scripts/build_storage.py) | 三种存储结构、原生测试及离线模块生成 |
 | [red-black-tree.c](../red-black-tree.c) / [scripts/build_redblack.py](../scripts/build_redblack.py) | 红黑树的 C11 算法、性质检查和离线模块生成 |
 | [graph-traversal.c](../graph-traversal.c) / [scripts/build_graph.py](../scripts/build_graph.py) | 图遍历、生成森林与离线构建 |
-| [graph-preview.png](../graph-preview.png) | 广度优先树的逐步构建 |
+| [graph-preview.png](../graph-preview.png) | 多个遍历起点与生成森林 |
 | [red-black-preview.png](../red-black-preview.png) | 双红冲突与黑色空叶的视觉对照图 |
 | [storage-preview.png](../storage-preview.png) | 孩子兄弟表示法的视觉对照图 |
 | [sort-preview.png](../sort-preview.png) / [tree-preview.png](../tree-preview.png) / [rebuild-preview.png](../rebuild-preview.png) / [tree-width-preview.png](../tree-width-preview.png) / [preview.png](../preview.png) | 排序菜单、层序遍历、三序互推、大树宽度与独立分页画面的视觉对照图 |

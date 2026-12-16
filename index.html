@@ -598,14 +598,21 @@ select+svg{transition:transform .16s ease,color .16s ease}
  #storageTable th,#storageTable td{padding:0 5px}
 }
 /* 图遍历 */
-#graphEditor{grid-template-columns:minmax(0,1fr) auto auto auto}
+#graphEditor{grid-template-columns:minmax(0,1fr) repeat(4,auto)}
 #graphEditor .numbers label,#graphEdgeCount{color:var(--sub);font-size:13px;white-space:nowrap}
 #graphEditor .speed{height:40px}
+#graphEditor select{appearance:none;display:flex;align-items:center;justify-content:flex-start;width:66px;height:100%;border:0;background:transparent;padding:0 26px 0 12px;font:600 14px var(--mono)}
+#graphEditor #graphRootCount{width:80px;font-family:inherit;font-size:13px;font-weight:500}
 @supports (appearance:base-select) and selector(::picker(select)){
- #graphStart{appearance:base-select}
- #graphStart::picker(select){inline-size:94px}
+ #graphEditor select{appearance:base-select}
+ #graphEditor select::picker(select){inline-size:100px}
 }
-#graphStart{appearance:none;display:flex;align-items:center;justify-content:flex-start;width:68px;height:100%;border:0;background:transparent;padding:0 26px 0 12px;font:600 14px var(--mono)}
+#graphRoots{display:flex;align-items:center;gap:10px;margin:4px 0 8px;font-size:13px;color:var(--sub)}
+#graphRoots span{white-space:nowrap}
+#graphRootLinks{display:flex;gap:5px;flex-wrap:wrap}
+#graphRootLinks button{width:28px;height:26px;font:600 13px var(--mono);border-radius:7px;background:#f3f4f6;color:#525863}
+#graphRootLinks button:hover{background:#e4e7eb}
+#graphRootLinks [aria-current]{background:#e8f0ff;color:#205fcf}
 .graphPair,.graphData{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
 .graphPair>div:first-child{padding-right:20px}
 .graphPair>div+div{padding-left:20px;border-left:1px solid var(--line)}
@@ -638,8 +645,8 @@ select+svg{transition:transform .16s ease,color .16s ease}
 .graphData b{font:600 14px/1.7 var(--mono);color:#343941;overflow-wrap:anywhere}
 .graphData i{display:inline-block;text-align:center;min-width:23px;border-radius:6px;background:#f2f4f7;margin:2px 3px 2px 0;font-style:normal}
 .graphData i.active{background:#e8f0ff;color:#205fcf}
-@media(max-width:800px),(min-width:981px) and (max-width:1080px){
- #graphEditor{grid-template-columns:1fr auto auto}
+@media(max-width:880px),(min-width:981px) and (max-width:1160px){
+ #graphEditor{grid-template-columns:1fr auto auto auto}
  #graphEditor .numbers{grid-column:1/-1}
  .graphPair .legend{gap:7px}
 }
@@ -658,10 +665,12 @@ select+svg{transition:transform .16s ease,color .16s ease}
  .graphData b{font-size:12px}
  .graphData i{min-width:19px}
 }
-@media(max-width:460px){
+@media(max-width:620px){
  #graphEditor{grid-template-columns:1fr auto}
- #graphRandom{grid-column:1/-1}
- #graphStart{width:57px}
+ #graphEditor .graphFirst{justify-self:end}
+ #graphEditor #graphStart{width:57px}
+ #graphEditor #graphRootCount{width:76px}
+ #graphRoots{font-size:12px;gap:8px}
  #graphEditor .sizing{gap:5px}
  #graphEditor .stepper input{width:30px}
 }
@@ -765,7 +774,8 @@ select+svg{transition:transform .16s ease,color .16s ease}
     <input type="number" id="graphAmount" min="1" max="12" step="1" value="8" inputmode="numeric" title="1 至 12 个顶点，从 A 开始编号">
     <button id="graphInc" type="button" aria-label="增加一个顶点"><i data-ico="plus"></i></button>
    </div></div>
-   <label class="sizing">起点<span class="speed"><select id="graphStart" aria-label="遍历起点"></select><i data-ico="down"></i></span></label>
+   <label class="sizing graphFirst">首个起点<span class="speed"><select id="graphStart" aria-label="首个遍历起点"></select><i data-ico="down"></i></span></label>
+   <label class="sizing" title="仅在随机生成时生效">起点数<span class="speed"><select id="graphRootCount" aria-label="随机生成的起点数"><option value="0">随机</option></select><i data-ico="down"></i></span></label>
    <button type="button" id="graphRandom" class="outline"><i data-ico="shuffle"></i>随机生成</button>
   </form>
   <div id="graphWarning" role="alert" hidden></div>
@@ -871,6 +881,7 @@ select+svg{transition:transform .16s ease,color .16s ease}
       <div class="treeStage" tabindex="0" aria-label="生成树或生成森林"><svg id="graphTreeSvg" role="img" aria-label="已发现的树边"></svg></div>
      </div>
     </div>
+    <div id="graphRoots" hidden><span>遍历起点</span><div id="graphRootLinks" role="group" aria-label="跳转到起点"></div></div>
     <div class="graphData">
      <div><span>访问序列</span><b id="graphOrder"></b></div>
      <div><span id="graphBufferName"></span><b id="graphBuffer"></b></div>
@@ -2010,7 +2021,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){closeMenu();return}
  if(inGame||e.target.closest('input,textarea,select'))return;
  if(e.key==='?'){$('help').click();return}
- if(e.code==='Space'&&e.target.tagName==='BUTTON'&&e.target.closest('#sidebar,.langSwitch,.treeSwitch,#treeExplain,#treeEditor,#storageEditor,#rbEditor,#graphEditor,#rbOps,#rebuildForm,#rebuildTools,#rebuildPlot,#treeWidthBar,.panelhead'))return;
+ if(e.code==='Space'&&e.target.tagName==='BUTTON'&&e.target.closest('#sidebar,.langSwitch,.treeSwitch,#treeExplain,#treeEditor,#storageEditor,#rbEditor,#graphEditor,#graphRootLinks,#rbOps,#rebuildForm,#rebuildTools,#rebuildPlot,#treeWidthBar,.panelhead'))return;
  if(!$('treeLab').hidden){
   if($('treeLesson').hidden)return;
   if(e.target.closest('.treeStage.pan')&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
@@ -3120,16 +3131,30 @@ function readGraph(text,n,directed){
  }
  return edges;
 }
-function randomGraph(n,directed,start){
+function randomGraph(n,directed,start,requested){
+ const count=requested||1+Math.floor(Math.random()*Math.min(3,n));
+ const ids=Array.from({length:n},(_,i)=>i).filter(v=>v!==start);
+ for(let i=ids.length-1;i>0;--i){
+  const j=Math.floor(Math.random()*(i+1));
+  [ids[i],ids[j]]=[ids[j],ids[i]];
+ }
+ const groups=Array.from({length:count},()=>[]);
+ const vertices=[start,...ids];
+ vertices.forEach((v,i)=>groups[i%count].push(v));
  const edges=[],extra=[];
- // 先从所选起点构造一棵向外的树，再随机加边。
- const ids=Array.from({length:n},(_,i)=>i);
- if(directed)[ids[0],ids[start]]=[ids[start],ids[0]];
- for(let b=1;b<n;b++){
-  const parent=Math.floor(Math.random()*b);
-  for(let a=0;a<b;a++){
-   (a===parent?edges:extra).push([ids[a],ids[b]]);
-   if(directed)extra.push([ids[b],ids[a]]);
+ for(const group of groups){
+  // 首棵树从用户指定的顶点出发，后续树从组内字母最小的顶点出发，
+  // 与 C 遍历函数寻找下一个未访问顶点的顺序一致。
+  if(group[0]!==start){
+   const first=group.indexOf(Math.min(...group));
+   [group[0],group[first]]=[group[first],group[0]];
+  }
+  for(let i=1;i<group.length;i++){
+   const v=group[i],parent=group[Math.floor(Math.random()*i)];
+   edges.push([parent,v]);
+   // 无向边只在组内添加。有向边可跨组汇合，但终点不能是任何一个根。
+   const sources=directed?vertices:group.slice(0,i);
+   for(const u of sources)if(u!==v&&u!==parent)extra.push([u,v]);
   }
  }
  for(let i=0;i<Math.ceil(n/3)&&extra.length;i++)
@@ -3153,10 +3178,11 @@ function graphDescribe(s,dfs,directed){
  }
 }
 function buildGraph(n,edges,start,dfs,directed){
- const view=graphCodes[dfs?'dfs':'bfs'],steps=[];
+ const view=graphCodes[dfs?'dfs':'bfs'],steps=[],starts=[];
  function report(event,line,v,w,parents,depths,sequence,count,buffer,size){
   const copy=(ptr,len)=>Array.from(new Int32Array(api.memory.buffer,ptr,len));
-  const s={event,v,w,line:view.lines[line],parent:copy(parents,n),depth:copy(depths,n),
+  if(event===0)starts.push(steps.length);
+  const s={event,v,w,round:starts.length-1,line:view.lines[line],parent:copy(parents,n),depth:copy(depths,n),
    order:copy(sequence,count),buffer:copy(buffer,size)};
   [s.type,s.label,s.why]=graphDescribe(s,dfs,directed);
   s.focus=event===4||event===7?w:v;
@@ -3177,10 +3203,10 @@ function buildGraph(n,edges,start,dfs,directed){
  api.reset(n);
  for(const [a,b] of edges)api.addEdge(a,b,+directed);
  api.run(+dfs,start);
- const result=steps.at(-1),roots=result.parent.filter(p=>p===-1).length;
+ const result=steps.at(-1),roots=starts.length;
  const name=dfs?'深度优先':'广度优先';
  return {name:name+'遍历',title:name+(roots===1?'树':'森林'),n,edges,start,dfs,directed,
-  steps,result,pos:0,code:view.code,treeEdges:n-roots};
+  steps,starts,result,pos:0,code:view.code,treeEdges:n-roots};
 }
 // 固定最终树的列位置，仅揭示当前快照已访问的顶点和树边，回退时不移动其他顶点。
 function graphLayout(lesson){
@@ -3277,6 +3303,11 @@ function renderGraph(s,instant=false){
   const x=g.tree.nodes[s.focus].transform.baseVal.getItem(0).matrix.e;
   if(x<stage.scrollLeft+20||x>stage.scrollLeft+stage.clientWidth-20)stage.scrollLeft=x-stage.clientWidth/2;
  }
+ const links=$('graphRootLinks');
+ if(g.starts.length>1){
+  links.querySelector('[aria-current]')?.removeAttribute('aria-current');
+  links.children[s.round].setAttribute('aria-current','step');
+ }
  $('graphTreeTitle').textContent=g.title;
  $('graphEdgeCount').textContent='树边 '+s.parent.filter(x=>x>=0).length+' / '+g.treeEdges;
  $('graphOrder').textContent=s.order.map(vertex).join(', ');
@@ -3286,6 +3317,11 @@ function renderGraph(s,instant=false){
 
 function initGraph(){
  const input=$('graphValues'),amount=$('graphAmount'),start=$('graphStart'),warning=$('graphWarning');
+ const rootCount=$('graphRootCount'),links=$('graphRootLinks');
+ links.onclick=e=>{
+  const button=e.target.closest('button[data-root]');
+  if(button){treeStop();treeGo(+button.dataset.root)}
+ };
  function apply({n=amount.valueAsNumber,dfs=graphLesson?.dfs??false,directed=graphLesson?.directed??false,random=false,resize=false}={}){
   treeStop();
   try{
@@ -3293,7 +3329,7 @@ function initGraph(){
    const first=+start.value<n?+start.value:0;
    // 未编辑时保留双向弧的原始列表。无向图只画一次，切回来仍能恢复两个方向。
    let arcs;
-   if(random)arcs=randomGraph(n,directed,first);
+   if(random)arcs=randomGraph(n,directed,first,Math.min(n,+rootCount.value));
    else if(graphLesson&&input.value===graphLesson.text)arcs=graphLesson.arcs;
    else arcs=readGraph(input.value,resize?Math.max(n,graphLesson.n):n,directed||graphLesson?.directed);
    if(graphLesson&&n<graphLesson.n)arcs=arcs.filter(([a,b])=>a<n&&b<n);
@@ -3319,8 +3355,19 @@ function initGraph(){
    input.scrollLeft=0;
    if(start.options.length!==n){
     start.replaceChildren(...Array.from({length:n},(_,i)=>new Option(vertex(i),i)));
+    const requested=+rootCount.value;
+    rootCount.replaceChildren(new Option('随机',0),...Array.from({length:n},(_,i)=>new Option(String(i+1),i+1)));
+    rootCount.value=requested<=n?requested:0;
    }
    start.value=first;
+   $('graphRoots').hidden=lesson.starts.length===1;
+   links.replaceChildren(...lesson.starts.map(at=>{
+    const button=document.createElement('button');
+    button.dataset.root=at;
+    button.textContent=vertex(lesson.steps[at].v);
+    button.title='跳到第 '+(at+1)+' 步，从 '+button.textContent+' 开始遍历';
+    return button;
+   }));
    $('graphBFS').setAttribute('aria-pressed',String(!dfs));
    $('graphDFS').setAttribute('aria-pressed',String(dfs));
    warning.textContent='';warning.hidden=true;
@@ -3340,15 +3387,18 @@ function initGraph(){
  $('graphDec').onclick=()=>apply({n:amount.valueAsNumber-1,resize:true});
  $('graphInc').onclick=()=>apply({n:amount.valueAsNumber+1,resize:true});
  start.onchange=()=>apply();
- // 收起时直接切换起点。展开后交给原生菜单，避免回车提交整张表单。
- start.onkeydown=e=>{
-  if(e.target!==start||e.altKey||e.ctrlKey||e.metaKey||!CSS.supports('selector(:open)')||start.matches(':open'))return;
+ // 收起时直接切换选项。展开后交给原生菜单，避免回车提交整张表单。
+ for(const select of [start,rootCount])select.onkeydown=e=>{
+  if(e.target!==select||e.altKey||e.ctrlKey||e.metaKey||!CSS.supports('selector(:open)')||select.matches(':open'))return;
   if(e.key==='Enter'){e.preventDefault();return}
-  const i=start.selectedIndex,last=start.options.length-1;
+  const i=select.selectedIndex,last=select.options.length-1;
   const to={ArrowUp:i-1,ArrowDown:i+1,Home:0,End:last}[e.key];
   if(!Number.isInteger(to))return;
   e.preventDefault();
-  if(to!==i&&to>=0&&to<=last){start.selectedIndex=to;apply()}
+  if(to!==i&&to>=0&&to<=last){
+   select.selectedIndex=to;
+   select.dispatchEvent(new Event('change',{bubbles:true}));
+  }
  };
  amount.onchange=()=>apply({resize:true});
  input.oninput=amount.oninput=()=>{treeStop();warning.hidden=true};
@@ -3362,7 +3412,8 @@ function initGraph(){
 }
 function explainGraph(){
  dialog('图遍历与生成树',
-  '<p><b>输入边</b>　顶点按 A 至 L 编号。边用逗号分隔，留空可观察孤立顶点。减少顶点数会移除超出范围的边。随机生成时保证从所选起点能访问全部顶点。</p>'+
+  '<p><b>输入边</b>　顶点按 A 至 L 编号。边用逗号分隔，留空可观察孤立顶点。减少顶点数会移除超出范围的边。随机生成时可指定起点数，默认在 1 至 3 个之间随机选择，最多为顶点数。</p>'+
+  '<p><b>多个起点</b>　无向图按起点数生成连通分量。有向图为每个起点保留零入度，不同起点的路径可以汇合。从首个起点开始，遍历完一棵树后再选下一个起点。点击「遍历起点」中的字母可跳转到对应步骤。起点数只影响随机生成。</p>'+
   '<p><b>方向</b>　无向图中 AB 可双向通行。有向图中 AB 表示 A→B，只沿箭头方向遍历。可以同时写 A→B 和 B→A。切换到无向图会合并这两条弧，未编辑边时切回可恢复。</p>'+
   '<p><b>广度优先 BFS</b>　从起点开始，首次发现时标记、访问并入队。按队首到队尾显示，蓝色为队首。广度优先树的深度等于从该树根出发的最少边数。</p>'+
   '<p><b>深度优先 DFS</b>　沿未访问的邻接点深入，无路可走时返回上一层。递归栈从左到右显示，蓝色为栈顶。深度优先树记录递归路径，不保证最短。</p>'+
