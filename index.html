@@ -3855,11 +3855,21 @@ function buildPaths(n,edges,start,floyd,directed){
   weight.set(edgeName([a,b]),w);
   if(!directed)weight.set(edgeName([b,a]),w);
  }
+ let routes;
  function report(at,i,j,k,dist,route){
   const [tag,line]=view.events[at];
   const copy=ptr=>Array.from({length:floyd?n:1},(_,row)=>
    Array.from(new Int32Array(api.memory.buffer,ptr+row*stride*4,n)));
   const d=copy(dist),path=copy(route);
+  // 同一轮内下一跳的后续行可能尚未更新。只在 C 模块确认松弛时拼接两段当时的路线。
+  if(floyd&&tag==='INIT'){
+   routes=path.map((row,u)=>row.map((v,j)=>v<0?[]:u===j?[u]:[u,v]));
+  }else if(floyd&&tag==='RELAX'){
+   const joined=routes[i][k].concat(routes[k][j].slice(1));
+   routes=routes.slice();
+   routes[i]=routes[i].slice();
+   routes[i][j]=joined;
+  }
   const vars=floyd?{}:{s:vertex(start)};
   let type,label,why;
   if(tag==='INIT'){
@@ -3896,7 +3906,7 @@ function buildPaths(n,edges,start,floyd,directed){
    type='完成';label=floyd?'各顶点间最短路径':'单源最短路径';
    why=(floyd?'所有顶点均已作为中转点。':'从 '+vertex(start)+' 可达 '+fixed.length+' 个顶点（含源点）。')+'点击距离查看路径，∞ 表示不可达。';
   }
-  steps.push({tag,line,i,j,k,d,path,type,label,why,vars,fixed:[...fixed],round:rounds.length});
+  steps.push({tag,line,i,j,k,d,path,routes,type,label,why,vars,fixed:[...fixed],round:rounds.length});
  }
  pathModule??=new WebAssembly.Module(Uint8Array.from(atob(pathBinary),c=>c.charCodeAt(0)));
  const api=new WebAssembly.Instance(pathModule,{env:{report}}).exports;
@@ -3911,16 +3921,17 @@ function buildPaths(n,edges,start,floyd,directed){
   code:view.code,cpp:view.cpp,pos:0,text:edges.map(([a,b,w])=>vertex(a)+(directed?'→':'')+vertex(b)+':'+w).join(', ')};
 }
 
-// 路径由 C 计算出的前驱或下一跳还原。任何时刻只读当前快照。
+// 仅使用所选步骤的路线或前驱，回退时不读后续结果。
 function pathVertices(g,s,a,b){
- if(s.d[g.floyd?a:0][b]===pathINF)return [];
- const route=[g.floyd?a:b],end=g.floyd?b:a;
- while(route.at(-1)!==end){
-  const v=route.at(-1),next=g.floyd?s.path[v][b]:s.path[0][v];
+ if(g.floyd)return s.routes[a][b];
+ if(s.d[0][b]===pathINF)return [];
+ const route=[b];
+ while(route.at(-1)!==a){
+  const next=s.path[0][route.at(-1)];
   if(next<0||route.includes(next))return [];
   route.push(next);
  }
- return g.floyd?route:route.reverse();
+ return route.reverse();
 }
 
 function initPaths(){
