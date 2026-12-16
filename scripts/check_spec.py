@@ -12,7 +12,8 @@ from pathlib import Path
 
 from build_cpp_views import cpp_views
 from build_graph import graph_views
-from build_mst import mst_views
+from build_mst import mst_views, path_views
+from check_paths import check_paths
 from check_mst import check_forests
 from build_storage import storage_views
 from build_redblack import redblack_views
@@ -124,6 +125,7 @@ def check_page():
     check_cpp_views(page)
     check_graph(page, markup)
     check_mst(page, markup)
+    check_path_views(page, markup)
     check_redblack(page, markup)
     print("OK: page structure, select labels, theme markers, module headers, 14 source views")
     return engines
@@ -144,6 +146,32 @@ def check_cpp_views(page):
     for fn, tag, line in redblack_views()["events"].values():
         require(views["rb_" + fn].splitlines()[line-1].strip(), f"empty C++ line for {tag}")
     print(f"OK: {len(views)} paired C and C++ tree and graph views")
+
+
+def check_path_views(page, markup):
+    for control in ("pathLink", "pathDijkstra", "pathFloyd", "pathStart", "pathValues",
+                    "pathAmount", "pathApply", "pathRandom", "pathDirected", "pathUndirected",
+                    "pathTable", "pathSvg", "pathRoute", "pathRounds", "pathDist"):
+        require(markup.ids.count(control) == 1, f"missing or duplicate #{control}")
+    binary = re.search(r'^const pathBinary="([A-Za-z0-9+/=]+)";$', page, re.M)
+    require(binary and base64.b64decode(binary[1], validate=True).startswith(b"\x00asm\x01\0\0\0"),
+            "missing offline shortest path module")
+    embedded = re.search(r"^const pathCodes=(.+);$", page, re.M)
+    views = path_views()
+    require(embedded and json.loads(embedded[1]) == views, "run scripts/build_mst.py")
+    for name, view in views.items():
+        expected = {"TEST": "int alt", "RELAX": "path["}
+        if name == "floyd":
+            expected.update(INIT="path[i][j]", ROUND="int k", END="return true", NEG="return false")
+        else:
+            expected.update(INIT="d[s] = 0", SETTLE="done[u] = true", END="}")
+        require({tag for tag, _ in view["events"].values()} == set(expected), f"{name} events")
+        for lang in ("code", "cpp"):
+            code = view[lang]
+            require(not re.search(r"TRACE|#include|main\(", code), f"non-core code in {name}")
+            for tag, line in view["events"].values():
+                require(expected[tag] in code.splitlines()[line-1], f"{name} {lang} {tag}")
+    print("OK: Dijkstra and Floyd controls, WebAssembly and C/C++ step lines")
 
 
 def check_mst(page, markup):
@@ -335,6 +363,7 @@ def check_native(engines):
                            text=True, check=True)
         print("OK: three storage functions with their displayed types")
         check_forests(folder)
+        check_paths(folder)
         graph = Path(folder) / "graph"
         subprocess.run(compiler + [str(ROOT / "graph-traversal.c"), "-o", str(graph)], check=True)
         subprocess.run([str(graph)], check=True, timeout=10)

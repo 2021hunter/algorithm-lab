@@ -2,7 +2,7 @@
 
 一个可以离线使用的中文算法学习网页。用自己的数据逐步观察排序，或者扮演操作系统做页面置换决策。
 
-[打开算法实验室](https://2021hunter.github.io/algorithm-lab/) · [二叉树遍历](https://2021hunter.github.io/algorithm-lab/#tree) · [三序互推练习](https://2021hunter.github.io/algorithm-lab/#rebuild) · [树的存储](https://2021hunter.github.io/algorithm-lab/#storage) · [红黑树](https://2021hunter.github.io/algorithm-lab/#rbtree) · [图遍历](https://2021hunter.github.io/algorithm-lab/#graph) · [最小生成树](https://2021hunter.github.io/algorithm-lab/#mst)
+[打开算法实验室](https://2021hunter.github.io/algorithm-lab/) · [二叉树遍历](https://2021hunter.github.io/algorithm-lab/#tree) · [三序互推练习](https://2021hunter.github.io/algorithm-lab/#rebuild) · [树的存储](https://2021hunter.github.io/algorithm-lab/#storage) · [红黑树](https://2021hunter.github.io/algorithm-lab/#rbtree) · [图遍历](https://2021hunter.github.io/algorithm-lab/#graph) · [最小生成树](https://2021hunter.github.io/algorithm-lab/#mst) · [最短路径](https://2021hunter.github.io/algorithm-lab/#paths)
 
 ## 快速开始
 
@@ -66,6 +66,12 @@
 选择「树与图 → 最小生成树」，在同一张带权无向图上切换 Prim 和 Kruskal。输入 `AB:6, AC:1, BC:5` 表示三条带权边，也可以随机生成连通图。默认示例中，切到 Kruskal 第 11 步，观察为什么权值为 4 的 CF 会被跳过。两种算法最后的总权值都是 14。详见[演示说明](docs/mst.md)、[C 源码](minimum-spanning-tree.c)和 [C++ 源码](minimum-spanning-tree.cpp)。
 
 ![Kruskal 跳过会形成环的边](mst-preview.png)
+
+## 最短路径
+
+选择「树与图 → 最短路径」。Dijkstra 从指定源点计算最短距离，Floyd 逐轮更新所有顶点之间的距离。可以切换带权有向图和无向图，点击距离查看具体路径。试试默认图中从 A 到 F 的距离，再反向查询 F 到 A。详见[演示说明](docs/paths.md)、[C 源码](shortest-path.c)和 [C++ 源码](shortest-path.cpp)。
+
+![Floyd 比较当前路径与经 E 的路径](floyd-preview.png)
 
 ## 分页挑战
 

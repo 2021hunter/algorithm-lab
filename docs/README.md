@@ -13,6 +13,7 @@
 | 红黑树 | [红黑树](red-black.md)、[界面与布局](interface.md) | 插入、删除、查找、黑高、旋转与代码同步 |
 | 图遍历 | [图遍历与生成树](graph.md)、[界面与布局](interface.md) | 有向图与无向图切换、队列、递归栈、两种生成树、孤立顶点和森林 |
 | 最小生成树 | [Prim 与 Kruskal](mst.md)、[界面与布局](interface.md) | 代价更新、并查集判环、最小总权值、非连通图和代码同步 |
+| 最短路径 | [带权图与最短路径](paths.md)、[界面与布局](interface.md) | 方向、前驱、距离矩阵、负权环与路径还原 |
 | 修改规范、检查或准备交付 | [验收清单](verification.md) | 文档链接、离线入口及本次改动涉及的场景 |
 
 ## 项目文件
@@ -30,6 +31,8 @@
 | [graph-traversal.c](../graph-traversal.c) / [scripts/build_graph.py](../scripts/build_graph.py) | 图遍历、生成森林与离线构建 |
 | [C11](../minimum-spanning-tree.c) / [C++17](../minimum-spanning-tree.cpp) / [构建](../scripts/build_mst.py) / [测试](../scripts/check_mst.py) | 最小生成森林的算法、离线模块和穷举对照 |
 | [mst-preview.png](../mst-preview.png) | Kruskal 判环与选边示例 |
+| [C11](../shortest-path.c) / [C++17](../shortest-path.cpp) / [构建](../scripts/build_mst.py) / [测试](../scripts/check_paths.py) | Dijkstra 与 Floyd 的离线模块、教学代码与最短路径对照 |
+| [Dijkstra 预览](../dijkstra-preview.png) / [Floyd 预览](../floyd-preview.png) | 单源距离表与各顶点间距离矩阵 |
 | [graph-preview.png](../graph-preview.png) | 多个遍历起点与生成森林 |
 | [red-black-preview.png](../red-black-preview.png) | 双红冲突与黑色空叶的视觉对照图 |
 | [storage-preview.png](../storage-preview.png) | 孩子兄弟表示法的视觉对照图 |
