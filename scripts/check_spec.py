@@ -13,6 +13,7 @@ from pathlib import Path
 from build_cpp_views import cpp_views
 from build_graph import graph_views
 from build_mst import mst_views, path_views
+from build_multiway import multiway_views
 from build_search import search_views
 from check_paths import check_paths
 from check_mst import check_forests
@@ -126,6 +127,7 @@ def check_page():
     check_cpp_views(page)
     check_graph(page, markup)
     check_mst(page, markup)
+    check_multiway(page, markup)
     check_search(page, markup)
     check_path_views(page, markup)
     check_redblack(page, markup)
@@ -148,6 +150,37 @@ def check_cpp_views(page):
     for fn, tag, line in redblack_views()["events"].values():
         require(views["rb_" + fn].splitlines()[line-1].strip(), f"empty C++ line for {tag}")
     print(f"OK: {len(views)} paired C and C++ tree and graph views")
+
+
+def check_multiway(page, markup):
+    for control in ("btreeLink", "bplusLink", "multiOrder", "multiSvg",
+                    "rbBuild", "rbLookup", "rbDelete", "rbDeletePhase"):
+        require(markup.ids.count(control) == 1, f"missing or duplicate #{control}")
+    require(markup.selects.get("multiOrder"), "check accessible tree order select")
+    binary = re.search(r'^const multiBinary="([A-Za-z0-9+/=]+)";$', page, re.M)
+    require(binary and base64.b64decode(binary[1], validate=True).startswith(b"\0asm\1\0\0\0"),
+            "missing offline B / B+ module")
+    embedded = re.search(r"^const multiCodes=(.+);$", page, re.M)
+    views = multiway_views()
+    require(embedded and json.loads(embedded[1]) == views, "run scripts/build_multiway.py")
+    expected = dict(VISIT="int i", CMP="if (key <=", HIT="return p", DOWN="p = p->child",
+                    MISS="return ", DUP="return;", ADD="Put(", FULL="int ", SPLIT="Put(",
+                    NEXT="while (!r->leaf)", REMOVE="Erase(p", SHORT="r = j",
+                    LEFT="--l->n", RIGHT="Erase(r", MERGE="Erase(a",
+                    SHRINK="root->parent", INDEX="p->key[i] = max")
+    seen = set()
+    for name, view in views.items():
+        for lang in ("code", "cpp"):
+            code = view[lang]
+            require(not re.search(r"TRACE|#include|main\(", code), f"non-core code in {name}")
+            for tag, line in view["events"].values():
+                seen.add(tag)
+                marker = expected[tag]
+                if tag == "LEFT" and name == "plusDelete":
+                    marker = "Erase(l, k)"
+                require(marker in code.splitlines()[line-1], f"{name} {lang} {tag}")
+    require(seen == set(expected), "incomplete B / B+ events")
+    print("OK: B / B+ offline WebAssembly and paired code views")
 
 
 def check_search(page, markup):
@@ -384,6 +417,8 @@ def check_native(engines):
                                 "-pedantic", str(program), "-o", str(out)], check=True)
                 return subprocess.check_output([str(out)], text=True, timeout=5).splitlines()
 
+            for row in run(ROOT / f"multiway.{lang}"):
+                print(standard, row)
             for row in run(ROOT / f"search.{lang}"):
                 print(standard, row)
             rows = run(ROOT / f"sort-algorithms.{lang}")
