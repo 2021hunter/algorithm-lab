@@ -131,8 +131,9 @@ def check_tree_page(page, markup):
                     "treeWidth", "treeNarrow", "treeWiden", "treeFit", "treeWidthText"):
         require(markup.ids.count(control) == 1, f"missing or duplicate #{control}")
     for control in ("storageLink", "storagePanel", "storageModes", "storageValues",
-                    "storageSvg", "storageTable", "storageAmount", "storageRandom", "storageEnd"):
+                    "storageSvg", "storageTable", "storageAmount", "storageRandom", "storageLegend"):
         require(markup.ids.count(control) == 1, f"missing or duplicate #{control}")
+    require("storageEnd" not in markup.ids, "storage uses the final step to show results")
     for prefix in ("tree", "rebuild", "storage"):
         max_height = "62" if prefix == "storage" else "6"
         for suffix in ("MaxLevels", "ClearLevels", "DepthHint"):

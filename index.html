@@ -430,14 +430,14 @@ select+svg{transition:transform .16s ease,color .16s ease}
 
 /* ===== 树实验 ===== */
 :is(#traversePlot,#storagePlot) .topline{display:grid;grid-template-columns:1fr auto 1fr;margin-bottom:6px}
-#traversePlot .legend,#storageEnd{justify-self:end}
+:is(#traversePlot,#storagePlot) .legend{justify-self:end}
 :is(#treeOrders,#storageModes) button{height:28px}
 :is(#treeAmount,#storageAmount){font-variant-numeric:tabular-nums}
 .treeSwitch{display:flex;align-items:center;background:#eff0f2;border-radius:10px;gap:2px;padding:3px}
 .treeSwitch button{height:32px;font-size:13px;color:#656972;font-weight:500;border-radius:7px;flex:1;padding:0 14px}
 .treeSwitch button:hover{background:#e6e8ec}
 .treeSwitch button[aria-pressed=true]{background:white;color:var(--text);box-shadow:0 1px 3px #181c2521;font-weight:600}
-:is(#treeModes,#storageLegend){margin:0 14px 0 auto}
+#treeModes{margin:0 14px 0 auto}
 :is(#treeApply,#storageApply){padding:5px 10px;font-size:13px;background:#f2f3f5;border-radius:6px}
 :is(#treeApply,#storageApply):hover{background:#e6e8ec}
 #treeLab.wideTree{max-width:1840px}
@@ -535,7 +535,7 @@ select+svg{transition:transform .16s ease,color .16s ease}
  #treeEnglish{display:none}
  :is(#traversePlot,#storagePlot) .topline{grid-template-columns:1fr auto;row-gap:10px}
  :is(#treeOrders,#storageModes){grid-row:1;grid-column:1/-1}
- :is(#treeModes,#storageLegend){margin-right:4px}
+ #treeModes{margin-right:4px}
  .treeSwitch button{padding:0 9px}
  #rebuildForm{grid-template-columns:minmax(0,1fr) auto;gap:9px}
  #rebuildBody{grid-template-columns:minmax(0,1fr);gap:4px}
@@ -585,18 +585,10 @@ select+svg{transition:transform .16s ease,color .16s ease}
 #storageTable .chain{text-align:left}
 #storageTable .link{color:#9098a6;padding:0 7px}
 #storageTable .chain b{font-weight:600;color:#205fc3}
-#storageEnd{font-size:13px}
-#storageEnd:disabled{color:var(--muted);cursor:default}
 #storageTypes{font:13px/1.55 var(--mono);overflow:auto;background:#f7f8fa;border-radius:9px;padding:12px}
 @media(max-width:1120px){
  #storageModes button{padding:0 8px}
  #storageLegend{gap:9px}
-}
-@media(max-width:520px){
- #storageLegend{margin:0;gap:6px}
-}
-@media(max-width:360px){
- #storageLegend{order:3;width:100%;justify-content:center}
 }
 @media(max-width:735px){
  #storageBody{grid-template-columns:minmax(0,1fr);gap:8px;--view:196px;margin-top:4px}
@@ -604,7 +596,6 @@ select+svg{transition:transform .16s ease,color .16s ease}
  #storageModes button{padding:0 3px;font-size:12px}
  #storageTable table{font-size:12px}
  #storageTable th,#storageTable td{padding:0 5px}
- #storageEnd{font-size:11px;margin-left:0;padding:0}
 }
 </style>
 </head>
@@ -660,7 +651,6 @@ select+svg{transition:transform .16s ease,color .16s ease}
    <button id="tabTraverse" aria-pressed="true">遍历演示</button>
    <button id="tabRebuild" aria-pressed="false">三序互推</button>
   </div>
-  <div class="legend" id="storageLegend" hidden><span><i></i>当前</span><span><i></i>关联</span><span><i></i>已存入</span></div>
   <button id="treeExplain" class="soft"><i data-ico="book"></i>算法说明</button>
  </header>
  <div id="storagePanel" hidden>
@@ -744,7 +734,7 @@ select+svg{transition:transform .16s ease,color .16s ease}
       <button data-storage="child" aria-pressed="false">孩子表示法</button>
       <button data-storage="sibling" aria-pressed="false">孩子兄弟表示法</button>
      </div>
-     <button class="soft" id="storageEnd">查看结果<i data-ico="next"></i></button>
+     <div class="legend" id="storageLegend"><span><i></i>当前</span><span><i></i>关联</span><span><i></i>已存入</span></div>
     </div>
     <div id="storageBody">
      <div class="treeStage" tabindex="0" aria-label="有序树图"><svg id="storageSvg" role="img" aria-label="有序树，点击结点查看存入步骤"></svg></div>
@@ -1860,7 +1850,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){closeMenu();return}
  if(inGame||e.target.closest('input,textarea,select'))return;
  if(e.key==='?'){$('help').click();return}
- if(e.code==='Space'&&e.target.tagName==='BUTTON'&&e.target.closest('#sidebar,.langSwitch,.treeSwitch,#treeExplain,#treeEditor,#storageEditor,#storageEnd,#rebuildForm,#rebuildTools,#rebuildPlot,#treeWidthBar,.panelhead'))return;
+ if(e.code==='Space'&&e.target.tagName==='BUTTON'&&e.target.closest('#sidebar,.langSwitch,.treeSwitch,#treeExplain,#treeEditor,#storageEditor,#rebuildForm,#rebuildTools,#rebuildPlot,#treeWidthBar,.panelhead'))return;
  if(!$('treeLab').hidden){
   if($('treeLesson').hidden)return;
   if(e.target.closest('.treeStage.pan')&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
@@ -2400,7 +2390,6 @@ function renderStorage(s){
  drawStorageTree(s);
  const {nodes}=storageLesson,mode=storageMode,box=$('storageTable');
  $('storageCount').textContent=s.rows.length+' / '+nodes.length;
- $('storageEnd').disabled=s.i===nodes.length;
  const nil='<span class="empty">NULL</span>';
  $('storageRows').innerHTML=nodes.map(({label},j)=>{
   const row=s.rows[j],cells=[];
@@ -2467,7 +2456,6 @@ function initStorage(){
  };
  initGenerationLimit('storage');
  document.querySelectorAll('[data-storage]').forEach(b=>b.onclick=()=>showStorage(storageLesson.nodes,b.dataset.storage,true));
- $('storageEnd').onclick=()=>{treeStop();treeGo(tSteps.length-1)};
  $('storageBody').onclick=e=>{
   const target=e.target.closest('[data-index]');
   if(target){treeStop();treeGo(Number(target.dataset.index))}
@@ -2776,7 +2764,7 @@ function openTree(storage){
  $('treeTitle').textContent=storage?'树的存储':'二叉树遍历';
  $('treeEnglish').textContent=storage?'Tree Storage':'Binary Tree Traversal';
  $('treeModes').hidden=storage;
- $('storageLegend').hidden=$('storagePanel').hidden=!storage;
+ $('storagePanel').hidden=!storage;
  window.scrollTo(0,0);
  if(storage){
   $('treeModeTraverse').hidden=$('treeModeRebuild').hidden=true;
