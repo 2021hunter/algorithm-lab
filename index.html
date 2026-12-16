@@ -3719,7 +3719,7 @@ function renderMST(s,instant=false){
   view.lines.forEach((path,i)=>{
    const key=edgeName(edges[i]),active=key===s.key,taken=selected.includes(key);
    const hidden=result&&!taken;
-   const style=active&&s.tag==='SKIP'?'skip':active?'lit':taken?'chosen':candidates.includes(key)?'probe':'';
+   const style=s.skipped.includes(key)?'skip':active?'lit':taken?'chosen':candidates.includes(key)?'probe':'';
    path.style.display=view.weights[i].style.display=hidden?'none':'';
    path.setAttribute('class','tedge '+style+(result&&active&&fresh?' gGrow':''));
    view.weights[i].setAttribute('class','mstWeight '+style);
