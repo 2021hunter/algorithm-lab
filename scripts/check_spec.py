@@ -263,8 +263,11 @@ def check_graph(page, markup):
 def check_redblack(page, markup):
     for control in ("rbLink", "rbPanel", "rbEditor", "rbValues", "rbRandom", "rbAmount",
                     "rbApply", "rbOps", "rbSvg", "rbHeight", "rbNil",
-                    "rbSamples", "rbInsertSample", "rbDeleteSample"):
+                    "rbSamples", "rbInsertSample", "rbDeleteSample", "rbKey", "rbPhase",
+                    "rbBuild", "rbLookup", "rbRoute", "rbComparisons"):
         require(markup.ids.count(control) == 1, f"missing or duplicate #{control}")
+    nav = page.split('<nav id="searchNav"', 1)[1].split('</nav>', 1)[0]
+    require('id="rbLink"' in nav, "red-black tree belongs in search navigation")
     binary = re.search(r'^const rbBinary="([A-Za-z0-9+/=]+)";$', page, re.M)
     require(binary and base64.b64decode(binary[1], validate=True).startswith(b"\x00asm\x01\0\0\0"),
             "expected an offline red-black module")
@@ -275,6 +278,12 @@ def check_redblack(page, markup):
     for fn, tag, line in views["events"].values():
         require(1 <= line <= len(views["code"][fn].splitlines()),
                 f"invalid red-black source line for {tag}")
+    expected = dict(locate="= root", compare="key == x->key", found="return x", miss="return NIL")
+    lookup = {tag: line for fn, tag, line in views["events"].values() if fn == "find"}
+    require(set(lookup) == set(expected), "missing red-black lookup steps")
+    for code in (views["code"]["find"], cpp_views(page)["rb_find"]):
+        for tag, line in lookup.items():
+            require(expected[tag] in code.splitlines()[line-1], f"red-black lookup line for {tag}")
     for source in views["code"].values():
         require(not re.search(r"include|TRACE|main\(", source), "expected only core C11")
     print("OK: red-black module, controls and C11 trace mappings")

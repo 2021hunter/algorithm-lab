@@ -22,7 +22,7 @@
 
 ## 查找算法
 
-[顺序查找](https://2021hunter.github.io/algorithm-lab/#linear) · [分块查找](https://2021hunter.github.io/algorithm-lab/#block) · [折半查找](https://2021hunter.github.io/algorithm-lab/#binary) · [二叉搜索树](https://2021hunter.github.io/algorithm-lab/#bst) · [平衡二叉树](https://2021hunter.github.io/algorithm-lab/#avl)
+[顺序查找](https://2021hunter.github.io/algorithm-lab/#linear) · [分块查找](https://2021hunter.github.io/algorithm-lab/#block) · [折半查找](https://2021hunter.github.io/algorithm-lab/#binary) · [二叉搜索树](https://2021hunter.github.io/algorithm-lab/#bst) · [平衡二叉树](https://2021hunter.github.io/algorithm-lab/#avl) · [红黑树](https://2021hunter.github.io/algorithm-lab/#rbtree)
 
 自定义序列和目标，观察哨兵、分块索引、折半区间与树上的查找路径。两种搜索树共用输入，点击「建树过程」可逐步回看插入与 AVL 旋转。详见[查找算法](docs/search.md)、[C 源码](search.c)与 [C++ 源码](search.cpp)。
 
@@ -59,7 +59,7 @@
 
 ## 红黑树
 
-选择「树与图 → 红黑树」，输入 `41, 38, 31, 12, 19, 8, 删12, 查19`，或使用插入、删除示例。点击操作序列跳到某个关键字，逐步查看比较、变色、左右旋和黑高变化。打开「显示 NIL」可以检查空叶。详见[操作说明](docs/red-black.md)和 [C11 源码](red-black-tree.c)。
+选择「查找算法 → 红黑树」。点击「建树过程」逐轮回看操作，点击「查找过程」在最终树上查找目标，观察路径与比较次数。可输入 `41, 38, 31, 12, 19, 8, 删12, 查19`，或使用插入、删除示例。点击操作序列跳到某个关键字，逐步查看比较、变色、左右旋和黑高变化。打开「显示 NIL」可以检查空叶。详见[操作说明](docs/red-black.md)和 [C11 源码](red-black-tree.c)。
 
 ![红黑树插入与调整](red-black-preview.png)
 

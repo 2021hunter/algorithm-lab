@@ -28,6 +28,10 @@ AVL 平衡因子 BF 等于左子树高度减右子树高度。回放分别显示
 
 ![默认 AVL 示例中 BF 为负二的结点 30 与其右孩子 40](../avl-preview.png)
 
+### 红黑树
+
+[红黑树](red-black.md)也在「查找算法」下。它保留独立的插入、删除和自定义操作序列。点击「查找过程」在执行全部操作后的树上查找目标，沿途显示比较次数和路径。支持直接打开 `#rbtree`。
+
 ## 实现与验证
 
 [search.c](../search.c) 提供 C11 查找、插入、旋转、输入整理与事件上报。用支持 wasm32 的 Clang 和 wasm-ld 执行 `python3 scripts/build_search.py`，可通过 `--linker 路径` 指定链接器。脚本从同一份核心函数生成 [search.cpp](../search.cpp)、双语事件行号与内嵌模块。C++17 使用子树指针引用和 nullptr。更改算法先修改 C 源码，重新生成后运行 `python3 scripts/check_spec.py --native`。

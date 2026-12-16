@@ -20,7 +20,8 @@ def redblack_views():
             event = re.match(r"\s*TRACE\((\w+),", lines[i])
             if event:
                 tag = event[1]
-                offset = int(tag in ("insertDone", "deleteDone", "miss", "found", "duplicate"))
+                offset = int(tag in ("insertDone", "deleteDone", "miss", "found", "duplicate")
+                             or (name == "find" and tag == "compare"))
                 events[str(i + 1)] = [name, tag, len(body) + offset]
             else:
                 body.append(lines[i])
