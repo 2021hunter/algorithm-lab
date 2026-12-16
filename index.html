@@ -727,21 +727,36 @@ select+svg{transition:transform .16s ease,color .16s ease}
 #pathKinds button{height:29px;padding:0 10px}
 #pathPlot .legend{gap:9px}
 #pathStatus,#pathSummary,#pathRounds{font-size:13px;color:var(--sub)}
-#pathGrid{overflow:auto;max-height:348px;scrollbar-width:thin}
-#pathTable{border-spacing:0;width:100%;text-align:center;font-size:13px;white-space:nowrap;color:#3d4655;font-variant-numeric:tabular-nums}
-#pathTable th{font-weight:500;background:#f6f7f9;color:#62646a;position:sticky;z-index:1;left:0}
+/* 两种距离表共用行高、列标题、比较色和选中态。 */
+#pathGrid{overflow:auto;max-height:382px;scrollbar-width:thin;border:1px solid var(--line);border-radius:10px}
+#pathTable{border-spacing:0;width:100%;text-align:center;font-size:14px;white-space:nowrap;color:#303844;font-variant-numeric:tabular-nums}
+#pathTable th{font-weight:600;background:#f6f7f9;color:#525b69;position:sticky;z-index:1;left:0}
 #pathTable thead th{top:0;left:auto;z-index:2}
 #pathTable thead th:first-child{left:0;z-index:3}
-#pathTable :is(td,th){height:30px;padding:1px 3px;border-bottom:1px solid #eff0f2}
-#pathTable button{font:600 13px var(--mono);height:26px;min-width:29px;width:100%;padding:0 5px;border-radius:6px;color:inherit}
+.matrix #pathTable thead th:first-child{font-size:13px;min-width:60px}
+#pathTable :is(td,th){height:38px;padding:2px 4px;border-bottom:1px solid #eff0f2}
+#pathTable tbody th{border-right:1px solid var(--line)}
+#pathTable tbody tr:last-child :is(td,th){border-bottom:0}
+#pathTable th.axis,#pathTable .focusRow th{background:#eaf1ff;color:#205fcf}
+#pathTable button{font:600 15px var(--mono);height:32px;min-width:34px;width:100%;padding:0 5px;border-radius:7px;color:inherit}
+#pathTable button:focus-visible{outline-offset:-2px}
 #pathTable button:hover{background:#eff3fb}
-#pathTable button[aria-pressed=true]{background:#e5efff;color:#1957c6}
-#pathTable .settled{color:#138162}
-#pathTable .via{background:#fff1df;color:#ad5b0c}
-#pathTable .inf{color:#868c97}
-#pathTable tr.focusRow td{background:#f5f8ff}
+#pathTable .inf{font-weight:500;color:#727c8c}
+#pathTable button[aria-pressed=true]{background:#deebff;color:#1357c8;font-weight:650}
+#pathTable .via{background:#ffeed9;color:#a65108}
+/* Dijkstra 固定四列，避免距离由无穷大变为多位数时列宽跳动。 */
+#pathGrid:not(.matrix) #pathTable{table-layout:fixed}
 #pathTable tr[data-target]{cursor:pointer}
-#pathTable tr[data-target]:hover td{background:#f1f5fa}
+#pathTable tr[data-target]:hover td{background:#f5f7fa}
+#pathTable tr.focusRow td{background:#f5f8ff}
+#pathTable .predecessor{font:500 15px var(--mono)}
+#pathTable .focusRow .predecessor{color:#205fcf;font-weight:600}
+#pathTable .predecessor.empty{color:#9299a5;font-weight:400}
+#pathTable .pathState{font-size:13px;font-weight:500;color:#626b77}
+#pathTable .pathState::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin:0 6px 2px 0;background:#b6bdc9}
+#pathTable .settled{color:#117655}
+#pathTable .settled::before{background:var(--green)}
+#pathTable .unreachable::before{background:transparent;box-shadow:inset 0 0 0 1px #858d99}
 #pathSummary,#pathRounds{display:flex;align-items:center;gap:10px;min-width:0;margin:10px 0;flex-wrap:wrap}
 #pathSummary b{font:600 14px var(--mono);color:#117655;overflow-wrap:anywhere}
 #pathSummary span:last-child{margin-left:auto;white-space:nowrap}
@@ -754,34 +769,17 @@ select+svg{transition:transform .16s ease,color .16s ease}
 #pathPlot .tedge:is(.chosen,.probe){stroke-width:2.6}
 #pathPlot .mstWeight.probe{fill:#b8620a}
 #pathPlot .mstWeight.chosen{fill:#11805d}
-#pathPlot .treeStage{display:grid;align-items:center}
+#pathPlot .graphPair>div:first-child{display:flex;flex-direction:column}
+#pathPlot .treeStage{display:grid;align-items:center;flex:1;grid-template-columns:minmax(0,1fr)}
 @media(max-width:760px),(min-width:981px) and (max-width:1090px){
  #pathPlot .legend{font-size:11px;gap:5px}
  #pathPlot .legend span{gap:3px}
  #pathKinds button{padding:0 6px;font-size:12px}
- #pathStatus,#pathTable,#pathTable button,#pathSummary,#pathRounds{font-size:12px}
- #pathTable :is(td,th){padding:1px}
-}
-/* Floyd 距离矩阵 */
-#pathGrid.matrix{border:1px solid var(--line);border-radius:10px;max-height:382px}
-.matrix #pathTable{font-size:14px;color:#303844}
-.matrix #pathTable :is(td,th){height:38px;padding:2px 4px}
-.matrix #pathTable th{font-weight:600;color:#525b69;background:#f6f7f9}
-.matrix #pathTable thead th:first-child{font-size:13px;min-width:60px}
-.matrix #pathTable tbody th{border-right:1px solid var(--line)}
-.matrix #pathTable tbody tr:last-child :is(td,th){border-bottom:0}
-.matrix #pathTable th.axis{background:#eaf1ff;color:#205fcf}
-.matrix #pathTable button{font-size:15px;height:32px;min-width:34px;border-radius:7px}
-.matrix #pathTable button:focus-visible{outline-offset:-2px}
-.matrix #pathTable .inf{font-weight:500;color:#727c8c}
-.matrix #pathTable button[aria-pressed=true]{background:#deebff;color:#1357c8;font-weight:650}
-.matrix #pathTable .via{background:#ffeed9;color:#a65108}
-#pathPlot:has(.matrix) .graphPair>div:first-child{display:flex;flex-direction:column}
-#pathPlot:has(.matrix) .treeStage{flex:1;grid-template-columns:minmax(0,1fr)}
-@media(max-width:760px),(min-width:981px) and (max-width:1090px){
- .matrix #pathTable :is(td,th){height:35px;padding:1px 2px}
+ #pathStatus,#pathTable .pathState,#pathSummary,#pathRounds{font-size:12px}
+ #pathTable :is(td,th){height:35px;padding:1px 2px}
  .matrix #pathTable thead th:first-child{min-width:50px;font-size:12px}
- .matrix #pathTable button{font-size:14px;min-width:30px;height:30px;padding:0 3px}
+ #pathTable button{font-size:14px;min-width:30px;height:30px;padding:0 3px}
+ #pathTable .predecessor{font-size:14px}
 }
 /* 红黑树 */
 #rbPlot .legend{gap:13px}
@@ -4117,7 +4115,7 @@ function renderPaths(s){
  const table=$('pathTable'),vertices=Array.from({length:n},(_,i)=>i);
  const attrs=(u,v)=>'data-source="'+u+'" data-target="'+v+'"';
  function cell(u,v,d){
-  const mid=floyd&&!g.query&&s.tag==='TEST'&&((u===a&&v===s.k)||(u===s.k&&v===b));
+  const mid=!g.query&&s.tag==='TEST'&&(floyd?((u===a&&v===s.k)||(u===s.k&&v===b)):v===s.k);
   return '<td><button '+attrs(u,v)+' class="'+(mid?'via':d===pathINF?'inf':'')+'" aria-pressed="'+(u===a&&v===b)+'" aria-label="'+pairText(u,v)+'，距离 '+distanceText(d)+'">'+distanceText(d)+'</button></td>';
  }
  const head=floyd?['从 / 到',...vertices.map(vertex)]:['顶点','距离','前驱','状态'];
@@ -4125,7 +4123,8 @@ function renderPaths(s){
   if(floyd)return '<tr><th scope="row">'+vertex(i)+'</th>'+s.d[i].map((d,j)=>cell(i,j,d)).join('')+'</tr>';
   const fixed=s.fixed.includes(i),prev=s.path[0][i];
   return '<tr '+attrs(start,i)+' class="'+(b===i?'focusRow':'')+'"><th scope="row">'+vertex(i)+'</th>'+cell(start,i,s.d[0][i])+
-    '<td>'+(prev<0?'—':vertex(prev))+'</td><td class="'+(fixed?'settled':'')+'">'+(fixed?'已确定':end?'不可达':'待确定')+'</td></tr>';
+    '<td class="predecessor'+(prev<0?' empty':'')+'">'+(prev<0?'—':vertex(prev))+'</td>'+
+    '<td class="pathState '+(fixed?'settled':end?'unreachable':'pending')+'">'+(fixed?'已确定':end?'不可达':'待确定')+'</td></tr>';
  }).join('');
  const focused=table.contains(document.activeElement);
  table.innerHTML='<thead><tr>'+head.map(v=>'<th scope="col">'+v+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody>';
