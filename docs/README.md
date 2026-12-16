@@ -11,6 +11,7 @@
 | 二叉树遍历与三序互推 | [树与遍历](tree.md)、[界面与布局](interface.md) | 四种遍历序列、队列状态、随机出题、两种方向的推导回放与错误输入 |
 | 树的存储 | [树的存储](storage.md)、[界面与布局](interface.md) | 多叉树输入、双亲下标、孩子链和右兄弟指针 |
 | 红黑树 | [红黑树](red-black.md)、[界面与布局](interface.md) | 插入、删除、查找、黑高、旋转与代码同步 |
+| 图遍历 | [图遍历与生成树](graph.md)、[界面与布局](interface.md) | 队列、递归栈、两种生成树、孤立顶点和森林 |
 | 修改规范、检查或准备交付 | [验收清单](verification.md) | 文档链接、离线入口及本次改动涉及的场景 |
 
 ## 项目文件
@@ -19,11 +20,13 @@
 | --- | --- |
 | [AGENTS.md](../AGENTS.md) | 项目级代理入口，指向统一规则 |
 | [Agent.md](../Agent.md) | 全项目共同遵守的规则和完成条件 |
-| [index.html](../index.html) | 自包含网页，含排序、二叉树、树的存储、红黑树、内嵌模块和分页挑战 |
+| [index.html](../index.html) | 自包含网页，含排序、二叉树、树的存储、红黑树、图遍历、内嵌模块和分页挑战 |
 | [sort-algorithms.c](../sort-algorithms.c) / [sort-algorithms.cpp](../sort-algorithms.cpp) | 全部排序的独立示例程序，含两个冒泡方向 |
 | [tree-algorithms.c](../tree-algorithms.c) | 二叉树四种遍历的独立示例程序 |
 | [tree-storage.c](../tree-storage.c) / [scripts/build_storage.py](../scripts/build_storage.py) | 三种存储结构、原生测试及离线模块生成 |
 | [red-black-tree.c](../red-black-tree.c) / [scripts/build_redblack.py](../scripts/build_redblack.py) | 红黑树的 C11 算法、性质检查和离线模块生成 |
+| [graph-traversal.c](../graph-traversal.c) / [scripts/build_graph.py](../scripts/build_graph.py) | 图遍历、生成森林与离线构建 |
+| [graph-preview.png](../graph-preview.png) | 广度优先树的逐步构建 |
 | [red-black-preview.png](../red-black-preview.png) | 双红冲突与黑色空叶的视觉对照图 |
 | [storage-preview.png](../storage-preview.png) | 孩子兄弟表示法的视觉对照图 |
 | [sort-preview.png](../sort-preview.png) / [tree-preview.png](../tree-preview.png) / [rebuild-preview.png](../rebuild-preview.png) / [tree-width-preview.png](../tree-width-preview.png) / [preview.png](../preview.png) | 排序菜单、层序遍历、三序互推、大树宽度与独立分页画面的视觉对照图 |

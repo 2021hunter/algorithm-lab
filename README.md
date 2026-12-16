@@ -2,11 +2,11 @@
 
 一个可以离线使用的中文算法学习网页。用自己的数据逐步观察排序，或者扮演操作系统做页面置换决策。
 
-[打开算法实验室](https://2021hunter.github.io/algorithm-lab/) · [二叉树遍历](https://2021hunter.github.io/algorithm-lab/#tree) · [三序互推练习](https://2021hunter.github.io/algorithm-lab/#rebuild) · [树的存储](https://2021hunter.github.io/algorithm-lab/#storage) · [红黑树](https://2021hunter.github.io/algorithm-lab/#rbtree)
+[打开算法实验室](https://2021hunter.github.io/algorithm-lab/) · [二叉树遍历](https://2021hunter.github.io/algorithm-lab/#tree) · [三序互推练习](https://2021hunter.github.io/algorithm-lab/#rebuild) · [树的存储](https://2021hunter.github.io/algorithm-lab/#storage) · [红黑树](https://2021hunter.github.io/algorithm-lab/#rbtree) · [图遍历](https://2021hunter.github.io/algorithm-lab/#graph)
 
 ## 快速开始
 
-下载仓库并解压，用 Chrome 打开 [index.html](index.html)。也可以单独下载这个 HTML 文件。页面内嵌排序和树实验所需的 WebAssembly 模块，无需启动服务或安装编译器。
+下载仓库并解压，用 Chrome 打开 [index.html](index.html)。也可以单独下载这个 HTML 文件。页面内嵌排序、树和图实验所需的 WebAssembly 模块，无需启动服务或安装编译器。
 
 ## 排序演示
 
@@ -52,6 +52,12 @@
 选择「树与图 → 红黑树」，输入 `41, 38, 31, 12, 19, 8, 删12, 查19`，或使用插入、删除示例。点击操作序列跳到某个关键字，逐步查看比较、变色、左右旋和黑高变化。打开「显示 NIL」可以检查空叶。详见[操作说明](docs/red-black.md)和 [C11 源码](red-black-tree.c)。
 
 ![红黑树插入与调整](red-black-preview.png)
+
+## 图遍历与生成树
+
+选择「树与图 → 图遍历」，在同一张无向图上切换广度优先和深度优先。输入边、选择起点，或按顶点数随机生成。左侧观察原图，右侧查看树边是如何逐条加入的。试试在默认图中比较顶点 E 的双亲。详见[图遍历与生成树](docs/graph.md)与 [C11 源码](graph-traversal.c)。
+
+![从 D 发现 G 并加入树边](graph-preview.png)
 
 ## 分页挑战
 

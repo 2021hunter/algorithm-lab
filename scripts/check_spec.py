@@ -10,6 +10,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from build_graph import graph_views
 from build_storage import storage_views
 from build_redblack import redblack_views
 
@@ -117,9 +118,34 @@ def check_page():
     require("treeSpeed2" not in markup.ids and "treeRoundLabel" not in markup.ids,
             "tree playback must use one speed control and one step counter")
     check_tree_page(page, markup)
+    check_graph(page, markup)
     check_redblack(page, markup)
     print("OK: page structure, select labels, theme markers, module headers, 14 source views")
     return engines
+
+
+def check_graph(page, markup):
+    for control in ("graphLink", "graphBFS", "graphDFS", "graphEditor", "graphStart",
+                    "graphAmount", "graphValues", "graphRandom", "graphSvg", "graphTreeSvg",
+                    "graphOrder", "graphBuffer", "graphTreeTitle", "graphEdgeCount"):
+        require(markup.ids.count(control) == 1, f"missing or duplicate #{control}")
+    require(markup.selects.get("graphStart"), "graph start needs an accessible name")
+    binary = re.search(r'^const graphBinary="([A-Za-z0-9+/=]+)";$', page, re.M)
+    require(binary and base64.b64decode(binary[1], validate=True).startswith(b"\x00asm\x01\0\0\0"),
+            "expected an offline graph module")
+    embedded = re.search(r"^const graphCodes=(.+);$", page, re.M)
+    views = graph_views()
+    require(embedded and json.loads(embedded[1]) == views,
+            "stale graph views, run scripts/build_graph.py")
+    for name, view in views.items():
+        lines = view["code"].splitlines()
+        require("TRACE" not in view["code"] and "@trace" not in view["code"],
+                f"instrumentation in {name}")
+        require(any("parent[" in lines[i-1] for i in view["lines"].values()),
+                f"missing tree-edge event in {name}")
+        for i in view["lines"].values():
+            require(1 <= i <= len(lines) and lines[i-1].strip(), f"invalid line in {name}")
+    print("OK: graph module, BFS/DFS controls, tree edges and C11 trace mappings")
 
 
 def check_redblack(page, markup):
@@ -256,6 +282,9 @@ def check_native(engines):
             subprocess.run(compiler + ["-x", "c", "-fsyntax-only", "-"], input=source,
                            text=True, check=True)
         print("OK: three storage functions with their displayed types")
+        graph = Path(folder) / "graph"
+        subprocess.run(compiler + [str(ROOT / "graph-traversal.c"), "-o", str(graph)], check=True)
+        subprocess.run([str(graph)], check=True, timeout=10)
         rb = Path(folder) / "red-black"
         subprocess.run(compiler + [str(ROOT / "red-black-tree.c"), "-o", str(rb)], check=True)
         subprocess.run([str(rb)], check=True, timeout=10)
