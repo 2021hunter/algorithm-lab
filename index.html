@@ -54,14 +54,14 @@ h1{font-size:27px;letter-spacing:-.6px}
 }
 @media(max-width:390px){:is(#sortLab,#treeLab) header :is(#english,#treeEnglish){display:none}}
 :is(#explain,#treeExplain){color:#66686e;padding-right:5px;font-size:13px}
-:is(#editor,#treeEditor,#storageEditor,#rbEditor,#graphEditor,#mstEditor,#pathEditor){display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto auto;gap:16px;margin-bottom:19px}
+:is(#editor,#treeEditor,#storageEditor,#searchEditor,#rbEditor,#graphEditor,#mstEditor,#pathEditor){display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto auto;gap:16px;margin-bottom:19px}
 .numbers,.stepper{height:40px;border:1px solid #dedfe2;border-radius:10px;padding:0 5px;gap:7px;min-width:0}
 .numbers{padding-left:13px}
 .numbers>.ico{color:#67696e}
 .numbers:focus-within,.stepper:focus-within{border-color:#8baffd;box-shadow:0 0 0 3px #367ef610}
-:is(#values,#treeValues,#storageValues,#rbValues,#graphValues,#mstValues,#pathValues),.stepper input{border:0;outline:none;background:none;font-size:14px}
-:is(#values,#treeValues,#storageValues,#rbValues,#graphValues,#mstValues,#pathValues){width:100%;min-width:0;font-family:var(--mono);letter-spacing:-.15px;line-height:34px;text-overflow:ellipsis}
-:is(#values,#treeValues,#storageValues,#rbValues,#graphValues,#mstValues,#pathValues):focus{text-overflow:clip}
+:is(#values,#treeValues,#storageValues,#searchValues,#rbValues,#graphValues,#mstValues,#pathValues),.stepper input{border:0;outline:none;background:none;font-size:14px}
+:is(#values,#treeValues,#storageValues,#searchValues,#rbValues,#graphValues,#mstValues,#pathValues){width:100%;min-width:0;font-family:var(--mono);letter-spacing:-.15px;line-height:34px;text-overflow:ellipsis}
+:is(#values,#treeValues,#storageValues,#searchValues,#rbValues,#graphValues,#mstValues,#pathValues):focus{text-overflow:clip}
 #apply,.dark{background:#1b1b1d;color:white;font-size:13px;padding:5px 12px;border-radius:7px}
 #apply:hover,.dark:hover,:is(#play,#treePlay):hover{background:#39393b}
 .sizing{gap:10px;color:#62646a}
@@ -70,7 +70,7 @@ h1{font-size:27px;letter-spacing:-.6px}
 .stepper .ico{width:15px}
 .stepper input{appearance:textfield;-moz-appearance:textfield;text-align:center;width:40px;font-weight:550;padding:0}
 .stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{-webkit-appearance:none}
-:is(#warning,#treeWarning,#storageWarning,#rbWarning,#graphWarning,#mstWarning,#pathWarning){font-size:13px;margin:-8px 0 12px;color:#b44824}
+:is(#warning,#treeWarning,#storageWarning,#searchWarning,#rbWarning,#graphWarning,#mstWarning,#pathWarning){font-size:13px;margin:-8px 0 12px;color:#b44824}
 .card{border:1px solid var(--line);border-radius:16px;min-width:0;overflow:hidden;box-shadow:0 2px 4px #00000003;background:white}
 .visual{padding:20px 24px 15px}
 .topline{justify-content:space-between;gap:8px}
@@ -174,7 +174,7 @@ dialog::backdrop{background:#171a2344;backdrop-filter:blur(3px)}
  body.fold #expand{background:#f8f9fa}
  body.fold :is(#sortLab,#treeLab){padding-left:max(52px,3.5vw)}
 }
-@media(max-width:1160px){:root{--side:198px}#sidebar{padding:0 9px 15px}.logo{font-size:16px;gap:7px}:is(#sortLab,#treeLab){padding:26px 25px 34px}.details{grid-template-columns:minmax(0,0.76fr) minmax(0,1.24fr)}.visual{padding:18px 20px 14px}:is(#editor,#treeEditor,#storageEditor,#rbEditor,#graphEditor,#mstEditor,#pathEditor){gap:11px}.record{gap:8px}:is(#source,#treeSource){font-size:12px}.panelhead{padding:0 12px}.narration{font-size:13px}}
+@media(max-width:1160px){:root{--side:198px}#sidebar{padding:0 9px 15px}.logo{font-size:16px;gap:7px}:is(#sortLab,#treeLab){padding:26px 25px 34px}.details{grid-template-columns:minmax(0,0.76fr) minmax(0,1.24fr)}.visual{padding:18px 20px 14px}:is(#editor,#treeEditor,#storageEditor,#searchEditor,#rbEditor,#graphEditor,#mstEditor,#pathEditor){gap:11px}.record{gap:8px}:is(#source,#treeSource){font-size:12px}.panelhead{padding:0 12px}.narration{font-size:13px}}
 @media(max-width:980px){
  #workspace{margin-left:0}
  #sidebar{display:none;width:236px;padding:0 12px 15px}
@@ -191,7 +191,7 @@ dialog::backdrop{background:#171a2344;backdrop-filter:blur(3px)}
 }
 @media(max-width:750px){
  .details{grid-template-columns:1fr;gap:14px;margin-top:14px}
- :is(#editor,#treeEditor,#storageEditor,#rbEditor,#graphEditor,#mstEditor,#pathEditor){grid-template-columns:1fr auto;gap:12px;margin-bottom:14px}
+ :is(#editor,#treeEditor,#storageEditor,#searchEditor,#rbEditor,#graphEditor,#mstEditor,#pathEditor){grid-template-columns:1fr auto;gap:12px;margin-bottom:14px}
  .numbers{grid-column:1/-1}
  .sizing{font-size:13px}
  .outline,.stepper{height:35px;font-size:13px}
@@ -215,7 +215,7 @@ dialog::backdrop{background:#171a2344;backdrop-filter:blur(3px)}
  #game{height:calc(100dvh - 45px)}
  :is(#english,#treeEnglish){font-size:13px;margin-top:3px}
  :is(#explain,#treeExplain){font-size:12px;gap:4px}
- :is(#editor,#treeEditor,#storageEditor,#rbEditor,#graphEditor,#mstEditor,#pathEditor){gap:10px}
+ :is(#editor,#treeEditor,#storageEditor,#searchEditor,#rbEditor,#graphEditor,#mstEditor,#pathEditor){gap:10px}
  .topline{flex-wrap:wrap;gap:6px}
  .metrics{gap:7px;font-size:11px}.metrics b{font-size:12px;margin-left:1px}
  .metrics span+span:before{display:none}
@@ -235,7 +235,7 @@ dialog::backdrop{background:#171a2344;backdrop-filter:blur(3px)}
  .speed .ico{right:2px;width:12px}
  :is(#restart,#treeRestart){margin-left:0;padding:4px}
  :is(#cost,#treeCost){font-size:11px;gap:10px;padding:8px 10px}
- :is(#values,#treeValues,#storageValues,#rbValues,#graphValues,#mstValues,#pathValues){font-size:13px}
+ :is(#values,#treeValues,#storageValues,#searchValues,#rbValues,#graphValues,#mstValues,#pathValues){font-size:13px}
  .panelhead{height:46px}
  :is(#source,#treeSource){font-size:11px}
 }
@@ -256,7 +256,7 @@ dialog::backdrop{background:#171a2344;backdrop-filter:blur(3px)}
 @media(min-width:751px) and (max-height:900px){
  :is(#sortLab,#treeLab){padding-top:18px}
  header{margin-bottom:14px}
- :is(#editor,#treeEditor,#storageEditor,#rbEditor,#graphEditor,#mstEditor,#pathEditor){margin-bottom:14px}
+ :is(#editor,#treeEditor,#storageEditor,#searchEditor,#rbEditor,#graphEditor,#mstEditor,#pathEditor){margin-bottom:14px}
  .visual{padding:15px 21px 12px}
  #viewport{margin:9px 0 13px}
  .narration{min-height:42px;padding:8px 12px}
@@ -438,8 +438,8 @@ select+svg{transition:transform .16s ease,color .16s ease}
 .treeSwitch button:hover{background:#e6e8ec}
 .treeSwitch button[aria-pressed=true]{background:white;color:var(--text);box-shadow:0 1px 3px #181c2521;font-weight:600}
 #treeLab header .treeSwitch{margin:0 14px 0 auto}
-:is(#treeApply,#storageApply,#rbApply,#graphApply,#mstApply,#pathApply){padding:5px 10px;font-size:13px;background:#f2f3f5;border-radius:6px}
-:is(#treeApply,#storageApply,#rbApply,#graphApply,#mstApply,#pathApply):hover{background:#e6e8ec}
+:is(#treeApply,#storageApply,#searchApply,#rbApply,#graphApply,#mstApply,#pathApply){padding:5px 10px;font-size:13px;background:#f2f3f5;border-radius:6px}
+:is(#treeApply,#storageApply,#searchApply,#rbApply,#graphApply,#mstApply,#pathApply):hover{background:#e6e8ec}
 #treeLab.wideTree{max-width:1840px}
 #treeLab.wideTree #rebuildBody{grid-template-columns:minmax(0,1fr);gap:6px}
 #treeLab.wideTree #rebuildBody .treeStage{border:0}
@@ -809,6 +809,65 @@ select+svg{transition:transform .16s ease,color .16s ease}
  #rbPlot .metrics{gap:4px}
  #rbPlot .legend{gap:4px}
 }
+/* 查找实验 */
+#searchEditor{grid-template-columns:minmax(0,1fr) auto auto auto}
+#searchEditor:has(#searchSizeBox:not([hidden])){grid-template-columns:minmax(0,1fr) repeat(4,auto)}
+#searchEditor .sizing{white-space:nowrap}
+#searchKey{width:56px}
+#searchWarning button{display:inline-flex;margin-left:8px;background:#fff2df;color:#984804;padding:4px 8px;font-size:13px}
+#searchPlot .topline{flex-wrap:wrap;min-height:34px}
+#searchPlot .treeSwitch button{height:28px}
+#searchPlot .legend{gap:12px}
+#searchArray{overflow-x:auto;scrollbar-width:thin;min-height:clamp(168px,23vh,244px);display:grid;align-items:center;padding:12px 1px}
+#searchCells{display:flex;gap:10px;min-width:max-content;justify-content:center}
+.searchGroup{display:grid;gap:5px;grid-template-columns:repeat(var(--count),minmax(44px,1fr));flex:var(--count);max-width:calc(var(--count)*78px)}
+.searchIndex{grid-column:1/-1;color:#5d6778;background:#f5f7fa;border:1px solid var(--line);font-size:12px;height:48px;display:grid;place-content:center;text-align:center;border-radius:9px;line-height:18px}
+.searchIndex b{font:600 13px var(--mono);white-space:nowrap}
+.searchCell{display:grid;gap:7px;text-align:center;grid-template-rows:19px 48px 19px;font:13px var(--mono);color:#747c89}
+.searchCell em{font:600 12px/19px var(--mono);color:#2864cd}
+.searchCell strong{border-radius:9px;line-height:46px;font-size:16px;color:#283448;background:#f6f8fb;border:1px solid #dce2ea;transition:background .18s,color .18s}
+.searchCell.edge strong,.searchIndex.edge{border-color:#f5c487;color:#a95109;background:#fff3e3}
+.searchCell.edge em{color:#ad570a}
+.searchCell.excluded strong,.searchIndex.excluded{color:#939ca9;background:#fafbfc;border-color:#eef0f4}
+.searchCell.current strong,.searchIndex.current{color:white;background:var(--blue);border-color:var(--blue)}
+.searchCell.hit strong{color:white;background:#11966d;border-color:#11966d}
+.searchCell.hit em{color:#117655}
+.searchCell.sentinel strong{border-style:dashed}
+#searchCells:has(.searchIndex) .searchGroup{min-width:52px}
+#searchArray:focus-visible{outline-offset:1px}
+#searchPhase{white-space:nowrap}
+#searchSummary{min-height:22px;display:flex;align-items:baseline;gap:12px;color:var(--sub);font-size:13px;margin:7px 0 14px}
+#searchSummary b{color:#36455a;font:600 14px/1.55 var(--mono);overflow-wrap:anywhere}
+#searchSummary span{white-space:nowrap}
+#searchTree{max-height:clamp(275px,42vh,510px);overflow:auto}
+#searchSvg text{font:600 14px var(--mono);text-anchor:middle;dominant-baseline:central;fill:#303d53}
+#searchSvg g circle:nth-child(3){fill:white;stroke:#c3ccda;stroke-width:1.6px}
+#searchSvg g[data-state=path] circle:nth-child(3){fill:#e7f0ff;stroke:#8fb4ff}
+#searchSvg g[data-state=current] circle:nth-child(3){fill:var(--blue);stroke:none}
+#searchSvg g[data-state=hit] circle:nth-child(3){fill:#11966d;stroke:none}
+#searchSvg :is([data-state=current],[data-state=hit]) text{fill:white}
+#searchSvg g[data-state=hit] circle:nth-child(2){stroke:#11966d}
+#treeLab:has(#searchPanel:not([hidden])) #treeExplain{margin-left:auto}
+@media(max-width:900px),(min-width:981px) and (max-width:1120px){
+ #searchEditor,#searchEditor:has(#searchSizeBox:not([hidden])){grid-template-columns:auto auto 1fr auto;gap:10px}
+ #searchEditor .numbers{grid-column:1/-1}
+ #searchRandom{grid-column:-2/-1}
+}
+@media(max-width:600px){
+ #searchEditor,#searchEditor:has(#searchSizeBox:not([hidden])){grid-template-columns:1fr auto;gap:9px}
+ #searchEditor .sizing{gap:6px;justify-content:space-between}
+ #searchRandom{grid-column:1/-1}
+ #searchEditor:has(#searchSizeBox:not([hidden])) #searchRandom{grid-column:2}
+ #searchPhase{order:3;margin:auto}
+ #searchPlot .legend{gap:6px}
+ #searchPlot .topline{row-gap:10px}
+ #searchSummary{font-size:12px}
+ #searchSummary b{font-size:13px}
+ #searchCells{gap:6px}
+ .searchGroup{gap:4px;grid-template-columns:repeat(var(--count),minmax(41px,1fr))}
+ .searchCell strong{font-size:14px}
+}
+@media(max-width:410px){#treeLab:has(#searchPanel:not([hidden])) #treeEnglish{display:none}}
 </style>
 </head>
 <body>
@@ -816,6 +875,13 @@ select+svg{transition:transform .16s ease,color .16s ease}
 <aside id="sidebar">
  <div class="logo"><span class="mark"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 19V12M11 21V6M17 18V9M23 15V5" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></span>算法实验室<button class="plain" id="collapse" title="收起侧栏" aria-label="收起侧栏"><i data-ico="panel"></i></button></div>
  <div class="navgroup"><div class="group-title">排序算法</div><nav id="algoNav" aria-label="排序算法"></nav></div>
+ <div class="navgroup"><div class="group-title">查找算法</div><nav id="searchNav" aria-label="查找算法">
+  <button class="navitem" id="linearLink" data-search="linear"><i data-ico="linear"></i>顺序查找</button>
+  <button class="navitem" id="blockLink" data-search="block"><i data-ico="block"></i>分块查找</button>
+  <button class="navitem" id="binaryLink" data-search="binary"><i data-ico="binary"></i>折半查找</button>
+  <button class="navitem" id="bstLink" data-search="bst"><i data-ico="rb"></i>二叉搜索树</button>
+  <button class="navitem" id="avlLink" data-search="avl"><i data-ico="avl"></i>平衡二叉树</button>
+ </nav></div>
  <div class="navgroup"><div class="group-title">树与图</div><nav id="treeNav" aria-label="树与图"><button class="navitem" id="treeLink"><i data-ico="tree"></i>二叉树遍历</button><button class="navitem" id="storageLink"><i data-ico="array"></i>树的存储</button><button class="navitem" id="rbLink"><i data-ico="rb"></i>红黑树</button><button class="navitem" id="graphLink"><i data-ico="graph"></i>图遍历</button><button class="navitem" id="mstLink"><i data-ico="mst"></i>最小生成树</button><button class="navitem" id="pathLink"><i data-ico="paths"></i>最短路径</button></nav></div>
  <div class="navgroup"><div class="group-title">操作系统</div><button class="navitem" id="pageLink"><i data-ico="cpu"></i>分页挑战</button></div>
  <button id="help" class="navitem"><i data-ico="keys"></i>快捷键 <kbd>?</kbd></button>
@@ -881,6 +947,20 @@ select+svg{transition:transform .16s ease,color .16s ease}
   </div>
   <button id="treeExplain" class="soft"><i data-ico="book"></i>算法说明</button>
  </header>
+ <div id="searchPanel" hidden>
+  <form id="searchEditor" novalidate>
+   <div class="numbers"><i data-ico="array"></i><input id="searchValues" aria-label="查找序列，逗号分隔" autocomplete="off" spellcheck="false" placeholder="输入整数，用逗号分隔"><button id="searchApply">应用</button></div>
+   <label class="sizing">目标<span class="stepper"><input id="searchKey" type="number" min="-999" max="999" required></span></label>
+   <div class="sizing"><label for="searchAmount">长度</label><div class="stepper">
+    <button id="searchDec" type="button" aria-label="缩短序列"><i data-ico="minus"></i></button>
+    <input id="searchAmount" type="number" min="1" max="31" inputmode="numeric">
+    <button id="searchInc" type="button" aria-label="加长序列"><i data-ico="plus"></i></button>
+   </div></div>
+   <label class="sizing" id="searchSizeBox">块长<span class="stepper"><input id="searchSize" type="number" min="1" max="31" value="4" inputmode="numeric"></span></label>
+   <button id="searchRandom" type="button" class="outline"><i data-ico="shuffle"></i>随机生成</button>
+  </form>
+  <div id="searchWarning" role="alert" hidden><span></span><button id="searchArrange">整理序列</button></div>
+ </div>
  <div id="pathPanel" hidden>
   <form id="pathEditor" novalidate>
    <div class="numbers"><label for="pathValues">带权边</label><input id="pathValues" value="A→B:4, A→C:2, C→B:1, B→D:5, B→E:3, C→E:8, E→D:1, D→F:4, E→F:3" spellcheck="false" autocomplete="off" aria-label="带权边"><button id="pathApply">应用</button></div>
@@ -1006,6 +1086,20 @@ select+svg{transition:transform .16s ease,color .16s ease}
  </div>
  <div id="treeLesson">
   <section class="card visual">
+   <div id="searchPlot" hidden>
+    <div class="topline">
+     <div class="metrics" id="searchMetrics"></div>
+     <div class="treeSwitch" id="searchPhase" role="group" aria-label="跳转到演示阶段">
+      <button id="searchBuild">建树过程</button><button id="searchLookup">查找过程</button>
+     </div>
+     <div class="legend"><span><i></i>当前</span><span><i></i><span id="searchLegend">边界</span></span><span><i></i>命中</span></div>
+    </div>
+    <div id="searchTree" class="treeStage" tabindex="0" aria-label="搜索树"><svg id="searchSvg" role="img" aria-label="搜索树结构与当前路径"></svg></div>
+    <div id="searchArray" tabindex="0" aria-label="查找区间与下标">
+     <div id="searchCells"></div>
+    </div>
+    <div id="searchSummary"><span></span><b></b></div>
+   </div>
    <div id="pathPlot" hidden>
     <div class="graphPair">
      <div>
@@ -1870,6 +1964,10 @@ const icons={
  code:'m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18',
  copy:'M9 9h12v12H9zM5 15H3V3h12v2',
  download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',x:'M6 6l12 12M6 18 18 6',
+ linear:'M3 5h12M3 11h6m-6 6h5M18 14a4 4 0 1 1-8 0 4 4 0 0 1 8 0m-1 3 4 4',
+ block:'M3 4h7v5H3zM14 4h7v5h-7zM3 13h7v7H3zM14 13h7v7h-7z',
+ binary:'M12 3v18M3 7l5 5-5 5m18-10-5 5 5 5',
+ avl:'M12 3v17m-5 0h10M4 7h16M6 7l-4 8h8L6 7m12 0-4 8h8l-4-8',
  paths:'M5 3a3 3 0 1 0 .01 0M19 15a3 3 0 1 0 .01 0M8 6h9a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h9',
  mst:'M5 3a2.5 2.5 0 1 0 .01 0M18 3a2.5 2.5 0 1 0 .01 0M6 16a2.5 2.5 0 1 0 .01 0M19 16a2.5 2.5 0 1 0 .01 0M8 6h7M17 8l-9 8M9 19h7',
  graph:'M6 4a2.5 2.5 0 1 0 .01 0M18 2a2.5 2.5 0 1 0 .01 0M7 16a2.5 2.5 0 1 0 .01 0M19 14a2.5 2.5 0 1 0 .01 0M8.5 6l7-1M6 9l1 7M9 17L17 7M18 7l1 7M9.5 18l7-1',
@@ -2194,7 +2292,7 @@ $('help').onclick=()=>{
  closeMenu();
  const playbackKeys=row('播放或暂停','<kbd>Space</kbd>')+row('上一步 / 下一步','<kbd>←</kbd> <kbd>→</kbd>')+row('回到起点 / 跳到末尾','<kbd>Home</kbd> <kbd>End</kbd>');
  if(!$('treeLab').hidden){
-  dialog('快捷键',playbackKeys+row(isRB()?'应用操作序列':isStorage()?'应用树输入':isRebuild()?'开始推导':'应用层序输入','<kbd>Enter</kbd>'));
+  dialog('快捷键',playbackKeys+row(isSearch()?'应用查找序列':isRB()?'应用操作序列':isStorage()?'应用树输入':isRebuild()?'开始推导':'应用层序输入','<kbd>Enter</kbd>'));
   return;
  }
  dialog('快捷键',inGame?row('选择页框','1 – 4')+row('提示','H')+row('撤销','Z'):playbackKeys+row('应用数组','<kbd>Enter</kbd>')+row('显示快捷键','<kbd>?</kbd>')+'<p>点击轮次标题可回到该轮第一步。也可以选择轮次、点击任意步骤或拖动进度条。切换算法会用原始输入重新演示。</p>')
@@ -2219,10 +2317,10 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){closeMenu();return}
  if(inGame||e.target.closest('input,textarea,select'))return;
  if(e.key==='?'){$('help').click();return}
- if(e.code==='Space'&&e.target.tagName==='BUTTON'&&e.target.closest('#sidebar,.langSwitch,.treeSwitch,#treeExplain,#treeEditor,#storageEditor,#rbEditor,#graphEditor,#mstEditor,#pathEditor,#pathTable,#pathRounds,.roundHead,#graphRootLinks,#rbOps,#rebuildForm,#rebuildTools,#rebuildPlot,#treeWidthBar,.panelhead'))return;
+ if(e.code==='Space'&&e.target.tagName==='BUTTON'&&e.target.closest('#sidebar,.langSwitch,.treeSwitch,#treeExplain,#treeEditor,#storageEditor,#searchEditor,#rbEditor,#graphEditor,#mstEditor,#pathEditor,#pathTable,#pathRounds,.roundHead,#graphRootLinks,#rbOps,#rebuildForm,#rebuildTools,#rebuildPlot,#treeWidthBar,.panelhead'))return;
  if(!$('treeLab').hidden){
   if($('treeLesson').hidden)return;
-  if(e.target.closest('.treeStage.pan')&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+  if(e.target.closest('.treeStage.pan,#searchArray')&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
   const keys={ArrowLeft:'treePrev',ArrowRight:'treeNext',Home:'treeRestart',' ':'treePlay'};
   if(e.key==='End'){e.preventDefault();treeStop();treeGo(tSteps.length-1)}
   else if(Object.hasOwn(keys,e.key)){e.preventDefault();$(keys[e.key]).click()}
@@ -2395,6 +2493,7 @@ function initTreeWidth(){
   const lesson=activeLesson();
   slider.value=value;
   lesson.width=slider.valueAsNumber;
+  if(isSearch())return renderSearch(tSteps[tPos],'seek');
   if(isPaths())return renderPaths(tSteps[tPos]);
   if(isMST())return renderMST(tSteps[tPos],true);
   if(isGraph())return renderGraph(tSteps[tPos],true);
@@ -2523,7 +2622,7 @@ function drawTree(svg,nodes,step,center=false){
 function treeControls(){
  $('treePlay').disabled=tSteps.length<2;
  $('treePrev').disabled=tPos===0;$('treeNext').disabled=tPos===tSteps.length-1;
- $('treePlay').innerHTML=tPlaying?icon('pause')+'暂停演示':icon('play')+(tPos===tSteps.length-1?'重新播放':tPos?'继续演示':'自动演示');
+ $('treePlay').innerHTML=tPlaying?icon('pause')+'暂停演示':icon('play')+(tPos===tSteps.length-1?'重新播放':tPos&&!(isSearch()&&tPos===searchLesson.lookup)?'继续演示':'自动演示');
 }
 function treeGo(index,source){
  if(!tSteps.length)return;
@@ -2532,7 +2631,8 @@ function treeGo(index,source){
  if(tPos===tSteps.length-1)treeStop();
  const lesson=activeLesson();
  lesson.pos=tPos;
- if(isPaths())renderPaths(s);
+ if(isSearch())renderSearch(s,source);
+ else if(isPaths())renderPaths(s);
  else if(isMST())renderMST(s,source==='seek');
  else if(isGraph())renderGraph(s,source==='seek');
  else if(isRB())renderRB(s,source);
@@ -2563,7 +2663,7 @@ function treeGo(index,source){
   const prev=$('treeRecords').querySelector('.selected');
   if(prev){prev.classList.remove('selected');prev.removeAttribute('aria-current')}
   rec.classList.add('selected');rec.setAttribute('aria-current','step');
-  if(isPaths())revealRound($('treeRecords'),rec);
+  if(isPaths()||isSearch())revealRound($('treeRecords'),rec);
   else reveal($('treeRecords'),rec);
  }
  treeControls();
@@ -2572,7 +2672,7 @@ function treeStop(){clearTimeout(tTimer);tPlaying=false;treeControls()}
 function treeSchedule(){clearTimeout(tTimer);if(tPlaying)tTimer=setTimeout(()=>{treeGo(tPos+1);treeSchedule()},900/Number($('treeSpeed').value))}
 function treePlay(){
  if(tPlaying){treeStop();return}
- if(tPos===tSteps.length-1)treeGo(0);
+ if(tPos===tSteps.length-1)treeGo(isSearch()?searchLesson.lookup:0);
  tPlaying=true;treeControls();treeSchedule();
 }
 function syncTreeAmount(arr){
@@ -2966,7 +3066,7 @@ function layoutRB(rows,stage){
  return {all,byKey,width,levels:Math.max(0,layers.length-2)};
 }
 function rbScene(s,stage){
- const showNil=$('rbNil').checked;
+ const showNil=!isSearch()&&$('rbNil').checked;
  const {all,byKey,width,levels}=layoutRB(s.rows,stage);
  const showGap=s.focus===rbEmpty&&['deficit','redSibling','nearRed','farRed','pushBlack','remove'].includes(s.tag);
  const nodes=all.filter(nd=>{
@@ -2999,7 +3099,7 @@ function rbScene(s,stage){
  }
  nilRadius=Math.min(nilRadius,radius);
  // 层高只取决于实结点，切换 NIL 时不改变主树坐标。
- const reserved=Math.max(levels,rbLesson.levels);
+ const reserved=Math.max(levels,activeLesson().levels);
  const pitch=Math.min(68,Math.max(50,(innerHeight*.26-54)/Math.max(1,reserved)));
  const gapY=Math.min(pitch,18+realGap);
  const baseHeight=Math.max(174,54+reserved*pitch);
@@ -3012,7 +3112,7 @@ function rbScene(s,stage){
   const id=nil?'nil:'+p+':'+Number(byKey.get(p)?.children[1]===nd):key;
   const related=!nil&&(s.tag==='remove'?key===s.related[0]:s.related.includes(key));
   points.set(id,{id,p,nil,x:nd.x,y:top+depth*gapY,r:nil?nilRadius:radius,
-   red:nd.red,blue:+active,orange:+(!active&&related),scale:1,opacity:1});
+   red:isSearch()?0:nd.red,blue:+active,orange:+(!active&&related),scale:1,opacity:1});
  }
  return {points,width,height};
 }
@@ -3071,13 +3171,14 @@ function rbNodeElement(point){
  return g;
 }
 function drawRB(s,center=false,replay=false){
- const svg=$('rbSvg'),stage=svg.parentElement;
+ const search=isSearch(),lesson=activeLesson();
+ const svg=$(search?'searchSvg':'rbSvg'),stage=svg.parentElement;
  if(!stage.clientWidth)return;
  cancelAnimationFrame(rbMotion);
- const prev=rbView,adjacent=prev?.lesson===rbLesson&&Math.abs(tPos-prev.pos)===1;
+ const prev=rbView,adjacent=prev?.lesson===lesson&&Math.abs(tPos-prev.pos)===1;
  const rotate=s.type.endsWith('旋');
  const replayAction=replay&&(rotate||s.tag==='insert'||s.type==='变色');
- const startRoot=tPos===0&&s.tag==='insert'&&!center&&(!prev||prev.lesson!==rbLesson||prev.pos!==0||replay);
+ const startRoot=tPos===0&&s.tag==='insert'&&!center&&(!prev||prev.lesson!==lesson||prev.pos!==0||replay);
  // 点击旋转、变色或插入记录可单独重放该动作。直接拖动进度条、缩放和改变布局立即定位。
  let before=null,action=s;
  if(!center&&!rbReduce.matches){
@@ -3100,8 +3201,13 @@ function drawRB(s,center=false,replay=false){
  if(moving)for(const [id,old] of from)if(!points.has(id))union.set(id,old);
  for(const [id,nd] of union){
   const g=prev?.elements.get(id)||rbNodeElement(nd);
-  g.dataset.color=nd.red?'red':'black';
-  g.children[0].textContent=(nd.nil?'NIL':id)+(nd.red?' · 红结点':' · 黑结点')+(nd.blue?' · 当前':'');
+  if(search){
+   g.dataset.state=nd.blue?(s.hit?'hit':'current'):!s.turn&&s.route.includes(id)?'path':'';
+   g.children[0].textContent=id+(lesson.avl?' · BF = '+s.bf.get(id):'')+(nd.blue?' · 当前':'');
+  }else{
+   g.dataset.color=nd.red?'red':'black';
+   g.children[0].textContent=(nd.nil?'NIL':id)+(nd.red?' · 红结点':' · 黑结点')+(nd.blue?' · 当前':'');
+  }
   elements.set(id,g);
   live.points.set(id,{...nd});
  }
@@ -3115,7 +3221,7 @@ function drawRB(s,center=false,replay=false){
  }
  svg.replaceChildren(...segments.map(e=>e.path),...elements.values());
  if(!points.size)svg.insertAdjacentHTML('beforeend',`<text x="${width/2}" y="${height/2}" class="rbEmpty">空树 · NIL</text>`);
- rbView={lesson:rbLesson,pos:tPos,rows:s.rows.length,live,elements,stageWidth:stage.clientWidth,viewportHeight:innerHeight};
+ rbView={lesson,pos:tPos,rows:s.rows.length,live,elements,stageWidth:stage.clientWidth,viewportHeight:innerHeight};
  // 过渡时同时调整画布尺寸，旧树的坐标始终从屏幕上实际显示的位置出发。
  function paint(progress){
   // 插入时先让旧子树腾出空间，避免其上移抵消新结点的下落。
@@ -3189,7 +3295,9 @@ function drawRB(s,center=false,replay=false){
    rbView.live=target;
    for(const id of elements.keys())if(!points.has(id))elements.delete(id);
    stage.classList.toggle('pan',width>stage.clientWidth);
-   const focus=[...points.values()].find(nd=>nd.blue||nd.p===rbEmpty);
+   const focus=points.get(s.focus)||[...points.values()].find(nd=>nd.blue||nd.p===rbEmpty);
+   if(search&&focus&&(focus.y<stage.scrollTop+25||focus.y>stage.scrollTop+stage.clientHeight-25))
+    stage.scrollTop=focus.y-stage.clientHeight/2;
    if(focus&&(center||focus.x<stage.scrollLeft+25||focus.x>stage.scrollLeft+stage.clientWidth-25))
     stage.scrollLeft=focus.x-stage.clientWidth/2;
    if(moving)fitPanels();
@@ -3870,6 +3978,274 @@ function renderMST(s,instant=false){
 // ---------- 带权图与最短路径 ----------
 const pathBinary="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";
 const pathCodes={"dijkstra":{"code":"void Dijkstra(const MGraph *G, int s, int d[], int path[]) {\n  int n = G->n;\n  bool done[MaxV];\n  for (int v = 0; v < n; ++v) {\n    done[v] = false;\n    d[v] = INF;\n    path[v] = -1;\n  }\n  d[s] = 0;\n  for (int i = 0; i < n; ++i) {\n    int u = -1;\n    for (int v = 0; v < n; ++v)\n      if (!done[v] && (u < 0 || d[v] < d[u]))\n        u = v;\n    if (u < 0 || d[u] == INF) break;\n    done[u] = true;\n    for (int v = 0; v < n; ++v) {\n      if (done[v] || G->w[u][v] == INF) continue;\n      int alt = d[u] + G->w[u][v];\n      if (alt < d[v]) {\n        d[v] = alt;\n        path[v] = u;  // \u524d\u9a71\n      }\n    }\n  }\n}","cpp":"void Dijkstra(const Matrix& G, int s, Array& d, Array& path) {\n  int n = static_cast<int>(G.size());\n  std::vector<bool> done(n);\n  for (int v = 0; v < n; ++v) {\n    done[v] = false;\n    d[v] = INF;\n    path[v] = -1;\n  }\n  d[s] = 0;\n  for (int i = 0; i < n; ++i) {\n    int u = -1;\n    for (int v = 0; v < n; ++v)\n      if (!done[v] && (u < 0 || d[v] < d[u]))\n        u = v;\n    if (u < 0 || d[u] == INF) break;\n    done[u] = true;\n    for (int v = 0; v < n; ++v) {\n      if (done[v] || G[u][v] == INF) continue;\n      int alt = d[u] + G[u][v];\n      if (alt < d[v]) {\n        d[v] = alt;\n        path[v] = u;  // \u524d\u9a71\n      }\n    }\n  }\n}","events":{"23":["INIT",9],"31":["SETTLE",16],"35":["TEST",19],"39":["RELAX",22],"43":["END",26]}},"floyd":{"code":"bool Floyd(const MGraph *G, int d[][MaxV], int path[][MaxV]) {\n  int n = G->n;\n  for (int i = 0; i < n; ++i)\n    for (int j = 0; j < n; ++j) {\n      d[i][j] = G->w[i][j];\n      path[i][j] = d[i][j] == INF ? -1 : j;\n    }\n  for (int k = 0; k < n; ++k) {\n    for (int i = 0; i < n; ++i) {\n      if (i == k || d[i][k] == INF) continue;\n      for (int j = 0; j < n; ++j) {\n        if (j == k || d[k][j] == INF) continue;\n        int alt = d[i][k] + d[k][j];\n        if (alt < d[i][j]) {\n          d[i][j] = alt;\n          path[i][j] = path[i][k];  // \u4e0b\u4e00\u8df3\n          if (i == j) {\n            return false;  // \u5b58\u5728\u8d1f\u6743\u73af\n          }\n        }\n      }\n    }\n  }\n  return true;\n}","cpp":"bool Floyd(const Matrix& G, Matrix& d, Matrix& path) {\n  int n = static_cast<int>(G.size());\n  for (int i = 0; i < n; ++i)\n    for (int j = 0; j < n; ++j) {\n      d[i][j] = G[i][j];\n      path[i][j] = d[i][j] == INF ? -1 : j;\n    }\n  for (int k = 0; k < n; ++k) {\n    for (int i = 0; i < n; ++i) {\n      if (i == k || d[i][k] == INF) continue;\n      for (int j = 0; j < n; ++j) {\n        if (j == k || d[k][j] == INF) continue;\n        int alt = d[i][k] + d[k][j];\n        if (alt < d[i][j]) {\n          d[i][j] = alt;\n          path[i][j] = path[i][k];  // \u4e0b\u4e00\u8df3\n          if (i == j) {\n            return false;  // \u5b58\u5728\u8d1f\u6743\u73af\n          }\n        }\n      }\n    }\n  }\n  return true;\n}","events":{"55":["INIT",6],"57":["ROUND",8],"63":["TEST",13],"67":["RELAX",16],"69":["NEG",18],"76":["END",24]}}};
+const searchCodes={"linear":{"code":"int Search_Seq(int A[], int n, int key) {\n  A[0] = key;  // \u54e8\u5175\n  int i = n;\n  while (A[i] != key) {\n    --i;\n  }\n  return i;  // 0 \u8868\u793a\u672a\u627e\u5230\n}","cpp":"int Search_Seq(int A[], int n, int key) {\n  A[0] = key;  // \u54e8\u5175\n  int i = n;\n  while (A[i] != key) {\n    --i;\n  }\n  return i;  // 0 \u8868\u793a\u672a\u627e\u5230\n}","events":{"20":["SENTINEL",2],"22":["SCAN",4],"25":["SCAN",4],"27":["RESULT",7]}},"block":{"code":"int Search_Block(const int A[], const Index B[], int m, int key) {\n  int j = 0;\n  while (j < m && B[j].maxKey < key) {\n    ++j;\n  }\n  if (j < m) {\n    for (int i = B[j].first; i <= B[j].last; ++i) {\n      if (A[i] == key) {\n        return i;\n      }\n    }\n  }\n  return 0;\n}","cpp":"int Search_Block(const int A[], const Index B[], int m, int key) {\n  int j = 0;\n  while (j < m && B[j].maxKey < key) {\n    ++j;\n  }\n  if (j < m) {\n    for (int i = B[j].first; i <= B[j].last; ++i) {\n      if (A[i] == key) {\n        return i;\n      }\n    }\n  }\n  return 0;\n}","events":{"35":["INDEX",3],"38":["INDEX",3],"42":["PROBE",8],"44":["HIT",9],"49":["MISS",13]}},"binary":{"code":"int Binary_Search(const int A[], int n, int key) {\n  int low = 1, high = n;\n  while (low <= high) {\n    int mid = low + (high - low) / 2;\n    if (A[mid] == key) {\n      return mid;\n    }\n    if (A[mid] > key) {\n      high = mid - 1;\n    } else {\n      low = mid + 1;\n    }\n  }\n  return 0;\n}","cpp":"int Binary_Search(const int A[], int n, int key) {\n  int low = 1, high = n;\n  while (low <= high) {\n    int mid = low + (high - low) / 2;\n    if (A[mid] == key) {\n      return mid;\n    }\n    if (A[mid] > key) {\n      high = mid - 1;\n    } else {\n      low = mid + 1;\n    }\n  }\n  return 0;\n}","events":{"57":["RANGE",2],"60":["MID",5],"62":["FOUND",6],"67":["LOWER",9],"70":["UPPER",11],"73":["EMPTY",14]}},"bst":{"code":"void BST_Insert(Node **T, int key) {\n  if (!*T) {\n    *T = NewNode(key);\n    return;\n  }\n  Node *p = *T;\n  if (key < p->key)\n    BST_Insert(&p->left, key);\n  else if (key > p->key)\n    BST_Insert(&p->right, key);\n  else {\n    return;  // \u5173\u952e\u5b57\u5df2\u5b58\u5728\n  }\n}","cpp":"void BST_Insert(Node *&T, int key) {\n  if (!T) {\n    T = NewNode(key);\n    return;\n  }\n  Node *p = T;\n  if (key < p->key)\n    BST_Insert(p->left, key);\n  else if (key > p->key)\n    BST_Insert(p->right, key);\n  else {\n    return;  // \u5173\u952e\u5b57\u5df2\u5b58\u5728\n  }\n}","events":{"92":["INSERT",3],"96":["BUILD",7],"102":["DUP",12]}},"avl":{"code":"int Height(Node *p) {\n  return p ? p->height : 0;\n}\n\nvoid Update(Node *p) {\n  int l = Height(p->left), r = Height(p->right);\n  p->height = 1 + (l > r ? l : r);\n}\n\nvoid RotateLeft(Node **T) {\n  Node *p = *T, *q = p->right;\n  p->right = q->left;\n  q->left = p;\n  Update(p);\n  Update(q);\n  *T = q;\n}\n\nvoid RotateRight(Node **T) {\n  Node *p = *T, *q = p->left;\n  p->left = q->right;\n  q->right = p;\n  Update(p);\n  Update(q);\n  *T = q;\n}\n\nvoid AVL_Insert(Node **T, int key) {\n  if (!*T) {\n    *T = NewNode(key);\n    return;\n  }\n  Node *p = *T;\n  if (key < p->key)\n    AVL_Insert(&p->left, key);\n  else if (key > p->key)\n    AVL_Insert(&p->right, key);\n  else {\n    return;\n  }\n\n  Update(p);\n  int bf = Height(p->left) - Height(p->right);\n  if (bf > 1) {\n    if (key > p->left->key)\n      RotateLeft(&p->left);   // LR\n    RotateRight(T);           // LL \u6216 LR\n  } else if (bf < -1) {\n    if (key < p->right->key)\n      RotateRight(&p->right); // RL\n    RotateLeft(T);            // RR \u6216 RL\n  }\n}","cpp":"int Height(Node *p) {\n  return p ? p->height : 0;\n}\n\nvoid Update(Node *p) {\n  int l = Height(p->left), r = Height(p->right);\n  p->height = 1 + (l > r ? l : r);\n}\n\nvoid RotateLeft(Node *&T) {\n  Node *p = T, *q = p->right;\n  p->right = q->left;\n  q->left = p;\n  Update(p);\n  Update(q);\n  T = q;\n}\n\nvoid RotateRight(Node *&T) {\n  Node *p = T, *q = p->left;\n  p->left = q->right;\n  q->right = p;\n  Update(p);\n  Update(q);\n  T = q;\n}\n\nvoid AVL_Insert(Node *&T, int key) {\n  if (!T) {\n    T = NewNode(key);\n    return;\n  }\n  Node *p = T;\n  if (key < p->key)\n    AVL_Insert(p->left, key);\n  else if (key > p->key)\n    AVL_Insert(p->right, key);\n  else {\n    return;\n  }\n\n  Update(p);\n  int bf = Height(p->left) - Height(p->right);\n  if (bf > 1) {\n    if (key > p->left->key)\n      RotateLeft(p->left);   // LR\n    RotateRight(T);           // LL \u6216 LR\n  } else if (bf < -1) {\n    if (key < p->right->key)\n      RotateRight(p->right); // RL\n    RotateLeft(T);            // RR \u6216 RL\n  }\n}","events":{"125":["LEFT",16],"135":["RIGHT",25],"141":["INSERT",30],"145":["BUILD",34],"151":["DUP",39],"157":["BALANCE",43]}},"lookup":{"code":"Node *BST_Search(Node *T, int key) {\n  while (T) {\n    if (key == T->key) {\n      return T;\n    }\n    if (key < T->key)\n      T = T->left;\n    else\n      T = T->right;\n  }\n  return NULL;\n}","cpp":"Node *BST_Search(Node *T, int key) {\n  while (T) {\n    if (key == T->key) {\n      return T;\n    }\n    if (key < T->key)\n      T = T->left;\n    else\n      T = T->right;\n  }\n  return nullptr;\n}","events":{"173":["VISIT",3],"175":["MATCH",4],"183":["ABSENT",11]}}};
+const searchBinary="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";
+// ---------- 查找算法：计算和树结构来自 search.c，界面仅解释快照 ----------
+const searchKinds={
+ linear:{name:'顺序查找', english:'Sequential Search', sample:'38, 12, 67, 25, 49, 16, 53, 81, 34, 72, 28, 95', key:49, cost:'O(n)', help:'从末尾向前扫描。A[0] 存放目标值作哨兵，返回 0 表示失败。重复时返回最右侧位置。'},
+ block:{name:'分块查找', english:'Indexed Sequential Search', sample:'12, 5, 18, 9, 32, 27, 39, 21, 56, 45, 68, 51', key:27, cost:'O(m + b)', help:'每块最多 b 项，块内可无序，前块最大值不能超过后块最小值。顺序查看 m 个索引项，在首个最大值不小于目标的块内扫描。索引额外占用 O(m) 空间。'},
+ binary:{name:'折半查找', english:'Binary Search', sample:'5, 12, 18, 23, 31, 37, 42, 49, 56, 64, 72, 85, 93', key:64, cost:'O(log n)', help:'按非递减顺序排列。在闭区间 [low, high] 取下中点，比较后排除一半区间。存在重复值时返回遇到的第一个相等中点。'},
+ bst:{name:'二叉搜索树', english:'Binary Search Tree', sample:'50, 30, 70, 20, 40, 60, 80, 35, 45, 37', key:37, cost:'O(h)', help:'按输入顺序插入。左子树的键小于根，右子树的键大于根。查找时沿一条分支下降，最坏树高 h 可达 n。'},
+ avl:{name:'平衡二叉树', english:'AVL Tree', sample:'50, 30, 70, 20, 40, 60, 80, 35, 45, 37', key:37, cost:'O(log n)', help:'在二叉搜索树的基础上，每次插入后回溯检查平衡因子 BF（左高减右高）。LL 右旋，RR 左旋，LR 先左后右，RL 先右后左。旋转保持中序顺序，查找方式与二叉搜索树相同。'}
+};
+const isSearch=()=>!$('searchPanel').hidden;
+const searchCache=new Map();
+let searchLesson,searchModule;
+function buildSearch(mode,values,key,size,arrange){
+ const {name}=searchKinds[mode],tree=mode==='bst'||mode==='avl',avl=mode==='avl';
+ const steps=[],rounds=[],blocks=[],n=values.length;
+ let levels=0,lookup=0,comparisons=0,route=[],lastTurn=-1;
+ function group(name,label){rounds.push({name,label,start:steps.length})}
+ function report(at,x,y,z,turn,ptr,len){
+  const op=tree&&!turn?'lookup':mode;
+  const [tag,line]=searchCodes[op].events[at];
+  const rows=new Int32Array(api.memory.buffer,ptr,len).slice();
+  const prev=steps.at(-1),v=i=>i?values[i-1]:key;
+  const step={tag,line,op,turn,rows,x,y,z,focus:x,related:[],vars:{key},idx:-1,block:-1,lo:1,hi:n};
+  const say=(type,label,why)=>Object.assign(step,{type,label,why});
+  const result=i=>{
+   step.idx=i;step.hit=!!i;
+   if(i)say('命中','A['+i+'] = '+key,'关键字相等，返回下标 '+i+'。');
+   else say('未找到','返回 0','没有与 '+key+' 相等的有效数据，返回 0。');
+  };
+  if(mode==='linear'){
+   if(tag==='SENTINEL'){
+    group('初始化','设置哨兵');
+    say('哨兵','A[0] = '+key,'将目标值写入 0 号位，从最后一个元素向前比较。');
+   }else{
+    step.vars.i=x;step.vars['A[i]']=v(x);step.idx=x;
+    step.hi=x;
+    if(tag==='SCAN'){
+     comparisons++;
+     group('第 '+comparisons+' 轮',x?'检查 A['+x+']':'检查哨兵');
+     say('比较','A['+x+'] = '+v(x),!x?'已到达哨兵，所有有效元素均不相等。':v(x)===key?'与目标相等，停止扫描。':v(x)+' ≠ '+key+'，继续向左检查。');
+    }else result(x);
+   }
+  }else if(mode==='block'){
+   if(!blocks.length){
+    const a=new Int32Array(api.memory.buffer,api.indexTable(),Math.ceil(n/size)*3);
+    for(let i=0;i<a.length;i+=3)blocks.push({max:a[i],lo:a[i+1],hi:a[i+2]});
+   }
+   const j=tag==='INDEX'?x:y,b=blocks[j];
+   step.block=j;step.vars.j=j;
+   if(b){step.vars.maxKey=b.max;step.lo=b.lo;step.hi=tag==='INDEX'?n:b.hi}
+   else step.lo=n+1;
+   if(tag==='INDEX'){
+    if(!prev)group('查索引','按块最大值定位');
+    if(b){
+     comparisons++;
+     say('索引','第 '+(j+1)+' 块 · 最大值 '+b.max,b.max<key?b.max+' < '+key+'，整块都小于目标，跳到下一块。':b.max+' ≥ '+key+'，在下标 '+b.lo+' 至 '+b.hi+' 中顺序查找。');
+    }else say('越界','索引已用尽','目标大于所有块的最大值。');
+   }else if(tag==='PROBE'){
+    if(prev.tag==='INDEX')group('块内查找','第 '+(j+1)+' 块');
+    comparisons++;step.idx=x;step.lo=x;step.vars.i=x;step.vars['A[i]']=v(x);
+    say('比较','A['+x+'] = '+v(x),v(x)===key?'当前元素与目标相等。':x===b.hi?'已检查到块尾，仍不相等。':'块内没有排序保证，继续比较下一项。');
+   }else{
+    result(x);step.lo=x||n+1;
+    if(x)step.vars.i=x;
+   }
+  }else if(mode==='binary'){
+   step.vars={key,low:x,high:y};step.lo=x;step.hi=y;
+   if(tag==='RANGE'){
+    group('初始化','确定闭区间');
+    say('区间','[1, '+n+']','从整个有序表开始，在当前区间取中点。');
+   }else if(tag==='EMPTY'){
+    result(0);step.why='low > high，候选区间为空，查找失败。';
+   }else{
+    step.vars.mid=z;step.vars['A[mid]']=v(z);
+    if(tag==='MID'){
+     comparisons++;step.idx=z;group('第 '+comparisons+' 轮','区间 ['+x+', '+y+']');
+     say('比较','A['+z+'] = '+v(z),'中点为 '+z+'，'+v(z)+(v(z)===key?' = ':v(z)>key?' > ':' < ')+key+'。');
+    }else if(tag==='FOUND')result(z);
+    else{
+     const left=tag==='LOWER';
+     say('缩小',left?'high = '+y:'low = '+x,left?'中点值较大，排除中点及其右侧。':'中点值较小，排除中点及其左侧。');
+    }
+   }
+  }else{
+   if(turn!==lastTurn){
+    if(!turn)lookup=steps.length;
+    route=[];lastTurn=turn;
+    group(turn?'第 '+turn+' 轮':'查找',turn?'插入 '+v(turn):'目标 '+key);
+   }
+   const k=turn?v(turn):key;
+   step.vars={key:k};
+   const bf=new Map();
+   for(let i=0;i<len;i+=4)if(rows[i]!==rbEmpty){
+    bf.set(rows[i],rows[i+2]);levels=Math.max(levels,rows[i+3]);
+   }
+   step.bf=bf;
+   if(x!==rbEmpty)step.vars.node=x;
+   if(tag==='INSERT'){
+    step.tag='insert';route.push(x);
+    say('插入',x+(turn===1?' 成为根':' 接入空位'),turn===1?'空树中第一个结点成为根。':avl?'新叶高度为 1，向上检查平衡。':'已到达空链接，在此插入新叶。');
+   }else if(tag==='BUILD'||tag==='VISIT'){
+    route.push(x);if(!turn)comparisons++;
+    const side=k<x?'左':'右';
+    say('比较',k+(k<x?' < ':k>x?' > ':' = ')+x,k===x?(turn?'已有该关键字，不再创建结点。':'当前结点正是目标。'):'按二叉搜索树的次序，转向'+side+'子树。');
+   }else if(tag==='DUP')say('跳过','已有 '+x,'重复关键字只保留一个结点。');
+   else if(tag==='BALANCE'){
+    step.vars.bf=z;
+    const child=y;
+    const kind=z>1?(k<child?'LL':'LR'):z< -1?(k>child?'RR':'RL'):'';
+    if(kind)step.related=[child];
+    say(kind?'失衡':'回溯',x+' · BF = '+z,kind?kind+' 型失衡，'+({LL:'右旋',RR:'左旋',LR:'先左旋左孩子，再右旋',RL:'先右旋右孩子，再左旋'})[kind]+'。':'左高减右高为 '+z+'，在允许范围 −1 至 1 内。');
+   }else if(tag==='LEFT'||tag==='RIGHT'){
+    const left=tag==='LEFT';
+    step.related=[y];step.vars={p:x,q:y};
+    say(left?'左旋':'右旋',y+' 上移，'+x+' 下移',y+' 接替子树根，原根 '+x+' 成为其'+(left?'左':'右')+'孩子。');
+   }else if(tag==='MATCH'){
+    step.hit=true;say('命中','找到 '+x,'关键字相等，返回当前结点。');
+   }else{
+    step.focus=route.at(-1);step.hit=false;
+    say('未找到','到达空链接','沿查找路径到达空子树，树中没有 '+key+'。');
+   }
+  }
+  steps.push({...step,route:[...route],comparisons});
+ }
+ searchModule??=new WebAssembly.Module(Uint8Array.from(atob(searchBinary),c=>c.charCodeAt(0)));
+ const api=new WebAssembly.Instance(searchModule,{env:{report}}).exports;
+ const a=new Int32Array(api.memory.buffer,api.values(),n);
+ a.set(values);
+ if(arrange&&(mode==='block'||mode==='binary')){
+  api.arrange(n,mode==='block'?size:1);values=Array.from(a);
+ }
+ const result=api.run(['linear','block','binary','bst','avl'].indexOf(mode),n,key,size);
+ if(result<0)throw new Error(mode==='binary'?'折半查找需要升序序列。':'块间需有序，请保证前块最大值不超过后块最小值。');
+ rounds.forEach((r,i)=>r.stop=rounds[i+1]?.start??steps.length);
+ return {mode,name,tree,avl,key,values,blocks,size,steps,rounds,levels,lookup,pos:lookup,width:100};
+}
+
+function renderSearch(s,source){
+ const g=searchLesson,{tree,mode,values,key,blocks}=g,linear=mode==='linear',binary=mode==='binary';
+ const label=s.turn?'插入':'目标';
+ $('searchMetrics').innerHTML='<span>'+label+' <b>'+(s.turn?values[s.turn-1]:key)+'</b></span><span>'+
+  (s.turn?'结点 <b>'+s.bf.size:'比较 <b>'+s.comparisons)+'</b></span>';
+ $('searchLegend').textContent=tree?'关联':linear?'哨兵':binary?'边界':'候选块';
+ let title='候选区间',summary=s.lo<=s.hi?'['+s.lo+', '+s.hi+']':'空';
+ if(tree){
+  $('searchBuild').setAttribute('aria-pressed',String(!!s.turn));
+  $('searchLookup').setAttribute('aria-pressed',String(!s.turn));
+  title=s.turn?'插入路径':'查找路径';
+  summary=s.route.join(' → ')+(s.tag==='ABSENT'?' → ∅':'');
+  if(g.avl&&s.bf.has(s.focus))summary+='　 BF('+s.focus+') = '+s.bf.get(s.focus);
+  drawRB(s,source==='seek',source==='record');
+ }else{
+  const groups=blocks.length?blocks:[{lo:linear?0:1,hi:values.length}];
+  $('searchCells').innerHTML=groups.map(({lo,hi,max},j)=>{
+   const picked=blocks.length&&s.block===j;
+   let html='<div class="searchGroup" style="--count:'+(hi-lo+1)+'">';
+   if(blocks.length){
+    const state=picked?(s.tag==='INDEX'?'current':'edge'):j<s.block||s.tag!=='INDEX'?'excluded':'';
+    html+='<div class="searchIndex '+state+'" title="下标 '+lo+' 至 '+hi+'">块 '+(j+1)+'<b>≤'+max+'</b></div>';
+   }
+   for(let i=lo;i<=hi;i++){
+    const active=i===s.idx,edge=binary&&(i===s.lo||i===s.hi)&&s.lo<=s.hi;
+    const state=active?(s.hit?'hit':'current'):!i||edge?'edge':i<s.lo||i>s.hi?'excluded':'';
+    let mark=active?(s.hit?'命中':binary?'mid':'i'):!i?'哨兵':edge?(s.lo===s.hi?'L=H':i===s.lo?'low':'high'):'';
+    if(!i&&active)mark='哨兵';
+    html+='<div class="searchCell '+state+(i?'':' sentinel')+'"><em>'+mark+'</em><strong>'+(i?values[i-1]:key)+'</strong><span>'+i+'</span></div>';
+   }
+   return html+'</div>';
+  }).join('');
+  const box=$('searchArray');
+  const focus=box.querySelector('.current,.hit')||(linear?box.querySelector('.searchCell:last-child'):box.querySelector('.edge'));
+  if(focus){
+   const a=focus.getBoundingClientRect(),b=box.getBoundingClientRect();
+   if(a.left<b.left||a.right>b.right||source==='seek'||!tPos){
+    box.scrollLeft+=a.left-b.left+(a.width>b.width?0:(a.width-b.width)/2);
+   }
+  }else if(!tPos)box.scrollLeft=0;
+  if(binary)summary+='　low = '+s.lo+'　high = '+s.hi+(s.idx>0?'　mid = '+s.idx:'');
+  if(linear){title='扫描方向';summary='从右向左　A['+values.length+'] → A[1]　·　A[0] 为哨兵'}
+  if(blocks.length){
+   const b=blocks[s.block];title='索引表';
+   summary=b?'B['+s.block+']　最大值 '+b.max+'　下标 '+b.lo+' – '+b.hi:'索引已用尽';
+  }
+  if(s.hit!==undefined){title='查找结果';summary=s.hit?'下标 '+s.idx+'　A['+s.idx+'] = '+key:'未找到 '+key+'，返回 0'}
+ }
+ $('searchSummary').firstElementChild.textContent=title;
+ $('searchSummary').lastElementChild.textContent=summary;
+}
+function explainSearch(){
+ const {mode,name,tree,avl}=searchLesson;
+ dialog(name,'<p>'+searchKinds[mode].help+'</p><p>输入 1 至 31 个整数，范围为 −999 至 999，用逗号隔开。设置目标后按回车或点击应用。</p>'+
+ (tree?'<p>两种搜索树共用插入序列与目标值，默认从查找开始。点击「建树过程」回放逐个插入，重复关键字会跳过。点击「查找过程」直接回到建成的树。结点含 key、left、right'+(avl?'、height':'')+'，NewNode 创建叶结点。</p>':
+ '<p>有效数据从下标 1 开始，返回 0 表示未找到。比较次数按实际检查的关键字计，'+(mode==='block'?'包含索引项。Index 保存 maxKey、first、last，索引从 0 开始。':mode==='linear'?'包括失败时与哨兵的比较。':'每轮统计一次中点比较。')+'</p>'));
+}
+function initSearch(){
+ const input=$('searchValues'),amount=$('searchAmount'),target=$('searchKey'),length=$('searchSize'),warning=$('searchWarning');
+ const split=()=>input.value.trim().split(/[\s,，、;；]+/).filter(Boolean);
+ function show(g){
+  searchLesson=g;searchCache.set(g.mode,g);
+  input.value=g.values.join(', ');amount.value=g.values.length;target.value=g.key;length.value=g.size;
+  $('searchDec').disabled=g.values.length===1;$('searchInc').disabled=g.values.length===31;
+  $('searchSizeBox').hidden=g.mode!=='block';
+  $('searchTree').hidden=$('searchPhase').hidden=!g.tree;$('searchArray').hidden=g.tree;
+  warning.hidden=true;showTreeLesson();
+ }
+ function apply(action='',delta=0){
+  treeStop();
+  const {mode,size}=searchLesson;
+  try{
+   const items=split(),random=action==='random',resize=action==='resize';
+   let values=random?[]:items.map(Number),key=target.valueAsNumber;
+   const n=random||resize?amount.valueAsNumber+delta:values.length;
+   const b=mode==='block'?length.valueAsNumber:size;
+   if(!Number.isInteger(n)||n<1||n>31)throw new Error('序列长度应为 1 至 31。');
+   if(!Number.isInteger(b)||b<1||b>31)throw new Error('块长应为 1 至 31。');
+   if(!random&&(items.some(x=>!/^[-+]?\d+$/.test(x))||values.some(x=>Math.abs(x)>999)))throw new Error('请用逗号分隔 −999 至 999 的整数。');
+   if(!random&&(!Number.isInteger(key)||Math.abs(key)>999))throw new Error('目标应为 −999 至 999 的整数。');
+   values=values.slice(0,n);
+   while(values.length<n){
+    const v=1+Math.floor(Math.random()*99);
+    if(!values.includes(v))values.push(v);
+   }
+   if(random)key=values[Math.floor(Math.random()*n)];
+   const g=buildSearch(mode,values,key,b,random||action==='arrange'||resize&&n>items.length);
+   g.width=searchLesson.width;
+   show(g);
+  }catch(e){
+   warning.firstElementChild.textContent=e.message;warning.hidden=false;
+   $('searchArrange').hidden=!/升序|块间/.test(e.message);
+   $('searchArrange').textContent=mode==='block'?'按块整理':'整理为升序';
+  }
+ }
+ $('searchEditor').onsubmit=e=>{e.preventDefault();apply()};
+ $('searchEditor').oninput=e=>{
+  treeStop();warning.hidden=true;
+  if(e.target===input){
+   const n=split().length;amount.value=n;
+   $('searchDec').disabled=n<=1;$('searchInc').disabled=n>=31;
+  }
+ };
+ $('searchEditor').onkeydown=e=>{
+  if(e.key==='Escape'){show(searchLesson);e.target.blur()}
+  if(e.key==='Enter'&&e.target===amount){e.preventDefault();amount.blur()}
+ };
+ amount.onchange=()=>apply('resize');
+ length.onchange=()=>apply();
+ $('searchRandom').onclick=()=>apply('random');
+ $('searchInc').onclick=()=>apply('resize',1);
+ $('searchDec').onclick=()=>apply('resize',-1);
+ $('searchArrange').onclick=()=>apply('arrange');
+ target.onchange=()=>apply();
+ $('searchBuild').onclick=()=>{treeStop();treeGo(0,'record')};
+ $('searchLookup').onclick=()=>{treeStop();treeGo(searchLesson.lookup,'seek')};
+ return mode=>{
+  const {english,sample,key}=searchKinds[mode];
+  // 两种搜索树复用同一输入，便于按相同的插入次序比较查找路径。
+  const other=mode==='avl'?searchCache.get('bst'):mode==='bst'?searchCache.get('avl'):null;
+  let g=searchCache.get(mode);
+  if(other&&(!g||g.key!==other.key||g.values.join()!==other.values.join()))
+   g=buildSearch(mode,other.values,other.key,4,false);
+  g??=buildSearch(mode,sample.split(',').map(Number),key,4,false);
+  $('treeTitle').textContent=g.name;$('treeEnglish').textContent=english;
+  history.replaceState(null,'','#'+mode);
+  show(g);
+ };
+}
+
 const isPaths=()=>!$('pathPanel').hidden;
 const pathINF=1000000;
 const distanceText=d=>d===pathINF?'∞':String(d);
@@ -4146,12 +4522,12 @@ function renderPaths(s){
 }
 
 const isRebuild=()=>!$('treeModeRebuild').hidden;
-const activeLesson=()=>isPaths()?pathLesson:isMST()?mstLesson:isGraph()?graphLesson:isRB()?rbLesson:isStorage()?storageLesson:isRebuild()?derivation:traversal;
+const activeLesson=()=>isSearch()?searchLesson:isPaths()?pathLesson:isMST()?mstLesson:isGraph()?graphLesson:isRB()?rbLesson:isStorage()?storageLesson:isRebuild()?derivation:traversal;
 const treeTheme=type=>/访问|写入|完成|命中|树边|选边/.test(type)?'done':/入队|出队|划分|接链|右兄弟|旋|变色|双红|修复/.test(type)?'move':'hot';
 const treeCpp={"bfs":"void BFS(const MGraph& G, int v) {\n  std::queue<int> Q;\n\n  parent[v] = -1;\n  depth[v] = 0;\n  visited[v] = true;\n  visit(v);\n  Q.push(v);\n  while (!Q.empty()) {\n    v = Q.front(); Q.pop();\n    for (int w = 0; w < G.vexnum; ++w) {\n      if (!G.edge[v][w]) continue;\n      if (visited[w]) {\n        continue;  // \u5df2\u8bbf\u95ee\uff0c\u4e0d\u91cd\u590d\u5165\u961f\n      }\n      visited[w] = true;\n      visit(w);\n      depth[w] = depth[v] + 1;\n      parent[w] = v;  // \u9996\u6b21\u53d1\u73b0\uff0c\u8bb0\u5f55\u6811\u8fb9\n      Q.push(w);\n    }\n  }\n}\n\nvoid BFSTraverse(const MGraph& G, int start) {\n  for (int v = 0; v < G.vexnum; ++v)\n    visited[v] = false;\n  BFS(G, start);\n  for (int v = 0; v < G.vexnum; ++v)\n    if (!visited[v]) BFS(G, v);\n}","dfs":"void DFS(const MGraph& G, int v, int p) {\n  depth[v] = p < 0 ? 0 : depth[p] + 1;\n  visited[v] = true;\n  visit(v);\n  parent[v] = p;  // \u6839\u7684\u53cc\u4eb2\u4e3a -1\n  for (int w = 0; w < G.vexnum; ++w) {\n    if (!G.edge[v][w]) continue;\n    if (visited[w]) {\n      continue;  // \u5df2\u8bbf\u95ee\uff0c\u907f\u514d\u6cbf\u73af\u91cd\u590d\u9012\u5f52\n    }\n    DFS(G, w, v);\n  }\n  return;\n}\n\nvoid DFSTraverse(const MGraph& G, int start) {\n  for (int v = 0; v < G.vexnum; ++v)\n    visited[v] = false;\n  DFS(G, start, -1);\n  for (int v = 0; v < G.vexnum; ++v)\n    if (!visited[v]) DFS(G, v, -1);\n}","pre":"void PreOrder(BiTree T) {\n  if (T != nullptr) {\n    visit(T);              /* \u8bbf\u95ee\u6839\u7ed3\u70b9 */\n    PreOrder(T->lchild);   /* \u9012\u5f52\u904d\u5386\u5de6\u5b50\u6811 */\n    PreOrder(T->rchild);   /* \u9012\u5f52\u904d\u5386\u53f3\u5b50\u6811 */\n  }\n}","in":"void InOrder(BiTree T) {\n  if (T != nullptr) {\n    InOrder(T->lchild);    /* \u9012\u5f52\u904d\u5386\u5de6\u5b50\u6811 */\n    visit(T);              /* \u8bbf\u95ee\u6839\u7ed3\u70b9 */\n    InOrder(T->rchild);    /* \u9012\u5f52\u904d\u5386\u53f3\u5b50\u6811 */\n  }\n}","post":"void PostOrder(BiTree T) {\n  if (T != nullptr) {\n    PostOrder(T->lchild);  /* \u9012\u5f52\u904d\u5386\u5de6\u5b50\u6811 */\n    PostOrder(T->rchild);  /* \u9012\u5f52\u904d\u5386\u53f3\u5b50\u6811 */\n    visit(T);              /* \u8bbf\u95ee\u6839\u7ed3\u70b9 */\n  }\n}","level":"void LevelOrder(BiTree T) {\n  std::queue<BiTree> Q;\n  if (T == nullptr) return;\n  Q.push(T);                /* \u6839\u7ed3\u70b9\u5165\u961f */\n  while (!Q.empty()) {\n    auto p = Q.front(); Q.pop();\n    visit(p);               /* \u8bbf\u95ee\u51fa\u961f\u7ed3\u70b9 */\n    if (p->lchild != nullptr)\n      Q.push(p->lchild);\n    if (p->rchild != nullptr)\n      Q.push(p->rchild);\n  }\n}","build_pre":"BiTree Build(std::string_view P, std::string_view I) {\n  if (I.empty() || I.size() != P.size()) return nullptr;\n  char root = P.front();\n  // \u4e2d\u5e8f\u5e8f\u5217\u4e2d\u6839\u7684\u4f4d\u7f6e\u7b49\u4e8e\u5de6\u5b50\u6811\u7684\u7ed3\u70b9\u6570\u3002\n  const auto k = I.find(root);\n  if (k == std::string_view::npos) return nullptr;\n  auto T = NewNode(root);\n  T->lchild = Build(P.substr(1, k), I.substr(0, k));\n  T->rchild = Build(P.substr(k + 1), I.substr(k + 1));\n  return T;\n}","build_post":"BiTree Build(std::string_view S, std::string_view I) {\n  if (I.empty() || I.size() != S.size()) return nullptr;\n  char root = S.back();\n  const auto n = I.size();\n  const auto k = I.find(root);\n  if (k == std::string_view::npos) return nullptr;\n  auto T = NewNode(root);\n  T->lchild = Build(S.substr(0, k), I.substr(0, k));\n  T->rchild = Build(S.substr(k, n - k - 1), I.substr(k + 1));\n  return T;\n}","parent":"void AppendParent(PTree& T, ElemType x, int p) {\n  int i = T.n++;\n  T.nodes[i].data = x;\n  T.nodes[i].parent = p;\n}","child":"void AppendChild(CTree& T, ElemType x, int p) {\n  int i = T.n++;\n  T.nodes[i] = CTBox{x, nullptr};\n  if (p == -1) return;\n  auto *q = &T.links[i - 1];\n  *q = CTNode{i, nullptr};\n  CTNode *last = T.nodes[p].firstchild;\n  if (last == nullptr) {\n    T.nodes[p].firstchild = q;\n  } else {\n    while (last->next) last = last->next;\n    last->next = q;\n  }\n}","sibling":"void AppendSibling(CSNode nodes[], int i, ElemType x, int p) {\n  auto *q = &nodes[i];\n  *q = CSNode{x, nullptr, nullptr};\n  if (p == -1) return;\n  CSTree last = nodes[p].firstchild;\n  if (last == nullptr) {\n    nodes[p].firstchild = q;\n  } else {\n    while (last->nextsibling)\n      last = last->nextsibling;\n    last->nextsibling = q;\n  }\n}","rb_rotate":"void Rotate(Node *x, bool dir) {\n  auto *y = x->child[!dir];\n  x->child[!dir] = y->child[dir];\n  if (y->child[dir] != NIL)\n    y->child[dir]->parent = x;\n  y->parent = x->parent;\n  if (x == root) root = y;\n  else {\n    auto *p = x->parent;\n    p->child[x == p->child[1]] = y;\n  }\n  y->child[dir] = x;\n  x->parent = y;\n}","rb_insert":"void Insert(int key) {\n  auto *p = NIL, *x = root;\n  while (x != NIL) {\n    p = x;\n    if (key == x->key) {\n      return;\n    }\n    x = x->child[key > x->key];\n  }\n  x = &pool.at(used++);\n  *x = Node{key, RED, p, {NIL, NIL}};\n  if (p == NIL) {\n    root = x;\n  } else {\n    p->child[key > p->key] = x;\n  }\n  while (x->parent->color == RED) {\n    p = x->parent;\n    auto *g = p->parent;\n    bool d = (p == g->child[1]);\n    auto *u = g->child[!d];\n    if (u->color == RED) {\n      p->color = u->color = BLACK;\n      g->color = RED;\n      x = g;\n    } else {\n      if (x == p->child[!d]) {\n        Rotate(p, d);\n        x = p;\n        p = x->parent;\n      }\n      p->color = BLACK;\n      g->color = RED;\n      Rotate(g, !d);\n    }\n  }\n  if (root->color == RED) {\n    root->color = BLACK;\n  }\n}","rb_find":"Node *Find(int key) {\n  auto *x = root;\n  while (x != NIL) {\n    if (key == x->key) {\n      return x;\n    }\n    x = x->child[key > x->key];\n  }\n  return NIL;\n}","rb_fix":"void FixDelete(Node *x) {\n  while (x != root && x->color == BLACK) {\n    auto *p = x->parent;\n    bool d = (x == p->child[1]);\n    auto *w = p->child[!d];\n    if (w->color == RED) {\n      w->color = BLACK;\n      p->color = RED;\n      Rotate(p, d);\n      w = p->child[!d];\n    }\n    if (w->child[0]->color == BLACK &&\n        w->child[1]->color == BLACK) {\n      w->color = RED;\n      x = p;\n    } else {\n      if (w->child[!d]->color == BLACK) {\n        auto *near = w->child[d];\n        near->color = BLACK;\n        w->color = RED;\n        Rotate(w, !d);\n        w = p->child[!d];\n      }\n      w->color = p->color;\n      p->color = BLACK;\n      w->child[!d]->color = BLACK;\n      Rotate(p, d);\n      x = root;\n    }\n  }\n  if (x->color == RED) {\n    x->color = BLACK;\n  }\n}","rb_delete":"void Delete(int key) {\n  auto *z = Find(key);\n  if (z == NIL) return;\n  auto *y = z;\n  if (z->child[0] != NIL && z->child[1] != NIL) {\n    y = z->child[1];\n    while (y->child[0] != NIL) {\n      y = y->child[0];\n    }\n  }\n  auto *x = y->child[y->child[0] == NIL];\n  auto *p = y->parent;\n  x->parent = p;\n  if (y != z) z->key = y->key;\n  if (y == root) {\n    root = x;\n  } else {\n    p->child[y == p->child[1]] = x;\n  }\n  if (y->color == BLACK)\n    FixDelete(x);\n}"};
 function treeCode(){
  const lesson=activeLesson();
- const view=isRB()?lesson.sources[tSteps[tPos].op]:lesson;
+ const view=isSearch()?searchCodes[tSteps[tPos].op]:isRB()?lesson.sources[tSteps[tPos].op]:lesson;
  return language==='cpp'?view.cpp:view.code;
 }
 let shownTreeCode='';
@@ -4174,26 +4550,29 @@ function showTreeLesson(){
  const lesson=activeLesson();
  $('treeLesson').hidden=!lesson;
  const nodes=isRebuild()?derivation?.nodes:treeNodes;
- $('treeLab').classList.toggle('wideTree',isPaths()||isMST()||isGraph()?false:isRB()?lesson.ops.length>14:isStorage()?lesson.nodes.length>14:!!nodes&&nodes.at(-1).depth>=4);
+ $('treeLab').classList.toggle('wideTree',isSearch()?lesson.tree&&lesson.values.length>14:isPaths()||isMST()||isGraph()?false:isRB()?lesson.ops.length>14:isStorage()?lesson.nodes.length>14:!!nodes&&nodes.at(-1).depth>=4);
  $('rebuildEmpty').hidden=!!derivation;
+ $('searchPlot').hidden=!isSearch();
+ $('treeWidthBar').hidden=isSearch()&&!lesson.tree;
  $('pathPlot').hidden=!isPaths();
  $('mstPlot').hidden=!isMST();
  $('graphPlot').hidden=!isGraph();
  $('rbPlot').hidden=!isRB();
  $('storagePlot').hidden=!isStorage();
- $('traversePlot').hidden=isPaths()||isMST()||isGraph()||isRB()||isStorage()||isRebuild();
+ $('traversePlot').hidden=isSearch()||isPaths()||isMST()||isGraph()||isRB()||isStorage()||isRebuild();
  $('rebuildPlot').hidden=!isRebuild();
  tSteps=lesson?.steps||[];
- if(!$('treeLab').hidden)document.title=(isPaths()||isMST()||isGraph()||isRB()||isStorage()?lesson.name:isRebuild()?'三序互推':treeNames[treeMode])+' · 算法实验室';
+ if(!$('treeLab').hidden)document.title=(isSearch()||isPaths()||isMST()||isGraph()||isRB()||isStorage()?lesson.name:isRebuild()?'三序互推':treeNames[treeMode])+' · 算法实验室';
  if(!lesson)return;
  shownTreeCode='';
  const rows=tSteps.map((s,i)=>`<button data-at="${i}" class="record"><b>${String(i+1).padStart(2,'0')}</b><span class="tag ${treeTheme(s.type)}">${s.type}</span><span class="desc">${s.label}</span></button>`);
- $('treeRecords').innerHTML=isPaths()?roundRecords(lesson.rounds,rows):rows.join('');
+ $('treeRecords').innerHTML=isPaths()||isSearch()?roundRecords(lesson.rounds,rows):rows.join('');
  tRecordRows=$('treeRecords').querySelectorAll('.record');
- $('treeTotalSteps').textContent=isPaths()?`共 ${lesson.rounds.length-1} 轮 · ${tSteps.length} 步`:`共 ${tSteps.length} 步`;
+ const countRounds=isPaths()||isSearch()&&['linear','binary'].includes(lesson.mode);
+ $('treeTotalSteps').textContent=countRounds?`共 ${lesson.rounds.length-1} 轮 · ${tSteps.length} 步`:`共 ${tSteps.length} 步`;
  $('treeSeek').max=tSteps.length;
  const level=!isRebuild()&&treeMode==='level';
- $('treeCost').innerHTML=isPaths()&&lesson.floyd?'<span>邻接矩阵</span><span>时间 <b>O(V³)</b></span><span>辅助空间 <b>O(V²)</b></span>':isMST()&&lesson.kruskal?'<span>并查集</span><span>时间 <b>O(V + E log E)</b></span><span>辅助空间 <b>O(V + log E)</b></span>':isPaths()||isMST()||isGraph()?'<span>邻接矩阵</span><span>时间 <b>O(V²)</b></span><span>辅助空间 <b>O(V)</b></span>':isRB()?'<span>单次操作 <b>O(log n)</b></span><span>辅助空间 <b>O(1)</b></span>':isStorage()?'<span>建表最坏时间 <b>'+(storageMode==='parent'?'O(n)':'O(n²)')+'</b></span><span>存储空间 <b>O(n)</b></span>':`<span>${isRebuild()?'最坏时间':'时间'} <b>${isRebuild()?'O(n²)':'O(n)'}</b></span><span>辅助空间 <b>${level?'O(w)':'O(h)'}</b></span><span>${level?'队列':'递归栈'}</span>`;
+ $('treeCost').innerHTML=isSearch()?'<span>查找时间 <b>'+searchKinds[lesson.mode].cost+'</b></span><span>辅助空间 <b>O(1)</b></span>'+(lesson.mode==='block'?'<span>索引 <b>O(m)</b></span>':''):isPaths()&&lesson.floyd?'<span>邻接矩阵</span><span>时间 <b>O(V³)</b></span><span>辅助空间 <b>O(V²)</b></span>':isMST()&&lesson.kruskal?'<span>并查集</span><span>时间 <b>O(V + E log E)</b></span><span>辅助空间 <b>O(V + log E)</b></span>':isPaths()||isMST()||isGraph()?'<span>邻接矩阵</span><span>时间 <b>O(V²)</b></span><span>辅助空间 <b>O(V)</b></span>':isRB()?'<span>单次操作 <b>O(log n)</b></span><span>辅助空间 <b>O(1)</b></span>':isStorage()?'<span>建表最坏时间 <b>'+(storageMode==='parent'?'O(n)':'O(n²)')+'</b></span><span>存储空间 <b>O(n)</b></span>':`<span>${isRebuild()?'最坏时间':'时间'} <b>${isRebuild()?'O(n²)':'O(n)'}</b></span><span>辅助空间 <b>${level?'O(w)':'O(h)'}</b></span><span>${level?'队列':'递归栈'}</span>`;
  $('treeRecords').scrollTop=$('treeSource').scrollLeft=$('treeSource').scrollTop=0;
  treeGo(lesson.pos);
 }
@@ -4426,6 +4805,7 @@ function initTree(){
   reveal(box,box.querySelector('.active'));
  };
  $('treeExplain').onclick=()=>{
+  if(isSearch())return explainSearch();
   if(isPaths())return explainPaths();
   if(isMST())return explainMST();
   if(isGraph())return explainGraph();
@@ -4453,20 +4833,21 @@ function initTree(){
  new ResizeObserver(()=>{
   if($('treeLab').hidden)return;
   // 树图自身的高度变化也会触发观察器。只有可用宽度或视口高度改变才重排红黑树。
-  if(isRB()&&rbView?.stageWidth===$('rbSvg').parentElement.clientWidth&&rbView.viewportHeight===innerHeight)return;
+  if((isRB()||isSearch()&&searchLesson.tree)&&rbView?.stageWidth===$(isRB()?'rbSvg':'searchSvg').parentElement.clientWidth&&rbView.viewportHeight===innerHeight)return;
   if(tSteps.length)treeGo(tPos);
  }).observe($('treeLab'));
 }
 function leaveTree(){
  if($('treeLab').hidden)return;
- if(['#tree','#rebuild','#storage','#rbtree','#graph','#mst','#paths'].includes(location.hash))history.replaceState(null,'',location.href.split('#')[0]);
+ if(isSearch()||['#tree','#rebuild','#storage','#rbtree','#graph','#mst','#paths'].includes(location.hash))history.replaceState(null,'',location.href.split('#')[0]);
  clearRBMotion();
  treeStop();$('treeLab').hidden=true;$('sortLab').hidden=false;
- for(const link of [$('treeLink'),$('storageLink'),$('rbLink'),$('graphLink'),$('mstLink'),$('pathLink')]){
+ for(const link of document.querySelectorAll('#treeNav button,#searchNav button')){
   link.classList.remove('active');link.setAttribute('aria-pressed','false');
  }
 }
 function openTree(linkId){
+ const search=$(linkId).dataset.search;
  const storage=linkId==='storageLink',rb=linkId==='rbLink',graph=linkId==='graphLink',mst=linkId==='mstLink',paths=linkId==='pathLink';
  closeMenu();
  if(!$('treeLab').hidden&&$(linkId).classList.contains('active'))return;
@@ -4476,7 +4857,7 @@ function openTree(linkId){
   inGame=false;$('game').removeAttribute('srcdoc');$('paging').hidden=true;
  }
  $('sortLab').hidden=true;$('treeLab').hidden=false;
- for(const link of [$('treeLink'),$('storageLink'),$('rbLink'),$('graphLink'),$('mstLink'),$('pathLink')]){
+ for(const link of document.querySelectorAll('#treeNav button,#searchNav button')){
   const active=link.id===linkId;
   link.classList.toggle('active',active);link.setAttribute('aria-pressed',String(active));
  }
@@ -4484,15 +4865,19 @@ function openTree(linkId){
  $('pageLink').classList.remove('active');
  $('treeTitle').textContent=paths?'最短路径':mst?'最小生成树':graph?'图遍历':rb?'红黑树':storage?'树的存储':'二叉树遍历';
  $('treeEnglish').textContent=paths?'Shortest Paths':mst?'Minimum Spanning Tree':graph?'Graph Traversal':rb?'Red-Black Tree':storage?'Tree Storage':'Binary Tree Traversal';
- $('treeModes').hidden=storage||rb||graph||mst||paths;
+ $('searchPanel').hidden=!search;
+ $('treeModes').hidden=!!search||storage||rb||graph||mst||paths;
  $('pathPanel').hidden=$('pathModes').hidden=!paths;
  $('mstPanel').hidden=$('mstModes').hidden=!mst;
  $('graphPanel').hidden=$('graphModes').hidden=!graph;
- if(!rb)clearRBMotion();
+ clearRBMotion();
  $('rbPanel').hidden=$('rbSamples').hidden=!rb;
  $('storagePanel').hidden=!storage;
  window.scrollTo(0,0);
- if(storage||rb||graph||mst||paths)$('treeModeTraverse').hidden=$('treeModeRebuild').hidden=true;
+ if(search||storage||rb||graph||mst||paths)$('treeModeTraverse').hidden=$('treeModeRebuild').hidden=true;
+ const nav=$(linkId);
+ if(nav.offsetParent)nav.scrollIntoView({block:'nearest'});
+ if(search)return openSearch(search);
  if(paths){
   history.replaceState(null,'','#paths');
   if(pathLesson){pathLesson.size=null;showTreeLesson()}
@@ -4515,10 +4900,12 @@ function openTree(linkId){
   else showStorage(parseStorage($('storageValues').value));
  }else setTreePanel(location.hash==='#rebuild'||$('tabRebuild').getAttribute('aria-pressed')==='true');
 }
-for(const id of ['treeLink','storageLink','rbLink','graphLink','mstLink','pathLink'])$(id).onclick=()=>openTree(id);
+for(const link of document.querySelectorAll('#treeNav button,#searchNav button'))link.onclick=()=>openTree(link.id);
+const openSearch=initSearch();
 prepare();
 initTree();
-if(location.hash==='#paths')$('pathLink').click();
+if(Object.hasOwn(searchKinds,location.hash.slice(1)))$(location.hash.slice(1)+'Link').click();
+else if(location.hash==='#paths')$('pathLink').click();
 else if(location.hash==='#mst')$('mstLink').click();
 else if(location.hash==='#graph')$('graphLink').click();
 else if(location.hash==='#rbtree')$('rbLink').click();

@@ -8,6 +8,7 @@
 | 新增排序、改变比较顺序或轮次 | [代码与交互](implementation.md) | 两种语言同输入逐步核对，编译导出程序 |
 | 编辑器、记录、变量、代码展示或下载 | [代码与交互](implementation.md)、[界面与布局](interface.md) | 回放定位、切换语言、放大、复制和下载 |
 | 分页挑战 | [代码与交互](implementation.md)、[界面与布局](interface.md) | 预装状态、自动命中、策略、撤销和结算 |
+| 查找算法 | [查找算法](search.md)、[界面与布局](interface.md) | 哨兵、分块索引、折半区间、搜索路径、四类旋转和双语高亮 |
 | 二叉树遍历与三序互推 | [树与遍历](tree.md)、[界面与布局](interface.md) | 四种遍历序列、队列状态、随机出题、两种方向的推导回放与错误输入 |
 | 树的存储 | [树的存储](storage.md)、[界面与布局](interface.md) | 多叉树输入、双亲下标、孩子链和右兄弟指针 |
 | 红黑树 | [红黑树](red-black.md)、[界面与布局](interface.md) | 插入、删除、查找、黑高、旋转与代码同步 |
@@ -22,9 +23,11 @@
 | --- | --- |
 | [AGENTS.md](../AGENTS.md) | 项目级代理入口，指向统一规则 |
 | [Agent.md](../Agent.md) | 全项目共同遵守的规则和完成条件 |
-| [index.html](../index.html) | 自包含网页，含排序、二叉树、树的存储、红黑树、图遍历、内嵌模块和分页挑战 |
+| [index.html](../index.html) | 自包含网页，含排序、查找、二叉树、树的存储、红黑树、图遍历、内嵌模块和分页挑战 |
 | [sort-algorithms.c](../sort-algorithms.c) / [sort-algorithms.cpp](../sort-algorithms.cpp) | 全部排序的独立示例程序，含两个冒泡方向 |
 | [tree-graph-algorithms.cpp](../tree-graph-algorithms.cpp) / [scripts/build_cpp_views.py](../scripts/build_cpp_views.py) | 树和图的 C++17 核心函数、原生测试及代码视图生成 |
+| [C11](../search.c) / [C++17](../search.cpp) / [构建](../scripts/build_search.py) | 五种查找、搜索树插入与平衡调整、离线模块和对照测试 |
+| [分块查找预览](../search-preview.png) / [AVL 预览](../avl-preview.png) | 索引定位与旋转前的失衡状态 |
 | [tree-algorithms.c](../tree-algorithms.c) | 二叉树四种遍历的独立示例程序 |
 | [tree-storage.c](../tree-storage.c) / [scripts/build_storage.py](../scripts/build_storage.py) | 三种存储结构、原生测试及离线模块生成 |
 | [red-black-tree.c](../red-black-tree.c) / [scripts/build_redblack.py](../scripts/build_redblack.py) | 红黑树的 C11 算法、性质检查和离线模块生成 |

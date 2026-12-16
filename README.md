@@ -1,14 +1,14 @@
 # 算法实验室
 
-一个可以离线使用的中文算法学习网页。用自己的数据逐步观察排序，或者扮演操作系统做页面置换决策。
+一个可以离线使用的中文算法学习网页。用自己的数据逐步观察排序、查找、树和图，或者扮演操作系统做页面置换决策。
 
 [打开算法实验室](https://2021hunter.github.io/algorithm-lab/) · [二叉树遍历](https://2021hunter.github.io/algorithm-lab/#tree) · [三序互推练习](https://2021hunter.github.io/algorithm-lab/#rebuild) · [树的存储](https://2021hunter.github.io/algorithm-lab/#storage) · [红黑树](https://2021hunter.github.io/algorithm-lab/#rbtree) · [图遍历](https://2021hunter.github.io/algorithm-lab/#graph) · [最小生成树](https://2021hunter.github.io/algorithm-lab/#mst) · [最短路径](https://2021hunter.github.io/algorithm-lab/#paths)
 
 ## 快速开始
 
-下载仓库并解压，用 Chrome 打开 [index.html](index.html)。也可以单独下载这个 HTML 文件。页面内嵌排序、树和图实验所需的 WebAssembly 模块，无需启动服务或安装编译器。
+下载仓库并解压，用 Chrome 打开 [index.html](index.html)。也可以单独下载这个 HTML 文件。页面内嵌排序、查找、树和图实验所需的 WebAssembly 模块，无需启动服务或安装编译器。
 
-排序、树与图的「参考代码」右上角都可以切换 C 和 C++。放大代码后也能切换，当前步骤和高亮保持同步。树与图的两种语言共用同一组演示步骤，复制时只取所选语言的核心函数。完整的 [树与图 C++17 示例](tree-graph-algorithms.cpp) 可单独编译运行。
+排序、查找、树与图的「参考代码」右上角都可以切换 C 和 C++。放大代码后也能切换，当前步骤和高亮保持同步。树与图的两种语言共用同一组演示步骤，复制时只取所选语言的核心函数。完整的 [树与图 C++17 示例](tree-graph-algorithms.cpp) 可单独编译运行。
 
 ## 排序演示
 
@@ -19,6 +19,14 @@
 - 代码区展示核心函数。复制或下载可获得带当前输入的完整程序。全部算法也可在 [C11 源码](sort-algorithms.c)和 [C++17 源码](sort-algorithms.cpp)中查看。树的遍历见 [tree-algorithms.c](tree-algorithms.c)。
 
 ![排序演示与分轮回放](sort-preview.png)
+
+## 查找算法
+
+[顺序查找](https://2021hunter.github.io/algorithm-lab/#linear) · [分块查找](https://2021hunter.github.io/algorithm-lab/#block) · [折半查找](https://2021hunter.github.io/algorithm-lab/#binary) · [二叉搜索树](https://2021hunter.github.io/algorithm-lab/#bst) · [平衡二叉树](https://2021hunter.github.io/algorithm-lab/#avl)
+
+自定义序列和目标，观察哨兵、分块索引、折半区间与树上的查找路径。两种搜索树共用输入，点击「建树过程」可逐步回看插入与 AVL 旋转。详见[查找算法](docs/search.md)、[C 源码](search.c)与 [C++ 源码](search.cpp)。
+
+![分块查找的索引和块内比较](search-preview.png)
 
 ## 二叉树遍历
 

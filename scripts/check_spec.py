@@ -13,6 +13,7 @@ from pathlib import Path
 from build_cpp_views import cpp_views
 from build_graph import graph_views
 from build_mst import mst_views, path_views
+from build_search import search_views
 from check_paths import check_paths
 from check_mst import check_forests
 from build_storage import storage_views
@@ -125,6 +126,7 @@ def check_page():
     check_cpp_views(page)
     check_graph(page, markup)
     check_mst(page, markup)
+    check_search(page, markup)
     check_path_views(page, markup)
     check_redblack(page, markup)
     print("OK: page structure, select labels, theme markers, module headers, 14 source views")
@@ -146,6 +148,36 @@ def check_cpp_views(page):
     for fn, tag, line in redblack_views()["events"].values():
         require(views["rb_" + fn].splitlines()[line-1].strip(), f"empty C++ line for {tag}")
     print(f"OK: {len(views)} paired C and C++ tree and graph views")
+
+
+def check_search(page, markup):
+    for control in ("linearLink", "blockLink", "binaryLink", "bstLink", "avlLink",
+                    "searchValues", "searchKey", "searchApply", "searchAmount", "searchSize",
+                    "searchRandom", "searchArrange", "searchCells", "searchSvg",
+                    "searchBuild", "searchLookup", "searchSummary"):
+        require(markup.ids.count(control) == 1, f"missing or duplicate #{control}")
+    binary = re.search(r'^const searchBinary="([A-Za-z0-9+/=]+)";$', page, re.M)
+    require(binary and base64.b64decode(binary[1], validate=True).startswith(b"\0asm\1\0\0\0"),
+            "missing offline search module")
+    embedded = re.search(r"^const searchCodes=(.+);$", page, re.M)
+    views = search_views()
+    require(embedded and json.loads(embedded[1]) == views, "run scripts/build_search.py")
+    expected = dict(SENTINEL="A[0]", SCAN="A[i] !=", RESULT="return i",
+                    INDEX="B[j].maxKey", PROBE="A[i] ==", HIT="return i", MISS="return 0",
+                    RANGE="low = 1", MID="A[mid] ==", FOUND="return mid", LOWER="high = mid",
+                    UPPER="low = mid", EMPTY="return 0", INSERT="NewNode", BUILD="key <",
+                    DUP="return;", LEFT="T = q", RIGHT="T = q", BALANCE="bf = Height",
+                    VISIT="key == T->key", MATCH="return T", ABSENT="return ")
+    seen = set()
+    for name, view in views.items():
+        for lang in ("code", "cpp"):
+            code = view[lang]
+            require(not re.search(r"TRACE|#include|main\(", code), f"non-core code in {name}")
+            for tag, line in view["events"].values():
+                seen.add(tag)
+                require(expected[tag] in code.splitlines()[line-1], f"{name} {lang} {tag}")
+    require(seen == set(expected), "incomplete search events")
+    print("OK: five search algorithms, offline WebAssembly and six paired code views")
 
 
 def check_path_views(page, markup):
@@ -332,6 +364,8 @@ def check_native(engines):
                                 "-pedantic", str(program), "-o", str(out)], check=True)
                 return subprocess.check_output([str(out)], text=True, timeout=5).splitlines()
 
+            for row in run(ROOT / f"search.{lang}"):
+                print(standard, row)
             rows = run(ROOT / f"sort-algorithms.{lang}")
             require(len(rows) == len(VARIANTS), f"{lang} bundle output")
             for row in rows:
