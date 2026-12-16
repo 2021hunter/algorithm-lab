@@ -600,14 +600,9 @@ select+svg{transition:transform .16s ease,color .16s ease}
 /* 红黑树 */
 #rbSamples{display:flex;gap:4px;margin:0 14px 0 auto}
 #rbSamples button{font-size:13px}
-#rbPlot .topline{display:grid;grid-template-columns:1fr auto 1fr;row-gap:9px}
-#rbPlot .legend{justify-self:end;gap:13px}
+#rbPlot .legend{gap:13px}
 #rbPlot .legend label{display:flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap}
 #rbNil{margin:0;accent-color:#26282e}
-#rbActions{display:flex;align-items:center;padding:3px;gap:2px;background:#eff0f2;border-radius:10px}
-#rbKey{border:0;border-radius:7px;height:29px;width:66px;text-align:center;font:14px var(--mono);background:#fff;box-shadow:0 1px 3px #181c2521}
-#rbActions button{padding:5px 12px;font-size:13px;border-radius:7px}
-#rbActions button:hover{background:#fff}
 #rbSvg text{font:600 14px var(--mono);text-anchor:middle;dominant-baseline:central;fill:#fff}
 #rbSvg .rbEmpty{fill:var(--muted);font-size:14px;font-family:inherit}
 #rbTimeline{display:flex;align-items:center;gap:12px;color:var(--sub);font-size:12px;white-space:nowrap;margin:2px 0 9px}
@@ -619,9 +614,6 @@ select+svg{transition:transform .16s ease,color .16s ease}
 #rbHeight.pending{color:#b46417;font-size:13px}
 #rbPlot .treeStage{margin-top:4px}
 @media(max-width:750px){
- #rbPlot .topline{grid-template-columns:1fr auto}
- #rbActions{grid-row:1;grid-column:1/-1}
- #rbActions button{flex:1}
  #rbPlot .legend{gap:7px}
  #rbSamples{margin-right:4px}
  #rbTimeline{gap:5px}
@@ -787,12 +779,6 @@ select+svg{transition:transform .16s ease,color .16s ease}
    <div id="rbPlot" hidden>
     <div class="topline">
      <div class="metrics"><span>结点 <b id="rbCount"></b></span><span>黑高 <b id="rbHeight"></b></span></div>
-     <form id="rbActions" aria-label="追加操作" title="追加到操作序列末尾" novalidate>
-      <input type="text" inputmode="numeric" aria-label="操作关键字" title="输入关键字，将操作追加到序列末尾" id="rbKey" value="15" autocomplete="off">
-      <button type="submit" class="soft" data-rb="0">插入</button>
-      <button type="submit" class="soft" data-rb="1">删除</button>
-      <button type="submit" class="soft" data-rb="2">查找</button>
-     </form>
      <div class="legend"><span><i></i>当前</span><span><i></i>关联</span><label><input type="checkbox" id="rbNil">显示 NIL</label></div>
     </div>
     <div class="treeStage" tabindex="0" aria-label="红黑树图"><svg id="rbSvg" role="img" aria-label="红黑树"></svg></div>
@@ -1923,7 +1909,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){closeMenu();return}
  if(inGame||e.target.closest('input,textarea,select'))return;
  if(e.key==='?'){$('help').click();return}
- if(e.code==='Space'&&e.target.tagName==='BUTTON'&&e.target.closest('#sidebar,.langSwitch,.treeSwitch,#treeExplain,#treeEditor,#storageEditor,#rbEditor,#rbSamples,#rbActions,#rbOps,#rebuildForm,#rebuildTools,#rebuildPlot,#treeWidthBar,.panelhead'))return;
+ if(e.code==='Space'&&e.target.tagName==='BUTTON'&&e.target.closest('#sidebar,.langSwitch,.treeSwitch,#treeExplain,#treeEditor,#storageEditor,#rbEditor,#rbSamples,#rbOps,#rebuildForm,#rebuildTools,#rebuildPlot,#treeWidthBar,.panelhead'))return;
  if(!$('treeLab').hidden){
   if($('treeLesson').hidden)return;
   if(e.target.closest('.treeStage.pan')&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
@@ -2976,17 +2962,6 @@ function initRB(){
  $('rbDec').onclick=()=>resize(amount.valueAsNumber-1);
  $('rbInsertSample').onclick=()=>rbApply(()=>({ops:parseRB(input.defaultValue)}));
  $('rbDeleteSample').onclick=()=>rbApply(()=>({ops:parseRB('7, 3, 18, 10, 22, 8, 11, 26, 删3, 删10, 删18, 删22'),jump:8}));
- $('rbKey').oninput=()=>{treeStop();$('rbWarning').hidden=true};
- $('rbActions').onsubmit=e=>{
-  e.preventDefault();
-  rbApply(()=>{
-   const raw=$('rbKey').value.trim();
-   if(!/^-?\d+$/.test(raw)||Math.abs(Number(raw))>9999)throw Error('操作关键字应为 −9999 到 9999 的整数。');
-   const ops=parseRB(input.value),jump=ops.length;
-   ops.push({op:Number(e.submitter?.dataset.rb||0),key:Number(raw)});
-   return {ops,jump};
-  });
- };
  $('rbOps').onclick=e=>{
   const b=e.target.closest('[data-round]');
   if(b){treeStop();treeGo(rbLesson.starts[+b.dataset.round])}
@@ -3000,7 +2975,7 @@ function explainRB(){
   '<p><b>黑高</b>　从根出发，不计根本身，计入终点 NIL。调整过程中若暂时违反性质，黑高显示为「调整中」。勾选「显示 NIL」可见空叶。</p>'+
   '<p><b>插入</b>　先按搜索顺序插入红结点。出现双红时，叔叔红就变色并向上检查，叔叔黑则通过旋转和变色修复。重复值跳过。</p>'+
   '<p><b>删除</b>　有两个孩子时先找中序后继。若实际移去黑结点，根据替代结点、兄弟和近远两个侄子的颜色修复。近侧指靠近缺黑一侧。查找不会修改树。</p>'+
-  '<p><b>操作序列</b>　用逗号分隔 1 至 62 次操作，如 41, 38, 31, 删38, 查31。整数范围为 −9999 至 9999。图上按钮向序列末尾追加操作并定位到该操作。点击下方任一项可回看。点击步骤记录中的插入、变色或旋转可重播该动作。</p>'+
+  '<p><b>操作序列</b>　用逗号分隔 1 至 62 次操作，如 41, 38, 31, 删38, 查31。整数范围为 −9999 至 9999。修改序列后点击「应用」，点击树图下方的任一项可回看。点击步骤记录中的插入、变色或旋转可重播该动作。</p>'+
   '<p><b>C11 约定</b>　child[0] 为左孩子，child[1] 为右孩子。Rotate(x, 0) 左旋，Rotate(x, 1) 右旋。NIL 为共享黑色哨兵，pool 为预分配结点数组。</p>');
 }
 
