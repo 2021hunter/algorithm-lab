@@ -2622,47 +2622,104 @@ function buildRB(ops){
  }
  return {name:'红黑树',ops,starts,steps,sources,code:sources[ops[0].op].code,pos:0};
 }
+// C 快照按中序给出结点，空叶也占位。由下往上合并各层轮廓，避免偏斜子树把根推离中心。
+function layoutRB(rows,stage){
+ const all=[],layers=[],byKey=new Map();
+ for(let i=0;i<rows.length;i+=4){
+  const [key,p,red,depth]=rows.subarray(i,i+4),nil=key===rbEmpty;
+  const nd={key,p,red,depth,nil,children:[],offset:0};
+  all.push(nd);
+  (layers[depth]??=[]).push(nd);
+  if(!nil)byKey.set(key,nd);
+ }
+ for(const nd of all)if(nd.depth)byKey.get(nd.p).children.push(nd);
+ // 两棵子树在任一共同层上都要留出结点及高亮圈的间距。
+ for(let depth=layers.length-1;depth>=0;depth--){
+  for(const nd of layers[depth]){
+   nd.bounds=[[0,0]];
+   nd.min=nd.max=0;
+   if(nd.nil)continue;
+   const [left,right]=nd.children;
+   const height=Math.max(left.bounds.length,right.bounds.length);
+   // 高层留宽、底层收紧。实结点投影仍按关键字递增，空叶只参与防碰撞。
+   let spread=Math.max([0,22,42,64][height]??96,left.max+20,20-right.min);
+   for(let j=0;j<Math.min(left.bounds.length,right.bounds.length);j++){
+    spread=Math.max(spread,(left.bounds[j][1]-right.bounds[j][0]+44)/2);
+   }
+   left.offset=-spread;right.offset=spread;
+   if(!left.nil)nd.min=left.min-spread;
+   if(!right.nil)nd.max=right.max+spread;
+   for(let j=0;j<height;j++){
+    const l=left.bounds[j],r=right.bounds[j];
+    nd.bounds.push([l?l[0]-spread:r[0]+spread,r?r[1]+spread:l[1]-spread]);
+   }
+  }
+ }
+ const extent=Math.max(...layers[0][0].bounds.flat().map(Math.abs));
+ const base=Math.min(stage.clientWidth,Math.max(490,2*extent+56));
+ const width=treeDisplayWidth(Math.max(byKey.size+1,2*extent/50),base);
+ const scale=(width-56)/Math.max(base-56,2*extent,1);
+ for(const layer of layers){
+  for(const nd of layer)nd.x=nd.depth?byKey.get(nd.p).x+nd.offset*scale:width/2;
+ }
+ return {all,byKey,width,levels:Math.max(0,layers.length-2)};
+}
 let rbMotion=0,rbPrevious=null;
 function drawRB(s,center=false){
  cancelAnimationFrame(rbMotion);
  const svg=$('rbSvg'),stage=svg.parentElement,showNil=$('rbNil').checked;
  if(!stage.clientWidth)return;
- const n=(s.rows.length/4-1)/2;
- const width=treeDisplayWidth(n+1,Math.min(stage.clientWidth,Math.max(490,(n+1)*80)));
- const nodes=[],byKey=new Map(),last=[],gapX=[],pitch=(width-56)/Math.max(1,n);
+ const {all,byKey,width,levels}=layoutRB(s.rows,stage);
  const showGap=s.focus===rbEmpty&&['deficit','redSibling','nearRed','farRed','pushBlack','remove'].includes(s.tag);
- for(let i=0;i<s.rows.length;i+=4){
-  const [key,p,red,depth]=s.rows.subarray(i,i+4),nil=key===rbEmpty;
-  // 后继接替双亲的关键字时，原后继在其右侧，故相等时也选右空叶。
-  const removedRight=s.related[1]>=p;
-  const gap=showGap&&nil&&p===s.related[0]&&n>0&&
-   (s.tag!=='remove'||s.rows[i+(removedRight?-4:4)]===p);
-  if(nil&&!showNil&&!gap)continue;
-  const x=n?28+pitch*i/8:width/2;
-  if(last[depth]!=null)gapX[depth]=Math.min(gapX[depth]??Infinity,x-last[depth]);
-  last[depth]=x;
-  const node={key,p,red,depth,nil,x,active:nil?gap:key===s.focus};
-  nodes.push(node);
-  if(!nil)byKey.set(key,node);
+ const nodes=all.filter(nd=>{
+  if(!nd.nil){nd.active=nd.key===s.focus;return true}
+  // 替代空叶在被移除结点的原位置。后继与新双亲同值时选右边。
+  const parent=byKey.get(nd.p);
+  nd.active=showGap&&parent&&nd.p===s.related[0]&&
+   (s.tag!=='remove'||parent.children[Number(s.related[1]>=nd.p)]===nd);
+  return showNil||nd.active;
+ });
+ // 按同层相邻结点的最小净空统一圆的大小，给高亮外圈留出余量。
+ const last=[],lastReal=[];
+ let realGap=Infinity,radius=19,nilRadius=15;
+ for(const nd of nodes){
+  const prev=last[nd.depth];
+  if(prev){
+   const gap=nd.x-prev.x;
+   if(prev.nil&&nd.nil)nilRadius=Math.min(nilRadius,gap*.365);
+   else if(!prev.nil&&!nd.nil)radius=Math.min(radius,gap*.365);
+   else{
+    radius=Math.min(radius,gap*.46);
+    nilRadius=Math.min(nilRadius,gap*.27);
+   }
+  }
+  last[nd.depth]=nd;
+  if(!nd.nil){
+   if(lastReal[nd.depth])realGap=Math.min(realGap,nd.x-lastReal[nd.depth].x);
+   lastReal[nd.depth]=nd;
+  }
  }
- const levels=Math.max(0,...nodes.map(nd=>nd.depth));
- const gapY=Math.min(68,Math.max(49,(innerHeight*.26-54)/Math.max(1,levels)));
- const height=Math.max(174,54+levels*gapY);
+ nilRadius=Math.min(nilRadius,radius);
+ // 层高只取决于实结点，切换 NIL 时不改变主树坐标。
+ const gapY=Math.min(68,18+realGap,Math.max(50,(innerHeight*.26-54)/Math.max(1,levels)));
+ const top=Math.max(27,(174-levels*gapY)/2);
+ const height=Math.max(174,top+27+Math.max(0,...nodes.map(nd=>nd.depth))*gapY);
  svg.setAttribute('width',width);svg.setAttribute('height',height);
  stage.classList.toggle('pan',width>stage.clientWidth);
  const previous=rbPrevious;
  const animate=previous&&previous.lesson===rbLesson&&Math.abs(previous.pos-tPos)===1&&
   (s.type.endsWith('旋')||previous.type.endsWith('旋'))&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
- rbPrevious={lesson:rbLesson,pos:tPos,type:s.type,byKey};
+ rbPrevious={lesson:rbLesson,pos:tPos,type:s.type,byKey,width,height};
  const edges=[],groups=[];
  nodes.forEach((nd,i)=>{
   const {active,key,p,red,depth,nil}=nd;
-  nd.y=height/2+(depth-levels/2)*gapY;
-  const r=Math.min(nil?15:19,(gapX[depth]??Infinity)*.39),font=Math.min(nil?10:14,r*2/(String(key).length*.6+.32));
+  nd.y=top+depth*gapY;
+  const r=nil?nilRadius:radius;
+  const font=nil?Math.min(10,r*.8):Math.min(14,r*1.08,r*2/(String(key).length*.6+.32));
   const related=!nil&&(s.tag==='remove'?key===s.related[0]:s.related.includes(key));
   const halo=active?'#3478f6':related?'#ee9b36':'';
   const text=nil?'NIL':key;
-  if(p!==rbEmpty)edges.push(`<path class="tedge${active?' lit':''}" data-to="${i}"/>`);
+  if(p!==rbEmpty)edges.push(`<path class="tedge${active?' lit':''}" style="stroke-width:${Math.min(active?2.5:1.5,r*.33)}" data-to="${i}"/>`);
   const fill=red?'#d9414b':'#282b32';
   const shape=nil?`<rect x="-${r}" y="-${r*.62}" width="${r*2}" height="${r*1.24}" rx="4" fill="${fill}"/>`:`<circle r="${r}" fill="${fill}"/>`;
   const ring=halo?`<circle r="${r+Math.min(4,r*.23)}" stroke="${halo}" stroke-width="${Math.min(2,r*.2)}" fill="none"/>`:'';
@@ -2673,8 +2730,10 @@ function drawRB(s,center=false){
  function place(t){
   nodes.forEach((nd,i)=>{
    const old=animate&&previous.byKey.get(nd.key);
-   nd.cx=old?old.x+(nd.x-old.x)*t:nd.x;
-   nd.cy=old?old.y+(nd.y-old.y)*t:nd.y;
+   const fromX=old?width/2+(old.x-previous.width/2)*Math.min(1,(width-56)/(previous.width-56)):nd.x;
+   nd.cx=fromX+(nd.x-fromX)*t;
+   const fromY=old?27+(old.y-27)*Math.min(1,(height-54)/(previous.height-54)):nd.y;
+   nd.cy=fromY+(nd.y-fromY)*t;
    points[i].setAttribute('transform',`translate(${nd.cx} ${nd.cy})`);
   });
   paths.forEach(path=>{
