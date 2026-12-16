@@ -429,15 +429,15 @@ select+svg{transition:transform .16s ease,color .16s ease}
 }
 
 /* ===== 树实验 ===== */
-#traversePlot .topline{display:grid;grid-template-columns:1fr auto 1fr;margin-bottom:6px}
-#traversePlot .legend{justify-self:end}
-#treeOrders button{height:28px}
+:is(#traversePlot,#storagePlot) .topline{display:grid;grid-template-columns:1fr auto 1fr;margin-bottom:6px}
+#traversePlot .legend,#storageEnd{justify-self:end}
+:is(#treeOrders,#storageModes) button{height:28px}
 :is(#treeAmount,#storageAmount){font-variant-numeric:tabular-nums}
 .treeSwitch{display:flex;align-items:center;background:#eff0f2;border-radius:10px;gap:2px;padding:3px}
 .treeSwitch button{height:32px;font-size:13px;color:#656972;font-weight:500;border-radius:7px;flex:1;padding:0 14px}
 .treeSwitch button:hover{background:#e6e8ec}
 .treeSwitch button[aria-pressed=true]{background:white;color:var(--text);box-shadow:0 1px 3px #181c2521;font-weight:600}
-:is(#treeModes,#storageModes){margin:0 14px 0 auto}
+:is(#treeModes,#storageLegend){margin:0 14px 0 auto}
 :is(#treeApply,#storageApply){padding:5px 10px;font-size:13px;background:#f2f3f5;border-radius:6px}
 :is(#treeApply,#storageApply):hover{background:#e6e8ec}
 #treeLab.wideTree{max-width:1840px}
@@ -533,9 +533,9 @@ select+svg{transition:transform .16s ease,color .16s ease}
 #rebuildInputs .answerRow{border-top:1px solid var(--line);padding-top:9px}
 @media(max-width:750px){
  #treeEnglish{display:none}
- #traversePlot .topline{grid-template-columns:1fr auto;row-gap:10px}
- #treeOrders{grid-row:1;grid-column:1/-1}
- :is(#treeModes,#storageModes){margin-right:4px}
+ :is(#traversePlot,#storagePlot) .topline{grid-template-columns:1fr auto;row-gap:10px}
+ :is(#treeOrders,#storageModes){grid-row:1;grid-column:1/-1}
+ :is(#treeModes,#storageLegend){margin-right:4px}
  .treeSwitch button{padding:0 9px}
  #rebuildForm{grid-template-columns:minmax(0,1fr) auto;gap:9px}
  #rebuildBody{grid-template-columns:minmax(0,1fr);gap:4px}
@@ -551,7 +551,7 @@ select+svg{transition:transform .16s ease,color .16s ease}
 }
 @media(max-width:520px){
  #treeLab header{flex-wrap:wrap;gap:10px}
- :is(#treeModes,#storageModes){order:3;width:100%;margin:0}
+ #treeModes{order:3;width:100%;margin:0}
  .treeSwitch button{height:29px}
  .treeOut,.treeQueue{font-size:12px}
 }
@@ -590,12 +590,13 @@ select+svg{transition:transform .16s ease,color .16s ease}
 #storageTypes{font:13px/1.55 var(--mono);overflow:auto;background:#f7f8fa;border-radius:9px;padding:12px}
 @media(max-width:1120px){
  #storageModes button{padding:0 8px}
- #storageModes{margin-right:4px}
- #storagePlot .legend{gap:9px}
+ #storageLegend{gap:9px}
 }
-@media(max-width:810px),(min-width:981px) and (max-width:1060px){
- #storageModes{order:3;width:100%;margin:0}
- #treeLab header:has(#storageModes:not([hidden])){gap:10px;flex-wrap:wrap}
+@media(max-width:520px){
+ #storageLegend{margin:0;gap:6px}
+}
+@media(max-width:360px){
+ #storageLegend{order:3;width:100%;justify-content:center}
 }
 @media(max-width:735px){
  #storageBody{grid-template-columns:minmax(0,1fr);gap:8px;--view:196px;margin-top:4px}
@@ -604,7 +605,6 @@ select+svg{transition:transform .16s ease,color .16s ease}
  #storageTable table{font-size:12px}
  #storageTable th,#storageTable td{padding:0 5px}
  #storageEnd{font-size:11px;margin-left:0;padding:0}
- #storagePlot .legend{gap:6px}
 }
 </style>
 </head>
@@ -660,11 +660,7 @@ select+svg{transition:transform .16s ease,color .16s ease}
    <button id="tabTraverse" aria-pressed="true">遍历演示</button>
    <button id="tabRebuild" aria-pressed="false">三序互推</button>
   </div>
-  <div class="treeSwitch" id="storageModes" role="group" aria-label="树的存储方式" hidden>
-   <button data-storage="parent" aria-pressed="true">双亲表示法</button>
-   <button data-storage="child" aria-pressed="false">孩子表示法</button>
-   <button data-storage="sibling" aria-pressed="false">孩子兄弟表示法</button>
-  </div>
+  <div class="legend" id="storageLegend" hidden><span><i></i>当前</span><span><i></i>关联</span><span><i></i>已存入</span></div>
   <button id="treeExplain" class="soft"><i data-ico="book"></i>算法说明</button>
  </header>
  <div id="storagePanel" hidden>
@@ -743,7 +739,11 @@ select+svg{transition:transform .16s ease,color .16s ease}
    <div id="storagePlot" hidden>
     <div class="topline">
      <div class="metrics"><span>已存入 <b id="storageCount"></b></span></div>
-     <div class="legend"><span><i></i>当前</span><span><i></i>关联</span><span><i></i>已存入</span></div>
+     <div class="treeSwitch" id="storageModes" role="group" aria-label="树的存储方式">
+      <button data-storage="parent" aria-pressed="true">双亲表示法</button>
+      <button data-storage="child" aria-pressed="false">孩子表示法</button>
+      <button data-storage="sibling" aria-pressed="false">孩子兄弟表示法</button>
+     </div>
      <button class="soft" id="storageEnd">查看结果<i data-ico="next"></i></button>
     </div>
     <div id="storageBody">
@@ -2776,7 +2776,7 @@ function openTree(storage){
  $('treeTitle').textContent=storage?'树的存储':'二叉树遍历';
  $('treeEnglish').textContent=storage?'Tree Storage':'Binary Tree Traversal';
  $('treeModes').hidden=storage;
- $('storageModes').hidden=$('storagePanel').hidden=!storage;
+ $('storageLegend').hidden=$('storagePanel').hidden=!storage;
  window.scrollTo(0,0);
  if(storage){
   $('treeModeTraverse').hidden=$('treeModeRebuild').hidden=true;
