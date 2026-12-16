@@ -762,6 +762,27 @@ select+svg{transition:transform .16s ease,color .16s ease}
  #pathStatus,#pathTable,#pathTable button,#pathSummary,#pathRounds{font-size:12px}
  #pathTable :is(td,th){padding:1px}
 }
+/* Floyd 距离矩阵 */
+#pathGrid.matrix{border:1px solid var(--line);border-radius:10px;max-height:382px}
+.matrix #pathTable{font-size:14px;color:#303844}
+.matrix #pathTable :is(td,th){height:38px;padding:2px 4px}
+.matrix #pathTable th{font-weight:600;color:#525b69;background:#f6f7f9}
+.matrix #pathTable thead th:first-child{font-size:13px;min-width:60px}
+.matrix #pathTable tbody th{border-right:1px solid var(--line)}
+.matrix #pathTable tbody tr:last-child :is(td,th){border-bottom:0}
+.matrix #pathTable th.axis{background:#eaf1ff;color:#205fcf}
+.matrix #pathTable button{font-size:15px;height:32px;min-width:34px;border-radius:7px}
+.matrix #pathTable button:focus-visible{outline-offset:-2px}
+.matrix #pathTable .inf{font-weight:500;color:#727c8c}
+.matrix #pathTable button[aria-pressed=true]{background:#deebff;color:#1357c8;font-weight:650}
+.matrix #pathTable .via{background:#ffeed9;color:#a65108}
+#pathPlot:has(.matrix) .graphPair>div:first-child{display:flex;flex-direction:column}
+#pathPlot:has(.matrix) .treeStage{flex:1;grid-template-columns:minmax(0,1fr)}
+@media(max-width:760px),(min-width:981px) and (max-width:1090px){
+ .matrix #pathTable :is(td,th){height:35px;padding:1px 2px}
+ .matrix #pathTable thead th:first-child{min-width:50px;font-size:12px}
+ .matrix #pathTable button{font-size:14px;min-width:30px;height:30px;padding:0 3px}
+}
 /* 红黑树 */
 #rbPlot .legend{gap:13px}
 #rbPlot .legend label{display:flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap}
@@ -4109,11 +4130,19 @@ function renderPaths(s){
  const focused=table.contains(document.activeElement);
  table.innerHTML='<thead><tr>'+head.map(v=>'<th scope="col">'+v+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody>';
  const active=table.querySelector('[aria-pressed=true]'),grid=$('pathGrid');
+ grid.classList.toggle('matrix',floyd);
+ if(floyd){
+  table.tHead.rows[0].cells[b+1].classList.add('axis');
+  table.tBodies[0].rows[a].cells[0].classList.add('axis');
+ }
  if(focused)active.focus({preventScroll:true});
  if(g.query||s.j>=0||end){
   const box=grid.getBoundingClientRect(),rect=active.getBoundingClientRect();
-  if(rect.top<box.top+32||rect.bottom>box.bottom)grid.scrollTop+=rect.top-box.top-box.height/2;
-  if(rect.left<box.left+48||rect.right>box.right)grid.scrollLeft+=rect.left-box.left-box.width/2;
+  const top=box.top+grid.clientTop+table.tHead.offsetHeight;
+  const left=box.left+grid.clientLeft+table.tHead.rows[0].cells[0].offsetWidth;
+  const bottom=box.top+grid.clientTop+grid.clientHeight,right=box.left+grid.clientLeft+grid.clientWidth;
+  if(rect.top<top||rect.bottom>bottom)grid.scrollTop+=(rect.top+rect.bottom-top-bottom)/2;
+  if(rect.left<left||rect.right>right)grid.scrollLeft+=(rect.left+rect.right-left-right)/2;
  }else grid.scrollLeft=grid.scrollTop=0;
 }
 
