@@ -2,11 +2,11 @@
 
 一个可以离线使用的中文算法学习网页。用自己的数据逐步观察排序，或者扮演操作系统做页面置换决策。
 
-[打开算法实验室](https://2021hunter.github.io/algorithm-lab/) · [二叉树遍历](https://2021hunter.github.io/algorithm-lab/#tree) · [三序互推练习](https://2021hunter.github.io/algorithm-lab/#rebuild)
+[打开算法实验室](https://2021hunter.github.io/algorithm-lab/) · [二叉树遍历](https://2021hunter.github.io/algorithm-lab/#tree) · [三序互推练习](https://2021hunter.github.io/algorithm-lab/#rebuild) · [树的存储](https://2021hunter.github.io/algorithm-lab/#storage)
 
 ## 快速开始
 
-下载仓库并解压，用 Chrome 打开 [index.html](index.html)。也可以单独下载这个 HTML 文件。页面内嵌排序所需的 WebAssembly 模块，无需启动服务或安装编译器。
+下载仓库并解压，用 Chrome 打开 [index.html](index.html)。也可以单独下载这个 HTML 文件。页面内嵌排序和树实验所需的 WebAssembly 模块，无需启动服务或安装编译器。
 
 ## 排序演示
 
@@ -38,6 +38,14 @@
 先看根如何划分中序区间，再看子树逐个连接。重建完成后，目标序列会随着访问逐项写出。点击记录、拖动进度条或用方向键回看任意一步。点击「查看结果」可直接跳到末步，再用「带入遍历演示」复核。
 
 ![三序互推中的左右子树划分](rebuild-preview.png)
+
+## 树的存储
+
+从「树与图 → 树的存储」进入，在同一棵有序树上切换双亲表示法、孩子表示法和孩子兄弟表示法。支持自定义输入、随机生成、调整结点数和限制最大层数。
+
+试试 `A, B(A), C(A), D(A), E(B), F(B), G(D)`。点击 F，再切换三种表示法，观察双亲下标、孩子链表和右兄弟指针的变化。点击「算法说明」查看结构定义，参考代码区同步高亮 [C11 核心函数](tree-storage.c)。
+
+![树的存储与右兄弟指针](storage-preview.png)
 
 ## 分页挑战
 

@@ -10,6 +10,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from build_storage import storage_views
+
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ("README.md", "interface.md", "implementation.md", "verification.md", "tree.md")
 VARIANTS = (
@@ -128,14 +130,18 @@ def check_tree_page(page, markup):
                     "givenParts", "inParts", "rebuildEnd", "treeLesson", "treeWidthBar",
                     "treeWidth", "treeNarrow", "treeWiden", "treeFit", "treeWidthText"):
         require(markup.ids.count(control) == 1, f"missing or duplicate #{control}")
-    for prefix in ("tree", "rebuild"):
+    for control in ("storageLink", "storagePanel", "storageModes", "storageValues",
+                    "storageSvg", "storageTable", "storageAmount", "storageRandom", "storageEnd"):
+        require(markup.ids.count(control) == 1, f"missing or duplicate #{control}")
+    for prefix in ("tree", "rebuild", "storage"):
+        max_height = "62" if prefix == "storage" else "6"
         for suffix in ("MaxLevels", "ClearLevels", "DepthHint"):
             require(markup.ids.count(prefix + suffix) == 1, f"missing {prefix}{suffix}")
         limit = markup.inputs[prefix + "MaxLevels"]
         require((limit.get("type"), limit.get("min"), limit.get("max"), limit.get("step"))
-                == ("number", "1", "6", "1") and not limit.get("value")
+                == ("number", "1", max_height, "1") and not limit.get("value")
                 and "required" not in limit and limit.get("aria-describedby") == prefix + "DepthHint",
-                f"{prefix} needs an optional, initially empty 1–6 level limit")
+                f"{prefix} needs an optional, initially empty 1–{max_height} level limit")
     width = markup.inputs["treeWidth"]
     require(width.get("type") == "range" and width.get("value") == "100"
             and int(width["min"]) < 100 < int(width["max"]),
@@ -164,6 +170,18 @@ def check_tree_page(page, markup):
         require(code.startswith("BiTree Build(") and "main(" not in code and "#include" not in code,
                 f"expected only the {mode} reconstruction function")
     print("OK: tree module, four traversal sources, rebuild entry")
+    binary = re.search(r'^const storageBinary="([A-Za-z0-9+/=]+)";$', page, re.M)
+    require(binary and base64.b64decode(binary[1], validate=True).startswith(b"\x00asm\x01\0\0\0"),
+            "expected an offline storage module")
+    sources = re.search(r"^const storageCodes=(.+);$", page, re.M)
+    require(sources and json.loads(sources[1]) == storage_views(),
+            "storage code or trace lines stale, run scripts/build_storage.py")
+    for key, view in storage_views().items():
+        require(f'data-storage="{key}"' in page and view["lines"], f"missing {key} mode")
+        require(not re.search(r'include|TRACE|main\(', view["code"]), "expected only core C")
+        require(all("=" in view["code"].splitlines()[line - 1] for line in view["lines"].values()),
+                f"trace should highlight an assignment in {key}")
+    print("OK: storage module, three C11 views and trace line mappings")
 
 
 def rebuild_sources(page):
@@ -206,6 +224,15 @@ def check_native(engines):
                      "PostOrder  DEBFGCA", "LevelOrder ABCDEFG"):
             require(line in output, f"tree sample output missing {line!r}")
         print("OK: c11 tree traversal samples")
+        storage = Path(folder) / "storage"
+        compiler = ["clang", "-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic"]
+        subprocess.run(compiler + [str(ROOT / "tree-storage.c"), "-o", str(storage)], check=True)
+        subprocess.run([str(storage)], check=True, timeout=5)
+        for view in storage_views().values():
+            source = "#include <stddef.h>\n" + view["types"] + "\n" + view["code"] + "\n"
+            subprocess.run(compiler + ["-x", "c", "-fsyntax-only", "-"], input=source,
+                           text=True, check=True)
+        print("OK: three storage functions with their displayed types")
         page = (ROOT / "index.html").read_text()
         views = json.loads(re.search(r"^const treeCodes=(.+);$", page, re.M)[1])
         # Supply the helpers deliberately omitted from the core-function view.
