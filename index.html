@@ -2226,14 +2226,14 @@ function treeControls(){
  $('treePrev').disabled=tPos===0;$('treeNext').disabled=tPos===tSteps.length-1;
  $('treePlay').innerHTML=tPlaying?icon('pause')+'暂停演示':icon('play')+(tPos===tSteps.length-1?'重新播放':tPos?'继续演示':'自动演示');
 }
-function treeGo(index){
+function treeGo(index,source){
  if(!tSteps.length)return;
  tPos=Math.max(0,Math.min(index,tSteps.length-1));
  const s=tSteps[tPos];
  if(tPos===tSteps.length-1)treeStop();
  const lesson=activeLesson();
  lesson.pos=tPos;
- if(isRB())renderRB(s);
+ if(isRB())renderRB(s,source);
  else if(isStorage())renderStorage(s);
  else if(isRebuild())renderRebuild(s);
  else{
@@ -2664,11 +2664,8 @@ function layoutRB(rows,stage){
  }
  return {all,byKey,width,levels:Math.max(0,layers.length-2)};
 }
-let rbMotion=0,rbPrevious=null;
-function drawRB(s,center=false){
- cancelAnimationFrame(rbMotion);
- const svg=$('rbSvg'),stage=svg.parentElement,showNil=$('rbNil').checked;
- if(!stage.clientWidth)return;
+function rbScene(s,stage){
+ const showNil=$('rbNil').checked;
  const {all,byKey,width,levels}=layoutRB(s.rows,stage);
  const showGap=s.focus===rbEmpty&&['deficit','redSibling','nearRed','farRed','pushBlack','remove'].includes(s.tag);
  const nodes=all.filter(nd=>{
@@ -2701,60 +2698,205 @@ function drawRB(s,center=false){
  }
  nilRadius=Math.min(nilRadius,radius);
  // 层高只取决于实结点，切换 NIL 时不改变主树坐标。
- const gapY=Math.min(68,18+realGap,Math.max(50,(innerHeight*.26-54)/Math.max(1,levels)));
- const top=Math.max(27,(174-levels*gapY)/2);
- const height=Math.max(174,top+27+Math.max(0,...nodes.map(nd=>nd.depth))*gapY);
- svg.setAttribute('width',width);svg.setAttribute('height',height);
- stage.classList.toggle('pan',width>stage.clientWidth);
- const previous=rbPrevious;
- const animate=previous&&previous.lesson===rbLesson&&Math.abs(previous.pos-tPos)===1&&
-  (s.type.endsWith('旋')||previous.type.endsWith('旋'))&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
- rbPrevious={lesson:rbLesson,pos:tPos,type:s.type,byKey,width,height};
- const edges=[],groups=[];
- nodes.forEach((nd,i)=>{
-  const {active,key,p,red,depth,nil}=nd;
-  nd.y=top+depth*gapY;
-  const r=nil?nilRadius:radius;
-  const font=nil?Math.min(10,r*.8):Math.min(14,r*1.08,r*2/(String(key).length*.6+.32));
+ const reserved=Math.max(levels,rbLesson.levels);
+ const pitch=Math.min(68,Math.max(50,(innerHeight*.26-54)/Math.max(1,reserved)));
+ const gapY=Math.min(pitch,18+realGap);
+ const baseHeight=Math.max(174,54+reserved*pitch);
+ const top=(baseHeight-levels*gapY)/2;
+ const height=Math.max(baseHeight+(showNil?pitch:0),top+27+Math.max(0,...nodes.map(nd=>nd.depth))*gapY);
+ // 空叶按双亲和方向区分，实结点按关键字追踪。
+ const points=new Map();
+ for(const nd of nodes){
+  const {key,p,depth,nil,active}=nd;
+  const id=nil?'nil:'+p+':'+Number(byKey.get(p)?.children[1]===nd):key;
   const related=!nil&&(s.tag==='remove'?key===s.related[0]:s.related.includes(key));
-  const halo=active?'#3478f6':related?'#ee9b36':'';
-  const text=nil?'NIL':key;
-  if(p!==rbEmpty)edges.push(`<path class="tedge${active?' lit':''}" style="stroke-width:${Math.min(active?2.5:1.5,r*.33)}" data-to="${i}"/>`);
-  const fill=red?'#d9414b':'#282b32';
-  const shape=nil?`<rect x="-${r}" y="-${r*.62}" width="${r*2}" height="${r*1.24}" rx="4" fill="${fill}"/>`:`<circle r="${r}" fill="${fill}"/>`;
-  const ring=halo?`<circle r="${r+Math.min(4,r*.23)}" stroke="${halo}" stroke-width="${Math.min(2,r*.2)}" fill="none"/>`:'';
-  groups.push(`<g data-rb-node="${text}" data-color="${red?'red':'black'}"><title>${text} · ${red?'红':'黑'}结点${active?' · 当前':''}</title>${ring}${shape}<text style="font-size:${font}px">${text}</text></g>`);
- });
- svg.innerHTML=edges.join('')+groups.join('')+(nodes.length?'':`<text x="${width/2}" y="${height/2}" class="rbEmpty">空树 · NIL</text>`);
- const points=svg.querySelectorAll('g'),paths=svg.querySelectorAll('path');
- function place(t){
-  nodes.forEach((nd,i)=>{
-   const old=animate&&previous.byKey.get(nd.key);
-   const fromX=old?width/2+(old.x-previous.width/2)*Math.min(1,(width-56)/(previous.width-56)):nd.x;
-   nd.cx=fromX+(nd.x-fromX)*t;
-   const fromY=old?27+(old.y-27)*Math.min(1,(height-54)/(previous.height-54)):nd.y;
-   nd.cy=fromY+(nd.y-fromY)*t;
-   points[i].setAttribute('transform',`translate(${nd.cx} ${nd.cy})`);
-  });
-  paths.forEach(path=>{
-   const nd=nodes[path.dataset.to],p=byKey.get(nd.p);
-   path.setAttribute('d',`M${p.cx},${p.cy} L${nd.cx},${nd.cy}`);
-  });
+  points.set(id,{id,p,nil,x:nd.x,y:top+depth*gapY,r:nil?nilRadius:radius,
+   red:nd.red,blue:+active,orange:+(!active&&related),scale:1,opacity:1});
  }
- if(animate){
-  const start=performance.now(),duration=Math.min(280,680/Number($('treeSpeed').value));
-  function frame(now){
-   const t=Math.max(0,Math.min(1,(now-start)/duration));
-   place(t*t*(3-2*t));
-   if(t<1)rbMotion=requestAnimationFrame(frame);
-  }
-  frame(start);
- }else place(1);
- const focus=nodes.find(nd=>nd.active)||nodes.find(nd=>!nd.depth);
- if(focus&&(center||focus.x<stage.scrollLeft+25||focus.x>stage.scrollLeft+stage.clientWidth-25))
-  stage.scrollLeft=focus.x-stage.clientWidth/2;
+ return {points,width,height};
 }
-function renderRB(s){
+const rbReduce=matchMedia('(prefers-reduced-motion: reduce)');
+const rbMix=(a,b,t)=>a+(b-a)*t;
+const rbEase=x=>{const t=Math.max(0,Math.min(1,x));return t*t*(3-2*t)};
+let rbMotion=0,rbView=null;
+function clearRBMotion(){
+ cancelAnimationFrame(rbMotion);
+ rbMotion=0;rbView=null;
+}
+function rbEdges(points){
+ const edges=new Map();
+ for(const nd of points.values()){
+  if(nd.p===rbEmpty||!points.has(nd.p))continue;
+  // 旋转时父子方向互换，同一对结点的连线始终保留。
+  const id=(nd.nil||nd.p<nd.id)?nd.p+'/'+nd.id:nd.id+'/'+nd.p;
+  edges.set(id,{a:nd.p,b:nd.id,lit:nd.blue});
+ }
+ return edges;
+}
+// 以轴和上升结点的中点为局部原点，插值夹角和半径。两者走相对的圆弧，不穿过彼此。
+function rbRotation(step,from,to){
+ const a=step.focus,b=step.related[0];
+ const p=from.get(a),q=from.get(b),u=to.get(a),v=to.get(b);
+ if(!p||!q||!u||!v)return null;
+ const angle=Math.atan2(q.y-p.y,q.x-p.x);
+ const delta=Math.atan2(v.y-u.y,v.x-u.x)-angle;
+ const turn=Math.atan2(Math.sin(delta),Math.cos(delta));
+ const r0=Math.hypot(q.y-p.y,q.x-p.x)/2,r1=Math.hypot(v.y-u.y,v.x-u.x)/2;
+ return (live,t)=>{
+  const x=rbMix(p.x+q.x,u.x+v.x,t)/2,y=rbMix(p.y+q.y,u.y+v.y,t)/2;
+  const r=rbMix(r0,r1,t),theta=angle+turn*t;
+  const dx=r*Math.cos(theta),dy=r*Math.sin(theta);
+  for(const [id,sign] of [[a,-1],[b,1]]){
+   const node=live.get(id);
+   node.x=x+sign*dx;node.y=y+sign*dy;
+  }
+ };
+}
+function rbNodeElement(point){
+ const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+ const text=point.nil?'NIL':point.id;
+ g.dataset.rbNode=text;
+ g.innerHTML=`<title></title><circle fill="none"/>${point.nil?'<rect rx="4"/>':'<circle/>'}<text>${text}</text>`;
+ return g;
+}
+function drawRB(s,center=false,replay=false){
+ const svg=$('rbSvg'),stage=svg.parentElement;
+ if(!stage.clientWidth)return;
+ cancelAnimationFrame(rbMotion);
+ const prev=rbView,adjacent=prev?.lesson===rbLesson&&Math.abs(tPos-prev.pos)===1;
+ const rotate=s.type.endsWith('旋');
+ const replayAction=replay&&(rotate||s.tag==='insert'||s.type==='变色');
+ const startRoot=tPos===0&&s.tag==='insert'&&!center&&(!prev||prev.lesson!==rbLesson||prev.pos!==0||replay);
+ // 点击旋转、变色或插入记录可单独重放该动作。直接拖动进度条、缩放和改变布局立即定位。
+ let before=null,action=s;
+ if(!center&&!rbReduce.matches){
+  if(replayAction&&tPos>0)before=rbScene(tSteps[tPos-1],stage);
+  else if(adjacent&&(!replay||s.rows.length===prev.rows)){
+   before=prev.live;
+   if(tPos<prev.pos)action=tSteps[prev.pos];
+  }else if(startRoot)before={points:new Map()};
+ }
+ const target=rbScene(s,stage);
+ const {width,height,points}=target;
+ const from=before?.points||points;
+ const moving=!!before,rotating=moving&&action.type.endsWith('旋');
+ const rotatePair=rotating?rbRotation(action,from,points):null;
+ const duration=rotating?720:action.tag==='insert'?560:action.tag==='remove'?460:s.type==='变色'?400:320;
+ const entering=moving&&s.tag==='insert'&&!from.has(s.focus);
+ const live={points:new Map(),width,height};
+ const elements=new Map(),segments=[];
+ const union=new Map(points);
+ if(moving)for(const [id,old] of from)if(!points.has(id))union.set(id,old);
+ for(const [id,nd] of union){
+  const g=prev?.elements.get(id)||rbNodeElement(nd);
+  g.dataset.color=nd.red?'red':'black';
+  g.children[0].textContent=(nd.nil?'NIL':id)+(nd.red?' · 红结点':' · 黑结点')+(nd.blue?' · 当前':'');
+  elements.set(id,g);
+  live.points.set(id,{...nd});
+ }
+ const oldEdges=rbEdges(from),edges=rbEdges(points);
+ for(const id of new Set([...edges.keys(),...oldEdges.keys()])){
+  const old=oldEdges.get(id),next=edges.get(id);
+  const path=document.createElementNS(svg.namespaceURI,'path');
+  path.setAttribute('class','tedge');
+  path.style.transition='none';
+  segments.push({path,old,next});
+ }
+ svg.replaceChildren(...segments.map(e=>e.path),...elements.values());
+ if(!points.size)svg.insertAdjacentHTML('beforeend',`<text x="${width/2}" y="${height/2}" class="rbEmpty">空树 · NIL</text>`);
+ rbView={lesson:rbLesson,pos:tPos,rows:s.rows.length,live,elements,stageWidth:stage.clientWidth,viewportHeight:innerHeight};
+ // 过渡时同时调整画布尺寸，旧树的坐标始终从屏幕上实际显示的位置出发。
+ function paint(progress){
+  // 插入时先让旧子树腾出空间，避免其上移抵消新结点的下落。
+  const t=rbEase(entering?progress/.45:progress),done=progress===1;
+  live.width=rbMix(before?.width??width,width,t);
+  live.height=rbMix(before?.height??height,height,t);
+  svg.setAttribute('width',live.width);
+  svg.setAttribute('height',live.height);
+  for(const [id,nd] of live.points){
+   const old=from.get(id),next=points.get(id);
+   if(!old){
+    // 新结点从双亲到目标位置的连线上方进入，落位时轻微回弹。
+    const parent=points.get(nd.p);
+    const delay=nd.nil ? .62 : (entering&&parent ? .26 : 0);
+    const phase=Math.max(0,(progress-delay)/(1-delay));
+    const arrival=rbEase(phase/.8);
+    const settle=nd.nil?0:Math.sin(Math.PI*Math.min(1,Math.max(0,(phase-.65)/.35)));
+    nd.x=parent?rbMix(parent.x,next.x,.34+.66*arrival):next.x;
+    nd.y=rbMix(parent?rbMix(parent.y,next.y,.38):next.y-23,next.y,arrival);
+    nd.y+=settle*2;
+    nd.scale=.22+.78*arrival+.08*settle;
+    nd.opacity=rbEase(phase/.34);
+   }else if(!next){
+    nd.opacity=old.opacity*(1-rbEase(progress/.55));
+    nd.scale=old.scale*(1-.75*t);
+   }else{
+    for(const attr of ['x','y','r','red','blue','orange','scale','opacity'])
+     nd[attr]=rbMix(old[attr],next[attr],t);
+   }
+  }
+  if(rotatePair&&!done)rotatePair(live.points,t);
+  for(const [id,nd] of live.points){
+   const g=elements.get(id);
+   if(done&&!points.has(id)){g.remove();continue}
+   const [,ring,shape,label]=g.children;
+   const {r,blue,orange,red,nil}=nd;
+   if(!done){
+    const pad=(r+Math.min(5,r*.33))*nd.scale;
+    nd.x=Math.max(pad,Math.min(live.width-pad,nd.x));
+    nd.y=Math.max(pad,Math.min(live.height-pad,nd.y));
+   }
+   g.setAttribute('transform',`translate(${nd.x} ${nd.y}) scale(${nd.scale})`);
+   g.setAttribute('opacity',nd.opacity);
+   const halo=blue+orange;
+   const tint=halo?orange/halo:0;
+   ring.setAttribute('r',r+Math.min(4,r*.23));
+   ring.setAttribute('stroke',orange===0?'#3478f6':blue===0?'#ee9b36':`rgb(${52+186*tint},${120+35*tint},${246-192*tint})`);
+   ring.setAttribute('stroke-width',Math.min(2,r*.2));
+   ring.setAttribute('opacity',halo);
+   if(nil){
+    shape.setAttribute('x',-r);shape.setAttribute('y',-r*.62);
+    shape.setAttribute('width',r*2);shape.setAttribute('height',r*1.24);
+   }else shape.setAttribute('r',r);
+   shape.setAttribute('fill',red===1?'#d9414b':red===0?'#282b32':`rgb(${40+177*red},${43+22*red},${50+25*red})`);
+   label.style.fontSize=(nil?Math.min(10,r*.8):Math.min(14,r*1.08,r*2/(String(id).length*.6+.32)))+'px';
+  }
+  for(const {path,old,next} of segments){
+   if(done&&!next){path.remove();continue}
+   const {a,b}=next||old,p=live.points.get(a),q=live.points.get(b);
+   const lit=rbMix(old?.lit||0,next?.lit||0,t);
+   const phase=q.nil?Math.max(0,(progress-.62)/.38):progress;
+   const grow=!old&&!from.has(b)?rbEase(phase/.66):1;
+   const opacity=old&&next?1:next?rbEase((progress-.12)/.65):1-rbEase(progress/.7);
+   path.setAttribute('d',`M${p.x},${p.y} L${rbMix(p.x,q.x,grow)},${rbMix(p.y,q.y,grow)}`);
+   path.style.stroke=`rgb(${201-149*lit},${208-88*lit},${218+28*lit})`;
+   path.style.strokeWidth=Math.min(1.5+lit,q.r*.33);
+   path.setAttribute('opacity',opacity*Math.min(p.opacity,q.opacity));
+  }
+  if(done){
+   rbMotion=0;
+   rbView.live=target;
+   for(const id of elements.keys())if(!points.has(id))elements.delete(id);
+   stage.classList.toggle('pan',width>stage.clientWidth);
+   const focus=[...points.values()].find(nd=>nd.blue||nd.p===rbEmpty);
+   if(focus&&(center||focus.x<stage.scrollLeft+25||focus.x>stage.scrollLeft+stage.clientWidth-25))
+    stage.scrollLeft=focus.x-stage.clientWidth/2;
+   if(moving)fitPanels();
+  }
+ }
+ if(!moving){paint(1);return}
+ let lastTime=performance.now(),elapsed=0;
+ function frame(now){
+  elapsed+=Math.max(0,now-lastTime)*Number($('treeSpeed').value);
+  lastTime=now;
+  const progress=rbReduce.matches?1:Math.min(1,elapsed/duration);
+  paint(progress);
+  if(progress<1)rbMotion=requestAnimationFrame(frame);
+ }
+ frame(lastTime);
+}
+
+function renderRB(s,source){
  const code=rbLesson.sources[s.op].code;
  if(rbLesson.code!==code){rbLesson.code=code;treeSourceView(code)}
  $('rbCount').textContent=(s.rows.length/4-1)/2;
@@ -2765,7 +2907,7 @@ function renderRB(s){
  active.setAttribute('aria-current','step');
  const b=box.getBoundingClientRect(),a=active.getBoundingClientRect();
  if(a.left<b.left||a.right>b.right)box.scrollLeft+=a.left-b.left+(a.width-b.width)/2;
- drawRB(s);
+ drawRB(s,source==='seek',source==='record');
 }
 function syncRBCount(n){
  $('rbAmount').value=n;
@@ -2778,6 +2920,12 @@ function rbApply(load){
   const {ops,jump=0}=load();
   if(ops.length>62)throw Error('最多支持 62 次操作，请先缩短序列。');
   const lesson=buildRB(ops);
+  // 为常见示例预留空间，插入和旋转时不让播放按钮上下跳动。
+  lesson.levels=0;
+  for(const {rows} of lesson.steps){
+   for(let i=7;i<rows.length;i+=8)lesson.levels=Math.max(lesson.levels,rows[i]);
+   if(lesson.levels>=4){lesson.levels=4;break}
+  }
   lesson.pos=lesson.starts[jump];
   if(jump)lesson.width=rbLesson?.width;
   rbLesson=lesson;
@@ -2852,7 +3000,7 @@ function explainRB(){
   '<p><b>黑高</b>　从根出发，不计根本身，计入终点 NIL。调整过程中若暂时违反性质，黑高显示为「调整中」。勾选「显示 NIL」可见空叶。</p>'+
   '<p><b>插入</b>　先按搜索顺序插入红结点。出现双红时，叔叔红就变色并向上检查，叔叔黑则通过旋转和变色修复。重复值跳过。</p>'+
   '<p><b>删除</b>　有两个孩子时先找中序后继。若实际移去黑结点，根据替代结点、兄弟和近远两个侄子的颜色修复。近侧指靠近缺黑一侧。查找不会修改树。</p>'+
-  '<p><b>操作序列</b>　用逗号分隔 1 至 62 次操作，如 41, 38, 31, 删38, 查31。整数范围为 −9999 至 9999。图上按钮向序列末尾追加操作并定位到该操作。点击下方任一项可回看。</p>'+
+  '<p><b>操作序列</b>　用逗号分隔 1 至 62 次操作，如 41, 38, 31, 删38, 查31。整数范围为 −9999 至 9999。图上按钮向序列末尾追加操作并定位到该操作。点击下方任一项可回看。点击步骤记录中的插入、变色或旋转可重播该动作。</p>'+
   '<p><b>C11 约定</b>　child[0] 为左孩子，child[1] 为右孩子。Rotate(x, 0) 左旋，Rotate(x, 1) 右旋。NIL 为共享黑色哨兵，pool 为预分配结点数组。</p>');
 }
 
@@ -3099,8 +3247,8 @@ function initTree(){
  $('treeRestart').onclick=()=>{treeStop();treeGo(0)};
  $('treePrev').onclick=()=>{treeStop();treeGo(tPos-1)};
  $('treeNext').onclick=()=>{treeStop();treeGo(tPos+1)};
- $('treeSeek').oninput=e=>{treeStop();treeGo(Number(e.target.value)-1)};
- $('treeRecords').onclick=e=>{const b=e.target.closest('[data-at]');if(b){treeStop();treeGo(+b.dataset.at)}};
+ $('treeSeek').oninput=e=>{treeStop();treeGo(Number(e.target.value)-1,'seek')};
+ $('treeRecords').onclick=e=>{const b=e.target.closest('[data-at]');if(b){treeStop();treeGo(+b.dataset.at,'record')}};
  $('treeSpeed').onchange=treeSchedule;
  $('treeCopy').onclick=async()=>{
   try{await navigator.clipboard.writeText(activeLesson().code);toast('已复制核心函数')}
@@ -3137,12 +3285,15 @@ function initTree(){
  initRebuild();
  new ResizeObserver(()=>{
   if($('treeLab').hidden)return;
+  // 树图自身的高度变化也会触发观察器。只有可用宽度或视口高度改变才重排红黑树。
+  if(isRB()&&rbView?.stageWidth===$('rbSvg').parentElement.clientWidth&&rbView.viewportHeight===innerHeight)return;
   if(tSteps.length)treeGo(tPos);
  }).observe($('treeLab'));
 }
 function leaveTree(){
  if($('treeLab').hidden)return;
  if(['#tree','#rebuild','#storage','#rbtree'].includes(location.hash))history.replaceState(null,'',location.href.split('#')[0]);
+ clearRBMotion();
  treeStop();$('treeLab').hidden=true;$('sortLab').hidden=false;
  for(const link of [$('treeLink'),$('storageLink'),$('rbLink')]){
   link.classList.remove('active');link.setAttribute('aria-pressed','false');
@@ -3167,6 +3318,7 @@ function openTree(linkId){
  $('treeTitle').textContent=rb?'红黑树':storage?'树的存储':'二叉树遍历';
  $('treeEnglish').textContent=rb?'Red-Black Tree':storage?'Tree Storage':'Binary Tree Traversal';
  $('treeModes').hidden=storage||rb;
+ if(!rb)clearRBMotion();
  $('rbPanel').hidden=$('rbSamples').hidden=!rb;
  $('storagePanel').hidden=!storage;
  window.scrollTo(0,0);
