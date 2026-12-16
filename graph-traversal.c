@@ -1,4 +1,4 @@
-// Undirected graph traversal. Compile natively for tests or with scripts/build_graph.py.
+// Directed and undirected graph traversal. Compile natively for tests or with scripts/build_graph.py.
 enum { MaxV = 12 };
 typedef struct { int vexnum, edge[MaxV][MaxV]; } MGraph;
 typedef struct { int data[MaxV], front, rear; } Queue;
@@ -104,7 +104,10 @@ void reset(int n) {
     for (int w = 0; w < n; ++w) graph.edge[v][w] = 0;
   }
 }
-void addEdge(int u, int v) { graph.edge[u][v] = graph.edge[v][u] = 1; }
+void addEdge(int u, int v, int directed) {
+  graph.edge[u][v] = 1;
+  if (!directed) graph.edge[v][u] = 1;
+}
 void run(int dfs, int start) {
   if (dfs) DFSTraverse(&graph, start);
   else BFSTraverse(&graph, start);
@@ -139,12 +142,45 @@ static void check(int n, int start, int dfs) {
         assert(a == b);
       }
 }
+// Check that each root covers exactly the vertices still reachable from it.
+// A new traversal root need not be a separate weak or strong component.
+static void checkDirected(int n, int start, int dfs) {
+  int dist[4][4], root[4], seen[4] = {0};
+  assert(count == n && top == 0 && order[0] == start);
+  for (int i = 0; i < n; ++i)
+    for (int j = 0; j < n; ++j)
+      dist[i][j] = i == j ? 0 : graph.edge[i][j] ? 1 : n;
+  for (int k = 0; k < n; ++k)
+    for (int i = 0; i < n; ++i)
+      for (int j = 0; j < n; ++j)
+        if (dist[i][j] > dist[i][k] + dist[k][j])
+          dist[i][j] = dist[i][k] + dist[k][j];
+  int current = start;
+  for (int i = 0; i < n; ++i) {
+    int v = order[i], p = parent[v];
+    assert(!seen[v]);
+    if (p == -1) {
+      if (i) {
+        for (int j = 0; j < n; ++j)
+          assert(seen[j] || (j >= v && dist[current][j] == n));
+      }
+      current = v;
+      assert(depth[v] == 0);
+    } else {
+      assert(p >= 0 && seen[p] && root[p] == current && graph.edge[p][v]);
+      assert(depth[v] == depth[p] + 1);
+    }
+    seen[v] = 1;
+    root[v] = current;
+    if (!dfs) assert(depth[v] == dist[current][v]);
+  }
+}
 int main(void) {
   const char *edges = "ABACBDBECDCFDGDHEGFH";
   const char *expected[] = {"ABCDEFGH", "ABDCFHGE"};
   for (int dfs = 0; dfs < 2; ++dfs) {
     reset(8);
-    for (int i = 0; edges[i]; i += 2) addEdge(edges[i]-'A', edges[i+1]-'A');
+    for (int i = 0; edges[i]; i += 2) addEdge(edges[i]-'A', edges[i+1]-'A', 0);
     run(dfs, 0);
     check(8, 0, dfs);
     const int parents[2][8] = {{-1,0,0,1,1,2,3,3}, {-1,0,3,1,6,2,3,5}};
@@ -161,11 +197,28 @@ int main(void) {
           int bit = 0;
           for (int i = 0; i < n; ++i)
             for (int j = 0; j < i; ++j)
-              if (mask & (1 << bit++)) addEdge(i, j);
+              if (mask & (1 << bit++)) addEdge(i, j, 0);
           run(dfs, s);
           check(n, s, dfs);
         }
-  puts("OK: BFS/DFS orders and forests for all simple graphs through five vertices");
+  for (int n = 1; n <= 4; ++n)
+    for (int mask = 0; mask < (1 << (n*(n-1))); ++mask)
+      for (int s = 0; s < n; ++s)
+        for (int dfs = 0; dfs < 2; ++dfs) {
+          reset(n);
+          int bit = 0;
+          for (int i = 0; i < n; ++i)
+            for (int j = 0; j < n; ++j)
+              if (j != i && (mask & (1 << bit++))) addEdge(i, j, 1);
+          bit = 0;
+          for (int i = 0; i < n; ++i)
+            for (int j = 0; j < n; ++j)
+              if (j != i) assert(graph.edge[i][j] == ((mask >> bit++) & 1));
+          run(dfs, s);
+          checkDirected(n, s, dfs);
+        }
+  puts("OK: directed BFS distances and BFS/DFS forests through four vertices");
+  puts("OK: BFS/DFS orders and forests for all simple undirected graphs through five vertices");
   return 0;
 }
 #endif

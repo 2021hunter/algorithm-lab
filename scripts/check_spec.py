@@ -126,6 +126,7 @@ def check_page():
 
 def check_graph(page, markup):
     for control in ("graphLink", "graphBFS", "graphDFS", "graphEditor", "graphStart",
+                    "graphKinds", "graphUndirected", "graphDirected",
                     "graphAmount", "graphValues", "graphRandom", "graphSvg", "graphTreeSvg",
                     "graphOrder", "graphBuffer", "graphTreeTitle", "graphEdgeCount"):
         require(markup.ids.count(control) == 1, f"missing or duplicate #{control}")

@@ -609,7 +609,13 @@ select+svg{transition:transform .16s ease,color .16s ease}
 .graphPair,.graphData{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
 .graphPair>div:first-child{padding-right:20px}
 .graphPair>div+div{padding-left:20px;border-left:1px solid var(--line)}
-.graphPair .topline{min-height:24px}
+.graphPair .topline{min-height:36px;flex-wrap:wrap}
+#graphKinds button{height:30px;padding:0 11px}
+@media(max-width:800px){
+ #graphKinds button{font-size:12px;height:28px;padding:0 6px}
+ #graphPlot .legend{gap:7px;font-size:11px}
+ #graphPlot .legend span{gap:4px}
+}
 .graphPair .legend{gap:12px}
 #graphEdgeCount{font-variant-numeric:tabular-nums}
 #graphSvg{display:block;width:100%}
@@ -852,7 +858,12 @@ select+svg{transition:transform .16s ease,color .16s ease}
    <div id="graphPlot" hidden>
     <div class="graphPair">
      <div>
-      <div class="topline"><strong>无向图</strong><div class="legend"><span><i></i>当前</span><span><i></i>邻接点</span><span><i></i>已访问</span></div></div>
+      <div class="topline">
+       <div class="treeSwitch" id="graphKinds" role="group" aria-label="图的类型">
+        <button id="graphUndirected" aria-pressed="true">无向图</button>
+        <button id="graphDirected" aria-pressed="false">有向图</button>
+       </div>
+       <div class="legend"><span><i></i>当前</span><span><i></i>邻接点</span><span><i></i>已访问</span></div></div>
       <svg id="graphSvg" role="img" aria-label="原图与遍历过程"></svg>
      </div>
      <div>
@@ -3087,59 +3098,67 @@ function explainRB(){
 
 // ---------- 图遍历与生成森林 ----------
 const graphCodes={"bfs":{"code":"void BFS(const MGraph *G, int v) {\n  Queue Q;\n  InitQueue(&Q);\n  parent[v] = -1;\n  depth[v] = 0;\n  visited[v] = 1;\n  visit(v);\n  EnQueue(&Q, v);\n  while (!QueueEmpty(&Q)) {\n    DeQueue(&Q, &v);\n    for (int w = FirstNeighbor(G, v); w >= 0;\n         w = NextNeighbor(G, v, w)) {\n      if (visited[w]) {\n        continue;  // \u5df2\u8bbf\u95ee\uff0c\u4e0d\u91cd\u590d\u5165\u961f\n      }\n      visited[w] = 1;\n      visit(w);\n      depth[w] = depth[v] + 1;\n      parent[w] = v;  // \u9996\u6b21\u53d1\u73b0\uff0c\u8bb0\u5f55\u6811\u8fb9\n      EnQueue(&Q, w);\n    }\n  }\n}\n\nvoid BFSTraverse(const MGraph *G, int start) {\n  for (int v = 0; v < G->vexnum; ++v)\n    visited[v] = 0;\n  BFS(G, start);\n  for (int v = 0; v < G->vexnum; ++v)\n    if (!visited[v]) BFS(G, v);\n}","lines":{"36":8,"39":10,"42":13,"50":19,"52":20,"63":31}},"dfs":{"code":"void DFS(const MGraph *G, int v, int p) {\n  depth[v] = p < 0 ? 0 : depth[p] + 1;\n  visited[v] = 1;\n  visit(v);\n  parent[v] = p;  // \u6839\u7684\u53cc\u4eb2\u4e3a -1\n  for (int w = FirstNeighbor(G, v); w >= 0;\n       w = NextNeighbor(G, v, w)) {\n    if (visited[w]) {\n      continue;  // \u5df2\u8bbf\u95ee\uff0c\u907f\u514d\u6cbf\u73af\u91cd\u590d\u9012\u5f52\n    }\n    DFS(G, w, v);\n  }\n  return;\n}\n\nvoid DFSTraverse(const MGraph *G, int start) {\n  for (int v = 0; v < G->vexnum; ++v)\n    visited[v] = 0;\n  DFS(G, start, -1);\n  for (int v = 0; v < G->vexnum; ++v)\n    if (!visited[v]) DFS(G, v, -1);\n}","lines":{"74":5,"77":8,"84":13,"94":22}}};
-const graphBinary="AGFzbQEAAAABHQRgCn9/f39/f39/f38AYAJ/fwBgA39/fwBgAX8AAg4BA2VudgZyZXBvcnQAAAMHBgECAQMBAQUDAQACBggBfwFBgIAECwciBAZtZW1vcnkCAAVyZXNldAAEB2FkZEVkZ2UABQNydW4ABgqMEwbPBgEJfyOAgICAAEHAAGsiAiSAgICAACABQQJ0IgNBgICEgABqQX82AgAgA0GwgISAAGpBADYCACADQeCAhIAAakEBNgIAQQBBACgCwIGEgAAiA0EBaiIENgLAgYSAACADQQJ0QZCBhIAAaiABNgIAIAJCgICAgBA3AjggAiABNgIIQQBBJCABQX9BgICEgABBsICEgABBkIGEgAAgBCACQQhqQQEQgICAgAACQCACKAI4IgEgAigCPCIERg0AIABBCGohBSAAQQRqIQYDQCACIAFBAWoiAzYCOEEBQScgAkEIaiABQQJ0aigCACIHQX9BgICEgABBsICEgABBkIGEgABBACgCwIGEgAAgAkEIaiADQQJ0aiAEIANrEICAgIAAAkAgACgCACIBQQFIDQAgAUEAIAFBAEobIQQgBiAHQTBsIghqIQFBACEDAkADQCABKAIADQEgAUEEaiEBIAQgA0EBaiIDRg0CDAALCyADQX9qQX9IDQAgBSAIaiEJIAdBAnRBsICEgABqIQoDQEEDQQIgA0ECdCIBQeCAhIAAaiIEKAIAG0EqIAcgA0GAgISAAEGwgISAAEGQgYSAAEEAKALAgYSAACACQQhqIAIoAjgiCEECdGogAigCPCAIaxCAgICAAAJAIAQoAgANACAEQQE2AgBBAEEAKALAgYSAACIEQQFqIgg2AsCBhIAAIAFBsICEgABqIAooAgBBAWo2AgAgAUGAgISAAGogBzYCACAEQQJ0QZCBhIAAaiADNgIAQQRBMiAHIANBgICEgABBsICEgABBkIGEgAAgCCACQQhqIAIoAjgiBEECdGogAigCPCAEaxCAgICAACACIAIoAjwiBEEBajYCPCACQQhqIARBAnRqIAM2AgBBB0E0IAcgA0GAgISAAEGwgISAAEGQgYSAAEEAKALAgYSAACACQQhqIAIoAjgiBEECdGogAigCPCAEaxCAgICAAAsgA0EBaiAAKAIAIghODQEgCSABaiEEIAMhAQJAA0AgBCgCAA0BIARBBGohBCABQQJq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";
+const graphBinary="AGFzbQEAAAABHQRgCn9/f39/f39/f38AYAJ/fwBgA39/fwBgAX8AAg4BA2VudgZyZXBvcnQAAAMHBgECAQMCAQUDAQACBggBfwFBgIAECwciBAZtZW1vcnkCAAVyZXNldAAEB2FkZEVkZ2UABQNydW4ABgqTEwbPBgEJfyOAgICAAEHAAGsiAiSAgICAACABQQJ0IgNBgICEgABqQX82AgAgA0GwgISAAGpBADYCACADQeCAhIAAakEBNgIAQQBBACgCwIGEgAAiA0EBaiIENgLAgYSAACADQQJ0QZCBhIAAaiABNgIAIAJCgICAgBA3AjggAiABNgIIQQBBJCABQX9BgICEgABBsICEgABBkIGEgAAgBCACQQhqQQEQgICAgAACQCACKAI4IgEgAigCPCIERg0AIABBCGohBSAAQQRqIQYDQCACIAFBAWoiAzYCOEEBQScgAkEIaiABQQJ0aigCACIHQX9BgICEgABBsICEgABBkIGEgABBACgCwIGEgAAgAkEIaiADQQJ0aiAEIANrEICAgIAAAkAgACgCACIBQQFIDQAgAUEAIAFBAEobIQQgBiAHQTBsIghqIQFBACEDAkADQCABKAIADQEgAUEEaiEBIAQgA0EBaiIDRg0CDAALCyADQX9qQX9IDQAgBSAIaiEJIAdBAnRBsICEgABqIQoDQEEDQQIgA0ECdCIBQeCAhIAAaiIEKAIAG0EqIAcgA0GAgISAAEGwgISAAEGQgYSAAEEAKALAgYSAACACQQhqIAIoAjgiCEECdGogAigCPCAIaxCAgICAAAJAIAQoAgANACAEQQE2AgBBAEEAKALAgYSAACIEQQFqIgg2AsCBhIAAIAFBsICEgABqIAooAgBBAWo2AgAgAUGAgISAAGogBzYCACAEQQJ0QZCBhIAAaiADNgIAQQRBMiAHIANBgICEgABBsICEgABBkIGEgAAgCCACQQhqIAIoAjgiBEECdGogAigCPCAEaxCAgICAACACIAIoAjwiBEEBajYCPCACQQhqIARBAnRqIAM2AgBBB0E0IAcgA0GAgISAAEGwgISAAEGQgYSAAEEAKALAgYSAACACQQhqIAIoAjgiBEECdGogAigCPCAEaxCAgICAAAsgA0EBaiAAKAIAIghODQEgCSABaiEEIAMhAQJAA0AgBCgCAA0BIARBBGohBCABQQJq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";
 const isGraph=()=>!$('graphPanel').hidden;
 const vertex=i=>'ABCDEFGHIJKL'[i];
 const edgeName=([a,b])=>vertex(a)+vertex(b);
 let graphLesson=null,graphModule;
-function readGraph(text,n){
+function readGraph(text,n,directed){
  const edges=[],seen=new Set();
  if(!text.trim())return edges;
  for(const item of text.trim().toUpperCase().split(/\s*[,，、;；]\s*/)){
-  const pair=item.match(/^([A-L])\s*[-–]?\s*([A-L])$/);
-  if(!pair)throw Error('每条边写成 AB 或 A-B，用逗号分隔。无边时留空。');
-  const a=pair[1].charCodeAt(0)-65,b=pair[2].charCodeAt(0)-65;
+  const pair=item.match(/^([A-L])\s*(->|→|[-–])?\s*([A-L])$/);
+  if(!pair||(!directed&&['->','→'].includes(pair[2])))
+   throw Error((directed?'有向边请写成 AB 或 A→B':'无向边请写成 AB 或 A-B')+'，用逗号分隔。无边时留空。');
+  const a=pair[1].charCodeAt(0)-65,b=pair[3].charCodeAt(0)-65;
   if(a>=n||b>=n)throw Error('顶点范围为 A 至 '+vertex(n-1)+'，请检查边或调整顶点数。');
   if(a===b)throw Error('不支持自环。请移除 '+item+'。');
-  const edge=a<b?[a,b]:[b,a],key=edgeName(edge);
-  if(seen.has(key))throw Error('无向边 '+key+' 重复，反向书写也表示同一条边。');
-  edges.push(edge);seen.add(key);
+  const key=edgeName([a,b]);
+  if(seen.has(key)||(!directed&&seen.has(edgeName([b,a]))))
+   throw Error(directed?'有向边 '+key+' 重复。':'无向边 '+key+' 重复，反向书写也表示同一条边。');
+  edges.push([a,b]);seen.add(key);
  }
  return edges;
 }
-function randomGraph(n){
+function randomGraph(n,directed,start){
  const edges=[],extra=[];
+ // 先从所选起点构造一棵向外的树，再随机加边。
+ const ids=Array.from({length:n},(_,i)=>i);
+ if(directed)[ids[0],ids[start]]=[ids[start],ids[0]];
  for(let b=1;b<n;b++){
   const parent=Math.floor(Math.random()*b);
-  for(let a=0;a<b;a++)(a===parent?edges:extra).push([a,b]);
+  for(let a=0;a<b;a++){
+   (a===parent?edges:extra).push([ids[a],ids[b]]);
+   if(directed)extra.push([ids[b],ids[a]]);
+  }
  }
  for(let i=0;i<Math.ceil(n/3)&&extra.length;i++)
   edges.push(extra.splice(Math.floor(Math.random()*extra.length),1)[0]);
  return edges;
 }
-function graphDescribe(s,dfs){
+function graphDescribe(s,dfs,directed){
  const {event,v,w,parent,order,depth}=s,a=vertex(v),b=vertex(w);
  switch(event){
-  case 0:return ['访问',a+' 作为树根', (order.length===1?'从指定起点出发。':'当前分量已遍历完，从首个未访问顶点开始新树。')+(dfs?'标记并进入递归。':'标记后入队，距离为 0。')];
-  case 1:return ['出队',a+' 出队','取出队首，按字母顺序检查它的所有邻接点。'];
+  case 0:return ['访问',a+' 作为树根', (order.length===1?'从指定起点出发。':directed?'沿出边已无法发现新顶点，从首个未访问顶点开始新树。':'当前分量已遍历完，从首个未访问顶点开始新树。')+(dfs?'标记并进入递归。':'标记后入队，距离为 0。')];
+  case 1:return ['出队',a+' 出队',directed?'取出队首，按字母顺序检查所有出边的终点。':'取出队首，按字母顺序检查它的所有邻接点。'];
   case 2:return ['检查',a+' → '+b,b+' 尚未访问，'+(dfs?'沿这条边递归深入。':'将由 '+a+' 首次发现。')];
   case 3:return ['跳过',a+' → '+b,b+' 已访问，保留原来的双亲关系，'+(dfs?'不再递归。':'不再入队。')];
-  case 4:return ['树边','加入树边 '+a+' → '+b,'首次访问 '+b+'，双亲为 '+a+'。'+(dfs?'进入第 '+(depth[w]+1)+' 层递归。':'到分量根的最短距离为 '+depth[w]+'。')];
+  case 4:return ['树边','加入树边 '+a+' → '+b,'首次访问 '+b+'，双亲为 '+a+'。'+(dfs?'进入第 '+(depth[w]+1)+' 层递归。':'从树根到该点的最短距离为 '+depth[w]+'。')];
   case 7:return ['入队',b+' 入队','将 '+b+' 加入队尾，等待检查它的邻接点。'];
-  case 5:return ['回溯',w===-1?a+' 遍历结束':a+' → '+b,a+' 的邻接点已全部检查，'+(w===-1?'当前连通分量已遍历完。':'返回 '+b+' 继续检查下一个邻接点。')];
+  case 5:return ['回溯',w===-1?a+' 遍历结束':directed?'从 '+a+' 返回 '+b:a+' → '+b,a+(directed?' 的出边':' 的邻接点')+'已全部检查，'+(w===-1?'当前树已遍历完。':'返回 '+b+' 继续检查。')];
   case 6:{
    const roots=parent.filter(p=>p===-1).length;
-   return ['完成',roots===1?'生成树已完成':'生成森林已完成',order.length+' 个顶点均已访问，共 '+roots+' 个连通分量，保留 '+(order.length-roots)+' 条树边。'];
+   return ['完成',roots===1?'生成树已完成':'生成森林已完成',order.length+' 个顶点均已访问，共 '+roots+(directed?' 棵遍历树，保留 ':' 个连通分量，保留 ')+(order.length-roots)+' 条树边。'];
   }
  }
 }
-function buildGraph(n,edges,start,dfs){
+function buildGraph(n,edges,start,dfs,directed){
  const view=graphCodes[dfs?'dfs':'bfs'],steps=[];
  function report(event,line,v,w,parents,depths,sequence,count,buffer,size){
   const copy=(ptr,len)=>Array.from(new Int32Array(api.memory.buffer,ptr,len));
   const s={event,v,w,line:view.lines[line],parent:copy(parents,n),depth:copy(depths,n),
    order:copy(sequence,count),buffer:copy(buffer,size)};
-  [s.type,s.label,s.why]=graphDescribe(s,dfs);
+  [s.type,s.label,s.why]=graphDescribe(s,dfs,directed);
   s.focus=event===4||event===7?w:v;
   s.neighbor=event===7?-1:event===4?v:w;
   s.vars={start:vertex(start)};
@@ -3156,11 +3175,11 @@ function buildGraph(n,edges,start,dfs){
  graphModule??=new WebAssembly.Module(Uint8Array.from(atob(graphBinary),c=>c.charCodeAt(0)));
  const api=new WebAssembly.Instance(graphModule,{env:{report}}).exports;
  api.reset(n);
- for(const [a,b] of edges)api.addEdge(a,b);
+ for(const [a,b] of edges)api.addEdge(a,b,+directed);
  api.run(+dfs,start);
  const result=steps.at(-1),roots=result.parent.filter(p=>p===-1).length;
  const name=dfs?'深度优先':'广度优先';
- return {name:name+'遍历',title:name+(roots===1?'树':'森林'),n,edges,start,dfs,
+ return {name:name+'遍历',title:name+(roots===1?'树':'森林'),n,edges,start,dfs,directed,
   steps,result,pos:0,code:view.code,treeEdges:n-roots};
 }
 // 固定最终树的列位置，仅揭示当前快照已访问的顶点和树边，回退时不移动其他顶点。
@@ -3179,7 +3198,7 @@ function graphLayout(lesson){
  roots.forEach(place);
  const stage=$('graphTreeSvg').parentElement;
  const narrow=innerWidth<=650,levels=Math.max(...depth);
- const h=Math.max(narrow?174:236,levels*38+46);
+ const h=Math.max(narrow?174:236,levels*(lesson.directed?48:38)+46);
  const w=treeDisplayWidth(leaves,Math.max(1,stage.clientWidth-2));
  const step=Math.min(w/leaves,118),r=Math.max(3,Math.min(16,step*.39));
  const pitch=Math.min(64,(h-46)/Math.max(1,levels));
@@ -3200,12 +3219,28 @@ function graphLayout(lesson){
  stage.classList.toggle('pan',w>stage.clientWidth);
  return {original,ow,oh,tree,w,h,r};
 }
-function graphDrawing(svg,xy,edges,w,h,r){
+// 箭头停在顶点外圈。相反方向的弧沿各自的左侧弯曲，避免两条箭头重合。
+function graphArc([x,y],[u,v],r,paired){
+ const dx=u-x,dy=v-y,len=Math.hypot(dx,dy);
+ const bend=paired?Math.min(28,len*.32):0;
+ const cx=(x+u)/2+dy/len*bend,cy=(y+v)/2-dx/len*bend;
+ const pad=Math.min(.92,(r+2)/Math.hypot(cx-x,cy-y));
+ const start=[x+(cx-x)*pad,y+(cy-y)*pad];
+ const end=[u+(cx-u)*pad,v+(cy-v)*pad];
+ return 'M'+start.join(' ')+(paired?' Q'+cx+' '+cy+' ':' L')+end.join(' ');
+}
+function graphDrawing(svg,xy,edges,w,h,r,directed){
  svg.setAttribute('width',w);
  svg.setAttribute('height',h);
- const lines=edges.map(([a,b])=>'<path class="tedge" pathLength="1" d="M'+xy[a].join(' ')+' L'+xy[b].join(' ')+'"/>');
+ const keys=new Set(edges.map(edgeName));
+ const arrow=svg.id+'Arrow';
+ const defs=directed?'<defs><marker id="'+arrow+'" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0,0 8,4 0,8 1.8,4" fill="context-stroke"/></marker></defs>':'';
+ const lines=edges.map(([a,b])=>{
+  const d=directed?graphArc(xy[a],xy[b],r,keys.has(edgeName([b,a]))):'M'+xy[a].join(' ')+' L'+xy[b].join(' ');
+  return '<path class="tedge" data-edge="'+edgeName([a,b])+'" pathLength="1" d="'+d+'"'+(directed?' marker-end="url(#'+arrow+')"':'')+'/>';
+ });
  const nodes=xy.map(([x,y],i)=>'<g class="tnode" data-vertex="'+vertex(i)+'" transform="translate('+x+' '+y+')"><circle r="'+r+'"/><text style="font-size:'+Math.min(14,r*1.25)+'px">'+vertex(i)+'</text></g>');
- svg.innerHTML=lines.join('')+nodes.join('');
+ svg.innerHTML=defs+lines.join('')+nodes.join('');
  return {lines:svg.querySelectorAll('path'),nodes:svg.querySelectorAll('g'),edges};
 }
 function renderGraph(s,instant=false){
@@ -3215,8 +3250,8 @@ function renderGraph(s,instant=false){
  if(size!==g.size){
   const {original,ow,oh,tree,w,h,r}=graphLayout(g);
   const treeEdges=g.result.order.filter(v=>g.result.parent[v]>=0).map(v=>[g.result.parent[v],v]);
-  g.original=graphDrawing($('graphSvg'),original,g.edges,ow,oh,16);
-  g.tree=graphDrawing($('graphTreeSvg'),tree,treeEdges,w,h,r);
+  g.original=graphDrawing($('graphSvg'),original,g.edges,ow,oh,16,g.directed);
+  g.tree=graphDrawing($('graphTreeSvg'),tree,treeEdges,w,h,r,g.directed);
   g.size=size;
  }
  const grow=!instant&&g.last!==tPos&&(s.event===4||s.event===0);
@@ -3224,8 +3259,10 @@ function renderGraph(s,instant=false){
  for(const view of [g.original,g.tree]){
   const tree=view===g.tree;
   view.lines.forEach((line,i)=>{
-   const [a,b]=view.edges[i],chosen=s.parent[b]===a||s.parent[a]===b;
-   const active=s.event!==7&&((a===s.v&&b===s.w)||(b===s.v&&a===s.w));
+   const [a,b]=view.edges[i],chosen=s.parent[b]===a||(!g.directed&&s.parent[a]===b);
+   // DFS 回溯沿已有树边返回，不能把反向的另一条弧当作树边。
+   const from=s.event===5?s.w:s.v,to=s.event===5?s.v:s.w;
+   const active=s.event!==7&&((a===from&&b===to)||(!g.directed&&b===from&&a===to));
    line.style.display=tree&&!chosen?'none':'';
    line.setAttribute('class','tedge'+(active&&[2,3].includes(s.event)?' probe':active?' lit':chosen?' chosen':'')+(tree&&active&&grow?' gGrow':''));
   });
@@ -3249,19 +3286,36 @@ function renderGraph(s,instant=false){
 
 function initGraph(){
  const input=$('graphValues'),amount=$('graphAmount'),start=$('graphStart'),warning=$('graphWarning');
- function apply({n=amount.valueAsNumber,dfs=graphLesson?.dfs??false,random=false,resize=false}={}){
+ function apply({n=amount.valueAsNumber,dfs=graphLesson?.dfs??false,directed=graphLesson?.directed??false,random=false,resize=false}={}){
   treeStop();
   try{
    if(!Number.isInteger(n)||n<1||n>12)throw Error('顶点数应为 1 至 12 的整数。');
-   const edges=random?randomGraph(n):readGraph(input.value,resize?Math.max(n,graphLesson.n):n).filter(([,b])=>b<n);
    const first=+start.value<n?+start.value:0;
-   const lesson=buildGraph(n,edges,first,dfs);
+   // 未编辑时保留双向弧的原始列表。无向图只画一次，切回来仍能恢复两个方向。
+   let arcs;
+   if(random)arcs=randomGraph(n,directed,first);
+   else if(graphLesson&&input.value===graphLesson.text)arcs=graphLesson.arcs;
+   else arcs=readGraph(input.value,resize?Math.max(n,graphLesson.n):n,directed||graphLesson?.directed);
+   if(graphLesson&&n<graphLesson.n)arcs=arcs.filter(([a,b])=>a<n&&b<n);
+   const seen=new Set();
+   const edges=directed?arcs:arcs.filter(([a,b])=>{
+    if(seen.has(edgeName([b,a])))return false;
+    seen.add(edgeName([a,b]));return true;
+   });
+   const lesson=buildGraph(n,edges,first,dfs,directed);
+   lesson.arcs=arcs;
+   lesson.text=edges.map(([a,b])=>vertex(a)+(directed?'→':'')+vertex(b)).join(', ');
    if(graphLesson?.n===n)lesson.width=graphLesson.width;
    graphLesson=lesson;
    amount.value=n;
    $('graphDec').disabled=n===1;
    $('graphInc').disabled=n===12;
-   input.value=edges.map(edgeName).join(', ');
+   input.value=lesson.text;
+   input.placeholder=directed?'如 A→B, B→C':'如 AB, AC, BC';
+   input.title=directed?'输入有向边，AB 表示 A→B，可同时写 BA':'输入无向边，用逗号隔开，留空表示无边';
+   $('graphUndirected').setAttribute('aria-pressed',String(!directed));
+   $('graphDirected').setAttribute('aria-pressed',String(directed));
+   $('graphSvg').setAttribute('aria-label',directed?'有向图，沿出边遍历':'无向图与遍历过程');
    input.scrollLeft=0;
    if(start.options.length!==n){
     start.replaceChildren(...Array.from({length:n},(_,i)=>new Option(vertex(i),i)));
@@ -3269,7 +3323,7 @@ function initGraph(){
    start.value=first;
    $('graphBFS').setAttribute('aria-pressed',String(!dfs));
    $('graphDFS').setAttribute('aria-pressed',String(dfs));
-   warning.hidden=true;
+   warning.textContent='';warning.hidden=true;
    showTreeLesson();
   }catch(e){
    if(graphLesson){start.value=graphLesson.start;amount.value=graphLesson.n}
@@ -3278,6 +3332,8 @@ function initGraph(){
   }
  }
  $('graphEditor').onsubmit=e=>{e.preventDefault();apply()};
+ $('graphUndirected').onclick=()=>apply({directed:false});
+ $('graphDirected').onclick=()=>apply({directed:true});
  $('graphBFS').onclick=()=>apply({dfs:false});
  $('graphDFS').onclick=()=>apply({dfs:true});
  $('graphRandom').onclick=()=>apply({random:true});
@@ -3298,7 +3354,7 @@ function initGraph(){
  input.oninput=amount.oninput=()=>{treeStop();warning.hidden=true};
  input.onkeydown=amount.onkeydown=e=>{
   if(e.key==='Escape'){
-   input.value=graphLesson.edges.map(edgeName).join(', ');
+   input.value=graphLesson.text;
    amount.value=graphLesson.n;
    warning.hidden=true;e.target.blur();
   }else if(e.key==='Enter'&&e.target===amount){e.preventDefault();amount.blur()}
@@ -3306,11 +3362,12 @@ function initGraph(){
 }
 function explainGraph(){
  dialog('图遍历与生成树',
-  '<p><b>输入无向图</b>　顶点按 A 至 L 编号。用逗号分隔边，如 AB, AC, BC。留空可观察孤立顶点。减少顶点数会移除超出范围的边。随机生成的图保证连通。</p>'+
-  '<p><b>广度优先 BFS</b>　从起点开始，首次发现时标记、访问并入队。按队首到队尾显示，蓝色为队首。广度优先树的深度等于从分量根出发的最少边数。</p>'+
+  '<p><b>输入边</b>　顶点按 A 至 L 编号。边用逗号分隔，留空可观察孤立顶点。减少顶点数会移除超出范围的边。随机生成时保证从所选起点能访问全部顶点。</p>'+
+  '<p><b>方向</b>　无向图中 AB 可双向通行。有向图中 AB 表示 A→B，只沿箭头方向遍历。可以同时写 A→B 和 B→A。切换到无向图会合并这两条弧，未编辑边时切回可恢复。</p>'+
+  '<p><b>广度优先 BFS</b>　从起点开始，首次发现时标记、访问并入队。按队首到队尾显示，蓝色为队首。广度优先树的深度等于从该树根出发的最少边数。</p>'+
   '<p><b>深度优先 DFS</b>　沿未访问的邻接点深入，无路可走时返回上一层。递归栈从左到右显示，蓝色为栈顶。深度优先树记录递归路径，不保证最短。</p>'+
-  '<p><b>树边与森林</b>　按字母顺序检查邻接点。首次发现顶点的边才加入树，已访问的顶点不再改换双亲。若图不连通，依次从字母最小的未访问顶点建立新树。V 个顶点、k 个连通分量共有 V − k 条树边。</p>'+
-  '<p><b>参考代码</b>　使用邻接矩阵，FirstNeighbor 和 NextNeighbor 按列扫描，无后续邻接点时返回 −1。parent 记录双亲，depth 从 0 开始。辅助空间不计原图和回放快照。</p>');
+  '<p><b>树边与森林</b>　按字母顺序检查邻接点。首次发现顶点的边才加入树，已访问的顶点不再改换双亲。若仍有未访问的顶点，选择字母最小的未访问顶点开始新树。V 个顶点、k 棵树共有 V − k 条树边。有向图的树数受起点与可达性影响，不能据此计算强连通分量。</p>'+
+  '<p><b>参考代码</b>　使用邻接矩阵。有向边只填写起点行、终点列，无向边对称填写。FirstNeighbor 和 NextNeighbor 按列扫描，无后续邻接点时返回 −1。parent 记录双亲，depth 从 0 开始。辅助空间不计原图和回放快照。</p>');
 }
 
 // 树实验共用回放控件，各自保存代码、步骤和当前位置。
