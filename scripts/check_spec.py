@@ -11,6 +11,7 @@ import tempfile
 from pathlib import Path
 
 from build_cpp_views import cpp_views
+from build_hash_table import hash_table_views
 from build_graph import graph_views
 from build_mst import mst_views, path_views
 from build_multiway import multiway_views
@@ -127,6 +128,7 @@ def check_page():
     check_cpp_views(page)
     check_graph(page, markup)
     check_mst(page, markup)
+    check_hash(page, markup)
     check_multiway(page, markup)
     check_search(page, markup)
     check_path_views(page, markup)
@@ -150,6 +152,39 @@ def check_cpp_views(page):
     for fn, tag, line in redblack_views()["events"].values():
         require(views["rb_" + fn].splitlines()[line-1].strip(), f"empty C++ line for {tag}")
     print(f"OK: {len(views)} paired C and C++ tree and graph views")
+
+
+def check_hash(page, markup):
+    for control in ("hashLink", "hashMethod", "hashStrategy", "hashSize", "hashDivisor",
+                    "hashDigits", "hashSeed", "hashGrid", "hashRoute", "hashLoad",
+                    "hashSuccess", "hashFailure", "hashDetail"):
+        require(markup.ids.count(control) == 1, f"missing or duplicate #{control}")
+    for control in ("hashMethod", "hashStrategy"):
+        require(markup.selects.get(control), f"check accessible select #{control}")
+    binary = re.search(r'^const hashBinary="([A-Za-z0-9+/=]+)";$', page, re.M)
+    require(binary and base64.b64decode(binary[1], validate=True).startswith(b"\0asm\1\0\0\0"),
+            "missing offline hash module")
+    embedded = re.search(r"^const hashCodes=(.+);$", page, re.M)
+    views = hash_table_views()
+    require(embedded and json.loads(embedded[1]) == views, "run scripts/build_hash_table.py")
+    methods = {"direct", "remainder", "analysis", "middle"}
+    require(set(views) == methods | {"linear", "square", "double", "random", "chain",
+                                     "open", "asl"}, "incomplete hash functions")
+    markers = dict(RANGE="return -1", PROBE="T.head[a]", EMPTY="return -1",
+                   WRITE="T.head[a] = turn", HIT="return ", EXHAUST="return -1",
+                   COMPARE="keys[j] == key", END="return -1", LINK="T.head[h] = turn")
+    found = set()
+    for name, view in views.items():
+        for lang in ("code", "cpp"):
+            code = view[lang]
+            require(not re.search(r"TRACE|#include|main\(", code), f"non-core code in {name}")
+            if name in methods:
+                require("return " in code.splitlines()[-2], f"{name} hash return line")
+            for tag, line in view["events"].values():
+                found.add(tag)
+                require(markers[tag] in code.splitlines()[line-1], f"{name} {lang} {tag}")
+    require(found == set(markers), "incomplete hash events")
+    print("OK: hash methods, collision policies, ASL and paired code views")
 
 
 def check_multiway(page, markup):
@@ -417,6 +452,8 @@ def check_native(engines):
                                 "-pedantic", str(program), "-o", str(out)], check=True)
                 return subprocess.check_output([str(out)], text=True, timeout=5).splitlines()
 
+            for row in run(ROOT / f"hash_table.{lang}"):
+                print(standard, row)
             for row in run(ROOT / f"multiway.{lang}"):
                 print(standard, row)
             for row in run(ROOT / f"search.{lang}"):

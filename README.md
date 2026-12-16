@@ -22,7 +22,7 @@
 
 ## 查找算法
 
-[顺序查找](https://2021hunter.github.io/algorithm-lab/#linear) · [分块查找](https://2021hunter.github.io/algorithm-lab/#block) · [折半查找](https://2021hunter.github.io/algorithm-lab/#binary) · [二叉搜索树](https://2021hunter.github.io/algorithm-lab/#bst) · [平衡二叉树](https://2021hunter.github.io/algorithm-lab/#avl) · [红黑树](https://2021hunter.github.io/algorithm-lab/#rbtree) · [B 树](https://2021hunter.github.io/algorithm-lab/#btree) · [B+ 树](https://2021hunter.github.io/algorithm-lab/#bplus)
+[顺序查找](https://2021hunter.github.io/algorithm-lab/#linear) · [分块查找](https://2021hunter.github.io/algorithm-lab/#block) · [折半查找](https://2021hunter.github.io/algorithm-lab/#binary) · [二叉搜索树](https://2021hunter.github.io/algorithm-lab/#bst) · [平衡二叉树](https://2021hunter.github.io/algorithm-lab/#avl) · [红黑树](https://2021hunter.github.io/algorithm-lab/#rbtree) · [B 树](https://2021hunter.github.io/algorithm-lab/#btree) · [B+ 树](https://2021hunter.github.io/algorithm-lab/#bplus) · [散列表](https://2021hunter.github.io/algorithm-lab/#hash)
 
 自定义序列和目标，观察哨兵、分块索引、折半区间与树上的查找路径。二叉搜索树与 AVL 树共用输入，点击「建树过程」可逐步回看插入与 AVL 旋转。详见[查找算法](docs/search.md)、[C 源码](search.c)与 [C++ 源码](search.cpp)。
 
@@ -33,6 +33,12 @@
 选择 3 至 8 阶，使用同一组数据对比建树、查找和删除。默认 4 阶示例中，查找 30 时 B 树在根结点命中，B+ 树沿索引下行至叶结点。点击「删除示例」逐步查看借位、合并和缩根。详见[操作说明与两种树的对照图](docs/multiway.md)。
 
 ![B+ 树叶子链与查找路径](bplus-preview.png)
+
+### 散列表
+
+选择直接定址、除留余数、数字分析或平方取中，再用线性探测、平方探测、双散列、伪随机序列或拉链法处理冲突。建表和查找均可逐步回放。点击「计算明细」核对成功与失败 ASL 的每一项。[查看计算规则和手算示例](docs/hash.md)。
+
+![散列表探测路径与两类平均查找长度](hash-preview.png)
 
 ## 二叉树遍历
 

@@ -11,6 +11,7 @@
 | 查找算法 | [查找算法](search.md)、[界面与布局](interface.md) | 哨兵、分块索引、折半区间、搜索路径、四类旋转和双语高亮 |
 | 二叉树遍历与三序互推 | [树与遍历](tree.md)、[界面与布局](interface.md) | 四种遍历序列、队列状态、随机出题、两种方向的推导回放与错误输入 |
 | 树的存储 | [树的存储](storage.md)、[界面与布局](interface.md) | 多叉树输入、双亲下标、孩子链和右兄弟指针 |
+| 散列表 | [散列表与 ASL](hash.md)、[界面与布局](interface.md) | 地址计算、开放定址、拉链、失败样本与平均查找长度 |
 | B 树与 B+ 树 | [多路查找树](multiway.md)、[界面与布局](interface.md) | 阶数、路径、分裂、借位、合并、缩根、最大值索引与叶子链 |
 | 红黑树 | [红黑树](red-black.md)、[界面与布局](interface.md) | 插入、删除、查找、黑高、旋转与代码同步 |
 | 图遍历 | [图遍历与生成树](graph.md)、[界面与布局](interface.md) | 有向图与无向图切换、队列、递归栈、两种生成树、孤立顶点和森林 |
@@ -31,6 +32,8 @@
 | [分块查找预览](../search-preview.png) / [AVL 预览](../avl-preview.png) | 索引定位与旋转前的失衡状态 |
 | [tree-algorithms.c](../tree-algorithms.c) | 二叉树四种遍历的独立示例程序 |
 | [tree-storage.c](../tree-storage.c) / [scripts/build_storage.py](../scripts/build_storage.py) | 三种存储结构、原生测试及离线模块生成 |
+| [hash_table.c](../hash_table.c) / [hash_table.cpp](../hash_table.cpp) / [scripts/build_hash_table.py](../scripts/build_hash_table.py) | 散列表、ASL、原生测试与离线模块生成 |
+| [开放定址预览](../hash-preview.png) / [拉链预览](../hash-chain-preview.png) | 散列表查找与统计 |
 | [multiway.c](../multiway.c) / [multiway.cpp](../multiway.cpp) / [scripts/build_multiway.py](../scripts/build_multiway.py) | 两种多路查找树的算法、结构验证、离线模块与双语视图生成 |
 | [B 树预览](../btree-preview.png) / [B+ 树预览](../bplus-preview.png) | 对比查找 30 时的路径与命中位置 |
 | [red-black-tree.c](../red-black-tree.c) / [scripts/build_redblack.py](../scripts/build_redblack.py) | 红黑树的 C11 算法、性质检查和离线模块生成 |
