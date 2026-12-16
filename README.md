@@ -2,7 +2,7 @@
 
 一个可以离线使用的中文算法学习网页。用自己的数据逐步观察排序，或者扮演操作系统做页面置换决策。
 
-[打开算法实验室](https://2021hunter.github.io/algorithm-lab/) · [二叉树遍历](https://2021hunter.github.io/algorithm-lab/#tree) · [三序互推练习](https://2021hunter.github.io/algorithm-lab/#rebuild) · [树的存储](https://2021hunter.github.io/algorithm-lab/#storage) · [红黑树](https://2021hunter.github.io/algorithm-lab/#rbtree) · [图遍历](https://2021hunter.github.io/algorithm-lab/#graph)
+[打开算法实验室](https://2021hunter.github.io/algorithm-lab/) · [二叉树遍历](https://2021hunter.github.io/algorithm-lab/#tree) · [三序互推练习](https://2021hunter.github.io/algorithm-lab/#rebuild) · [树的存储](https://2021hunter.github.io/algorithm-lab/#storage) · [红黑树](https://2021hunter.github.io/algorithm-lab/#rbtree) · [图遍历](https://2021hunter.github.io/algorithm-lab/#graph) · [最小生成树](https://2021hunter.github.io/algorithm-lab/#mst)
 
 ## 快速开始
 
@@ -60,6 +60,12 @@
 选择「树与图 → 图遍历」，在原图左上角切换无向图和有向图，再对比广度优先与深度优先。无向图中 `AB` 可双向通行，有向图中 `AB` 表示 A → B。可自行输入边，或选好顶点数、首个起点和起点数后随机生成。出现多棵树时，点击「遍历起点」中的字母即可跳转。左侧观察原图，右侧查看树边是如何逐条加入的。试试在默认图中比较顶点 E 的双亲。详见[图遍历与生成树](docs/graph.md)与 [C11 源码](graph-traversal.c)。
 
 ![多起点图的遍历与生成森林](graph-preview.png)
+
+## 最小生成树
+
+选择「树与图 → 最小生成树」，在同一张带权无向图上切换 Prim 和 Kruskal。输入 `AB:6, AC:1, BC:5` 表示三条带权边，也可以随机生成连通图。默认示例中，切到 Kruskal 第 11 步，观察为什么权值为 4 的 CF 会被跳过。两种算法最后的总权值都是 14。详见[演示说明](docs/mst.md)、[C 源码](minimum-spanning-tree.c)和 [C++ 源码](minimum-spanning-tree.cpp)。
+
+![Kruskal 跳过会形成环的边](mst-preview.png)
 
 ## 分页挑战
 
