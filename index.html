@@ -437,7 +437,7 @@ select+svg{transition:transform .16s ease,color .16s ease}
 .treeSwitch button{height:32px;font-size:13px;color:#656972;font-weight:500;border-radius:7px;flex:1;padding:0 14px}
 .treeSwitch button:hover{background:#e6e8ec}
 .treeSwitch button[aria-pressed=true]{background:white;color:var(--text);box-shadow:0 1px 3px #181c2521;font-weight:600}
-#treeModes{margin:0 14px 0 auto}
+#treeLab header .treeSwitch{margin:0 14px 0 auto}
 :is(#treeApply,#storageApply,#rbApply){padding:5px 10px;font-size:13px;background:#f2f3f5;border-radius:6px}
 :is(#treeApply,#storageApply,#rbApply):hover{background:#e6e8ec}
 #treeLab.wideTree{max-width:1840px}
@@ -535,7 +535,7 @@ select+svg{transition:transform .16s ease,color .16s ease}
  #treeEnglish{display:none}
  :is(#traversePlot,#storagePlot) .topline{grid-template-columns:1fr auto;row-gap:10px}
  :is(#treeOrders,#storageModes){grid-row:1;grid-column:1/-1}
- #treeModes{margin-right:4px}
+ #treeLab header .treeSwitch{margin-right:4px}
  .treeSwitch button{padding:0 9px}
  #rebuildForm{grid-template-columns:minmax(0,1fr) auto;gap:9px}
  #rebuildBody{grid-template-columns:minmax(0,1fr);gap:4px}
@@ -551,7 +551,7 @@ select+svg{transition:transform .16s ease,color .16s ease}
 }
 @media(max-width:520px){
  #treeLab header{flex-wrap:wrap;gap:10px}
- #treeModes{order:3;width:100%;margin:0}
+ #treeLab header .treeSwitch{order:3;width:100%;margin:0}
  .treeSwitch button{height:29px}
  .treeOut,.treeQueue{font-size:12px}
 }
@@ -598,8 +598,6 @@ select+svg{transition:transform .16s ease,color .16s ease}
  #storageTable th,#storageTable td{padding:0 5px}
 }
 /* 红黑树 */
-#rbSamples{display:flex;gap:4px;margin:0 14px 0 auto}
-#rbSamples button{font-size:13px}
 #rbPlot .legend{gap:13px}
 #rbPlot .legend label{display:flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap}
 #rbNil{margin:0;accent-color:#26282e}
@@ -615,12 +613,9 @@ select+svg{transition:transform .16s ease,color .16s ease}
 #rbPlot .treeStage{margin-top:4px}
 @media(max-width:750px){
  #rbPlot .legend{gap:7px}
- #rbSamples{margin-right:4px}
  #rbTimeline{gap:5px}
 }
 @media(max-width:520px){
- #rbSamples{margin:0;gap:0}
- #rbSamples button{font-size:12px;padding:5px}
  #rbPlot .metrics{gap:7px}
  #rbPlot .legend{gap:6px}
  #rbHeight.pending{font-size:11px}
@@ -629,7 +624,6 @@ select+svg{transition:transform .16s ease,color .16s ease}
 @media(max-width:360px){
  #rbPlot .metrics{gap:4px}
  #rbPlot .legend{gap:4px}
- #rbSamples button{padding:4px}
 }
 </style>
 </head>
@@ -685,9 +679,9 @@ select+svg{transition:transform .16s ease,color .16s ease}
    <button id="tabTraverse" aria-pressed="true">遍历演示</button>
    <button id="tabRebuild" aria-pressed="false">三序互推</button>
   </div>
-  <div id="rbSamples" hidden>
-   <button class="soft" id="rbInsertSample">插入示例</button>
-   <button class="soft" id="rbDeleteSample">删除示例</button>
+  <div class="treeSwitch" id="rbSamples" role="group" aria-label="红黑树示例" hidden>
+   <button id="rbInsertSample" aria-pressed="true">插入示例</button>
+   <button id="rbDeleteSample" aria-pressed="false">删除示例</button>
   </div>
   <button id="treeExplain" class="soft"><i data-ico="book"></i>算法说明</button>
  </header>
@@ -1909,7 +1903,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){closeMenu();return}
  if(inGame||e.target.closest('input,textarea,select'))return;
  if(e.key==='?'){$('help').click();return}
- if(e.code==='Space'&&e.target.tagName==='BUTTON'&&e.target.closest('#sidebar,.langSwitch,.treeSwitch,#treeExplain,#treeEditor,#storageEditor,#rbEditor,#rbSamples,#rbOps,#rebuildForm,#rebuildTools,#rebuildPlot,#treeWidthBar,.panelhead'))return;
+ if(e.code==='Space'&&e.target.tagName==='BUTTON'&&e.target.closest('#sidebar,.langSwitch,.treeSwitch,#treeExplain,#treeEditor,#storageEditor,#rbEditor,#rbOps,#rebuildForm,#rebuildTools,#rebuildPlot,#treeWidthBar,.panelhead'))return;
  if(!$('treeLab').hidden){
   if($('treeLesson').hidden)return;
   if(e.target.closest('.treeStage.pan')&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
@@ -2528,6 +2522,7 @@ function initStorage(){
 // 红黑树。C 模块产生中序布局、事件和黑高，界面只读取当前帧。
 const isRB=()=>!$('rbPanel').hidden;
 const rbNames=['插入','删除','查找'],rbEmpty=-10000;
+const rbDeleteExample='7, 3, 18, 10, 22, 8, 11, 26, 删3, 删10, 删18, 删22';
 let rbLesson=null;
 function parseRB(value){
  const list=value.trim().split(/[,，、]/);
@@ -2916,8 +2911,11 @@ function rbApply(load){
   if(jump)lesson.width=rbLesson?.width;
   rbLesson=lesson;
   $('rbWarning').hidden=true;
-  $('rbValues').value=ops.map(rbText).join(', ');
-  $('rbValues').scrollLeft=0;
+  const input=$('rbValues');
+  input.value=ops.map(rbText).join(', ');
+  input.scrollLeft=0;
+  $('rbInsertSample').setAttribute('aria-pressed',String(input.value===input.defaultValue));
+  $('rbDeleteSample').setAttribute('aria-pressed',String(input.value===rbDeleteExample));
   syncRBCount(ops.length);
   $('rbOps').innerHTML=ops.map(({op,key},i)=>`<button data-round="${i}" title="第 ${i+1} 次操作">${rbNames[op]} <b>${key}</b></button>`).join('');
   showTreeLesson();
@@ -2961,7 +2959,7 @@ function initRB(){
  $('rbInc').onclick=()=>resize(amount.valueAsNumber+1);
  $('rbDec').onclick=()=>resize(amount.valueAsNumber-1);
  $('rbInsertSample').onclick=()=>rbApply(()=>({ops:parseRB(input.defaultValue)}));
- $('rbDeleteSample').onclick=()=>rbApply(()=>({ops:parseRB('7, 3, 18, 10, 22, 8, 11, 26, 删3, 删10, 删18, 删22'),jump:8}));
+ $('rbDeleteSample').onclick=()=>rbApply(()=>({ops:parseRB(rbDeleteExample),jump:8}));
  $('rbOps').onclick=e=>{
   const b=e.target.closest('[data-round]');
   if(b){treeStop();treeGo(rbLesson.starts[+b.dataset.round])}

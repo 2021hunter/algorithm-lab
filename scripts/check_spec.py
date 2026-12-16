@@ -124,7 +124,8 @@ def check_page():
 
 def check_redblack(page, markup):
     for control in ("rbLink", "rbPanel", "rbEditor", "rbValues", "rbRandom", "rbAmount",
-                    "rbApply", "rbOps", "rbSvg", "rbHeight", "rbNil", "rbDeleteSample"):
+                    "rbApply", "rbOps", "rbSvg", "rbHeight", "rbNil",
+                    "rbSamples", "rbInsertSample", "rbDeleteSample"):
         require(markup.ids.count(control) == 1, f"missing or duplicate #{control}")
     binary = re.search(r'^const rbBinary="([A-Za-z0-9+/=]+)";$', page, re.M)
     require(binary and base64.b64decode(binary[1], validate=True).startswith(b"\x00asm\x01\0\0\0"),
