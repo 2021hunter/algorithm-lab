@@ -49,6 +49,11 @@ def views(source):
                     offset = -1
                 if tag in {"moutside", "mfinish", "mtransposed"}:
                     offset = 1
+                if tag in {"lsBegin", "lqBegin", "lsEnd", "lqEnd", "dEnd", "soAim",
+                           "soFail", "soPass", "soMatch"}:
+                    offset = 1
+                if tag in {"lsPush", "lsPop", "lqLink", "lqDrop"}:
+                    offset = -1
                 if tag == "lkeep":
                     offset = -4
                 if tag in {"ready", "earlyInit", "ninsert", "ndelete"}:

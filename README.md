@@ -14,6 +14,9 @@
 
 ## 线性结构
 
+- [链栈](https://2021hunter.github.io/algorithm-lab/#linkedStack)和[链式队列](https://2021hunter.github.io/algorithm-lab/#linkedQueue)使用同一组操作。跟踪 top、front 和 rear，比较后进先出与先进先出。
+- [双端队列](https://2021hunter.github.io/algorithm-lab/#deque) 可在普通、输入受限、输出受限间切换。对照队头到队尾的顺序与循环数组下标。
+- [出栈序列判断](https://2021hunter.github.io/algorithm-lab/#stackOrder) 输入两组序列，查看辅助栈如何逐项匹配目标，或在哪一步无法继续。
 - [顺序表](https://2021hunter.github.io/algorithm-lab/#seqList) 逐步观察容量翻倍、复制和元素搬移。
 - [双链表](https://2021hunter.github.io/algorithm-lab/#doubleList)、[循环单链表](https://2021hunter.github.io/algorithm-lab/#circleList)、[循环双链表](https://2021hunter.github.io/algorithm-lab/#doubleCircle) 可用同一串操作对照前驱、后继和首尾连接。
 - [静态链表](https://2021hunter.github.io/algorithm-lab/#cursorList) 同时查看数据链和备用链，观察游标如何分配与回收。

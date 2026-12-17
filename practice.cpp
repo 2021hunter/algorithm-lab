@@ -1294,7 +1294,169 @@ void FastTranspose(int t, int cols, const Row& row, const Row& col,
 }
 // @end
 
+// @core linkedStack
+// op 为 1 入栈、2 出栈、3 读栈顶。pool 为预留的结点池。
+int LinkedStack(LinkNode *pool, const Row& op, const Row& value,
+                int n, Row& taken) {
+  LinkNode *top = 0;
+  int used = 1, len = 0;
+  for (int i=0; i<n; ++i) {
+    LINK(lsBegin,i,top,0,0);
+    if (op[i] == 1) {
+      LinkNode *p = &pool[used++];
+      p->data = value[i];
+      LINK(lsNew,i,top,0,p);
+      p->next = top;
+      LINK(lsNext,i,top,0,p);
+      top = p;
+      ++len;
+      LINK(lsPush,i,top,0,p);
+    } else if (!top) {
+      LINK(lsEmpty,i,top,0,0);
+      continue;
+    } else {
+      LinkNode *p = top;
+      taken[i] = p->data;
+      LINK(lsRead,i,top,0,p);
+      if (op[i] == 2) {
+        top = p->next;
+        --len;
+        LINK(lsPop,i,top,0,p);
+      }
+    }
+  }
+  LINK(lsEnd,n,top,0,0);
+  return len;
+}
+// @end
+
+// @core linkedQueue
+// 带头结点。op 为 1 入队、2 出队、3 读队头。
+int LinkedQueue(LinkNode *pool, const Row& op, const Row& value,
+                int n, Row& taken) {
+  LinkNode *front = pool, *rear = front;
+  front->next = 0;
+  int used = 1, len = 0;
+  for (int i=0; i<n; ++i) {
+    LINK(lqBegin,i,front,rear,0);
+    if (op[i] == 1) {
+      LinkNode *p = &pool[used++];
+      p->data = value[i];
+      p->next = 0;
+      LINK(lqNew,i,front,rear,p);
+      rear->next = p;
+      ++len;
+      LINK(lqLink,i,front,rear,p);
+      rear = p;
+      LINK(lqTail,i,front,rear,p);
+    } else if (front == rear) {
+      LINK(lqEmpty,i,front,rear,0);
+      continue;
+    } else {
+      LinkNode *p = front->next;
+      taken[i] = p->data;
+      LINK(lqRead,i,front,rear,p);
+      if (op[i] == 2) {
+        front->next = p->next;
+        --len;
+        LINK(lqDrop,i,front,rear,p);
+        if (rear == p) {
+          rear = front;
+          LINK(lqReset,i,front,rear,p);
+        }
+      }
+    }
+  }
+  LINK(lqEnd,n,front,rear,0);
+  return len;
+}
+// @end
+
+// @core deque
+// op 为 1 头入、2 尾入、3 头出、4 尾出、5 头读、6 尾读。
+// mode 为 1 时仅尾入，为 2 时仅头出。用 len 判空满。
+int Deque(int m, int mode, const Row& op, const Row& value,
+          int n, Row& data, Row& taken) {
+  int front = 0, len = 0;
+  for (int i=0; i<n; ++i) {
+    int kind = op[i];
+    STEP(dBegin,i,front,len,-1);
+    if ((mode == 1 && kind == 1) || (mode == 2 && kind == 4)) {
+      STEP(dBlock,i,front,len,-1);
+      continue;
+    }
+    if (kind <= 2) {
+      if (len == m) {
+        STEP(dFull,i,front,len,-1);
+        continue;
+      }
+      int k = kind == 1 ? (front+m-1)%m : (front+len)%m;
+      STEP(dSlot,i,front,len,k);
+      data[k] = value[i];
+      STEP(dWrite,i,front,len,k);
+      if (kind == 1) front = k;
+      ++len;
+      STEP(dPut,i,front,len,k);
+    } else {
+      if (len == 0) {
+        STEP(dEmpty,i,front,len,-1);
+        continue;
+      }
+      int k = (kind == 3 || kind == 5) ? front : (front+len-1)%m;
+      taken[i] = data[k];
+      STEP(dRead,i,front,len,k);
+      if (kind <= 4) {
+        if (kind == 3) front = (front+1)%m;
+        --len;
+        STEP(dTake,i,front,len,k);
+      }
+    }
+  }
+  STEP(dEnd,n,front,len,-1);
+  return len;
+}
+// @end
+
+// @core stackOrder
+// 输入元素互异。依次尝试弹出目标序列的每一项。
+int StackOrder(const Row& input, const Row& target, int n, Row& stack) {
+  int top = -1, i = 0;
+  for (int j=0; j<n; ++j) {
+    STEP(soAim,j,i,top,target[j]);
+    while (top < 0 || stack[top] != target[j]) {
+      if (i == n) {
+        STEP(soFail,j,i,top,stack[top]);
+        return 0;
+      }
+      stack[++top] = input[i++];
+      STEP(soPush,j,i,top,stack[top]);
+    }
+    STEP(soMatch,j,i,top,stack[top]);
+    --top;
+    STEP(soPop,j,i,top,target[j]);
+  }
+  STEP(soPass,n,i,top,0);
+  return 1;
+}
+// @end
+
 int run(int id, int n, int m, int mode) {
+  if (id>=21 && id<=24 && n>=1 && n<=64) {
+    if (id==24) return StackOrder(r[0],r[1],n,r[2]);
+    for (int i=0;i<n;++i)
+      if (r[0][i]<1 || r[0][i]>(id==23?6:3)) return -1;
+    if (id==23) {
+      if (m<1 || m>12 || mode<0 || mode>2) return -1;
+      return Deque(m,mode,r[0],r[1],n,r[2],r[3]);
+    }
+    LinkNode pool[65];
+    for (int i=0;i<=n;++i) {
+      pool[i].data=0;
+      pool[i].next=0;
+    }
+    return id==21 ? LinkedStack(pool,r[0],r[1],n,r[3])
+                  : LinkedQueue(pool,r[0],r[1],n,r[3]);
+  }
   if (id>=14 && id<=20 && n>=1 && n<=8 && m>=1 && m<=8 && (mode==0 || mode==1)) {
     int base=r[1][0], bytes=r[1][1];
     if (id<=17 && (base<0 || base>999999 || bytes<1 || bytes>16)) return -1;
@@ -1841,7 +2003,64 @@ static void checkMatrixLessons(void) {
   clearRows();
 }
 
+// For input 1..n, k,i,j with i<j<k cannot leave the stack in that order.
+static int checkPermutations(int n, int pos, int mask) {
+  if (pos<n) {
+    int legal=0;
+    for (int x=1;x<=n;++x) if (!(mask & (1<<x))) {
+      r[0][pos]=pos+1;
+      r[1][pos]=x;
+      legal+=checkPermutations(n,pos+1,mask | (1<<x));
+    }
+    return legal;
+  }
+  int possible=1;
+  for (int i=0;i<n;++i) for (int j=i+1;j<n;++j)
+    for (int k=j+1;k<n;++k)
+      if (r[1][i]>r[1][k] && r[1][k]>r[1][j]) possible=0;
+  assert(run(24,n,0,0)==possible);
+  return possible;
+}
+
+static void checkQueueLessons(void) {
+  clearRows();
+  const int catalan[]={1,1,2,5,14,42,132,429,1430};
+  for (int n=1;n<=8;++n) assert(checkPermutations(n,0,0)==catalan[n]);
+  for (int id=21;id<=23;++id) {
+    int choices=id==23?6:3, count=id==23?7776:6561, n=id==23?5:8;
+    for (int m=1;m<=(id==23?5:1);++m)
+      for (int mode=0;mode<=(id==23?2:0);++mode)
+        for (int code=0;code<count;++code) {
+          int a[10],len=0,seq=code;
+          for (int i=0;i<n;++i) {
+            int op=seq%choices+1;
+            seq/=choices;
+            r[0][i]=op; r[1][i]=i-3; r[3][i]=r[9][i]=999;
+            int action=id==23?op:op==1?2:op==2?(id==21?4:3):(id==21?6:5);
+            if ((mode==1 && action==1) || (mode==2 && action==4)) continue;
+            if (action<=2) {
+              if (id==23 && len==m) continue;
+              if (action==1) for (int j=len;j>0;--j) a[j]=a[j-1];
+              a[action==1?0:len]=i-3;
+              ++len;
+            } else if (len) {
+              r[9][i]=a[action%2?0:len-1];
+              if (action==3) for (int j=1;j<len;++j) a[j-1]=a[j];
+              if (action<=4) --len;
+            }
+          }
+          assert(run(id,n,m,mode)==len);
+          for (int i=0;i<n;++i) assert(r[3][i]==r[9][i]);
+        }
+  }
+  for (int i=0;i<64;++i) {r[0][i]=1;r[1][i]=-999;}
+  assert(run(21,64,0,0)==64 && run(22,64,0,0)==64);
+  assert(run(23,64,12,0)==12 && run(23,1,13,0)==-1);
+  clearRows();
+}
+
 int main(void) {
+  checkQueueLessons();
   checkMatrixLessons();
   checkTables();
   checkSharedStack();
@@ -1926,7 +2145,7 @@ int main(void) {
     }
     assert(run(3,5,0,0)==best && r[7][0]==paths);
   }
-  puts("OK: matrix, tables, shared stack, linkedList, queue, evaluate, brackets, postfix, huff, kmp, topo, critical, threaded, unionFind, replacement, loser tree, optimal merge and multi-pass");
+  puts("OK: linked stack, linked queue, deque, stack order, matrix, tables, shared stack, linkedList, queue, evaluate, brackets, postfix, huff, kmp, topo, critical, threaded, unionFind, replacement, loser tree, optimal merge and multi-pass");
   return 0;
 }
 #endif
