@@ -96,6 +96,13 @@ h1{font-size:27px;letter-spacing:-.6px}
 .legend i{width:9px;height:9px;border-radius:3px;background:var(--blue)}
 .legend span:nth-child(2) i{background:var(--orange)}
 .legend span:nth-child(3) i{background:var(--green)}
+#sortLab{--minimum:#8961da}
+#sortLab .topline:has(#minLegend:not([hidden])),#sortLab .legend:has(#minLegend:not([hidden])){flex-wrap:wrap}
+#minLegend{white-space:nowrap}
+#minLegend i,.col.minimum .bar{background:var(--minimum)}
+#minValue,.col.minimum{color:#7044bd}
+#minValue{font:600 1.1em var(--mono)}
+.col.minimum small{top:calc(100% + 4px);padding:2px 4px;border-radius:4px;background:#f1ebff;color:#7044bd;font-weight:600}
 #quickRanges{display:flex;flex-wrap:wrap;gap:5px 20px;align-items:center;margin-top:12px;color:#606875;font-size:13px}
 #quickRanges span{display:flex;align-items:center;gap:6px;white-space:nowrap}
 #quickRanges b{font:600 13px var(--mono);color:#2b5fae}
@@ -1203,7 +1210,7 @@ select+svg{transition:transform .16s ease,color .16s ease}
  <div id="warning" role="alert" hidden></div>
  <section class="card visual">
   <div class="topline"><div class="metrics"><span>比较 <b id="countCmp"></b></span><span>写入 <b id="countWrites"></b></span><span id="quickPivot" hidden><span id="pivotLabel">暂存首元素</span> <b id="pivotValue"></b></span></div>
-   <div class="legend"><span><i></i>比较中</span><span><i></i>交换 / 写入</span><span><i></i>已就位</span></div>
+   <div class="legend"><span><i></i>比较中</span><span><i></i>交换 / 写入</span><span><i></i>已就位</span><span id="minLegend" hidden><i></i>当前最小 <b id="minValue"></b></span></div>
   </div>
   <div id="quickRanges" hidden>
    <span>本轮范围 <b id="partitionBounds"></b></span>
@@ -2174,7 +2181,7 @@ function parseValues(raw) {
 const algorithms={
  bubbleSort:['冒泡排序','Bubble Sort','O(n²)','O(1)',true,'相邻元素逆序时交换。每趟开始将 flag 置为 false，发生交换就改为 true。若整趟都没有交换，序列已有序，立即结束。','O(n²)','O(n)'],
  quickSort:['快速排序','Quick Sort','O(n log n)','O(log n) 平均',false,'浅蓝框标出本轮划分的完整区间，蓝色括线标出 low 到 high 的当前扫描范围，均包含两端。取区间首元素为枢轴 pivot。先从右侧找小于枢轴的数填入左侧空位，再从左侧找大于枢轴的数填入右侧空位。指针相遇时放回枢轴，递归处理左右两段。最坏情况下递归栈需要 O(n) 空间。','O(n²)','O(n log n)'],
- selectionSort:['简单选择排序','Selection Sort','O(n²)','O(1)',false,'以未排序区间首项为候选，依次查找更小的元素。扫描结束后，将最小项与区间首项交换。','O(n²)','O(n²)'],
+ selectionSort:['简单选择排序','Selection Sort','O(n²)','O(1)',false,'以未排序区间首项为候选。紫色标出当前最小项，蓝色标出正在与它比较的元素。遇到更小的值时更新 min，相等时保留原候选。扫描结束后，必要时将最小项与区间首项交换。','O(n²)','O(n²)'],
  insertionSort:['直接插入排序','Insertion Sort','O(n²)','O(1)',true,'从 A[2] 开始，将每个新元素插入左侧有序区。若它比前一项小，先把它存到 A[0] 作为哨兵。向左扫描时，即使读到 A[0]，比较也会自然停止。','O(n²)','O(n)'],
  binaryInsertionSort:['折半插入排序','Binary Insertion Sort','O(n²)','O(1)',true,'先将 A[i] 暂存到 A[0]，再在左侧有序区折半查找。等于中点时继续向右，确保相等元素顺序不变。找到插入点后，将较大的元素从右向左依次后移。折半查找减少了比较次数，元素移动仍可能需要平方级时间。','O(n²)','O(n log n)'],
  shellSort:['希尔排序','Shell Sort','依增量序列而定','O(1)',false,'从 dk = ⌊n/2⌋ 开始，每轮将增量减半并向下取整。下标相差 dk 的元素组成一组，各组内分别做直接插入排序。最后一轮 dk = 1，整个数组成为一组。跨组移动可能改变相等元素的先后次序。','O(n²)','O(n log n)'],
@@ -2619,17 +2626,20 @@ function renderPlot(s,snap,old){
  const min=Math.min(0,...input),max=Math.max(...input),range=max-min;
  insertionGuide(s);
  const {i:current,dk,low,high}=s.vars;
+ // 比较时 min 指向本轮候选。交换快照中，最小值已经移到 i。
+ const minimum=s.tag==='ss'?current:s.tag==='sp'||s.tag==='sc'?s.vars.min:null;
+ if(algo==='selectionSort')$('minValue').textContent=minimum===null?'—':s.values[minimum];
  plot.classList.toggle('instant',snap);
  for(let i=0;i<input.length;i++){
    const node=plot.children[i],value=s.values[i];
-   node.className='col '+(s.focus.includes(i)?theme(s.type):s.settled.includes(i)?'done':'');
+   node.className='col '+(i===minimum?'minimum':s.focus.includes(i)?theme(s.type):s.settled.includes(i)?'done':'');
    if(algo==='binaryInsertionSort'&&current&&low!==undefined&&high!==undefined&&low<=high)
      node.classList.toggle('inGroup',i+1>=low&&i+1<=high);
    if(algo==='shellSort'&&current)node.classList.toggle('inGroup',(i+1-current)%dk===0);
    node.firstChild.style.height=(range?9+91*(value-min)/range:45)+'%';
    node.classList.toggle('empty',s.hole===i);
    node.querySelector('b').textContent=s.hole===i?'空':value;
-   node.title=`A[${i+baseOf(algo)}] = ${s.hole===i?'暂时空出':value}`;
+   node.title=`A[${i+baseOf(algo)}] = ${s.hole===i?'暂时空出':value}`+(i===minimum?'（本轮当前最小）':'');
  }
  quickRanges(s,plot);
  const showTail=heap&&['take','hs'].includes(s.tag);
@@ -2734,6 +2744,7 @@ document.addEventListener('click',e=>{
 function prepare(){
  stop();
  $('sortLab').classList.toggle('heap',algo==='heapSort');
+ $('minLegend').hidden=algo!=='selectionSort';
  $('heapModes').hidden=$('heapPane').hidden=algo!=='heapSort';
  $('heapMin').setAttribute('aria-pressed',String(heapMin));
  $('heapMax').setAttribute('aria-pressed',String(!heapMin));
