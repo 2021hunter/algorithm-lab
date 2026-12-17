@@ -57,6 +57,8 @@ def views(source):
                 if tag in {"iLoop", "iLeft", "iRight", "iEnd", "fRoot", "fEnd",
                            "bReadL", "bReadR", "bEnd"}:
                     offset = 1
+                if tag == "gsEnd":
+                    offset = 1
                 if tag == "lkeep":
                     offset = -4
                 if tag in {"ready", "earlyInit", "ninsert", "ndelete"}:

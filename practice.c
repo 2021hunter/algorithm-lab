@@ -1578,7 +1578,122 @@ int ToForest(int n, const Row left, const Row right, Row parent) {
 }
 // @end
 
+// @core adjMatrix
+// 顶点从 0 编号，按行存储 n × n 的矩阵。
+int AdjMatrix(int n, int m, int directed, const Row from, const Row to,
+              Row adj) {
+  for (int i=0; i<n*n; ++i) adj[i] = 0;
+  STEP(gsStart,-1,-1,-1,0);
+  for (int e=0; e<m; ++e) {
+    int u = from[e], v = to[e];
+    STEP(gsEdge,e,u,v,0);
+    adj[u*n+v] = 1;
+    STEP(gsCell,e,u,v,0);
+    if (!directed) {
+      adj[v*n+u] = 1;
+      STEP(gsMirror,e,u,v,0);
+    }
+  }
+  STEP(gsEnd,m,-1,-1,0);
+  return directed ? m : 2*m;
+}
+// @end
+
+// @core adjList
+// firstarc 与 nextarc 存结点编号，0 表示空指针。
+int AdjList(int n, int m, int directed, const Row from, const Row to,
+            Row firstarc, Row adjvex, Row nextarc) {
+  int count = 0;
+  for (int i=0; i<n; ++i) firstarc[i] = 0;
+  STEP(gsStart,-1,-1,-1,0);
+  for (int e=0; e<m; ++e) {
+    int u = from[e], v = to[e];
+    STEP(gsEdge,e,u,v,count);
+    for (int k=0; k<(directed ? 1 : 2); ++k) {
+      int a = k ? v : u, b = k ? u : v;
+      int p = ++count;
+      adjvex[p] = b;
+      STEP(gsAdj,e,a,b,p);
+      nextarc[p] = firstarc[a];
+      STEP(gsNext,e,a,b,p);
+      firstarc[a] = p;
+      STEP(gsHead,e,a,b,p);
+    }
+  }
+  STEP(gsEnd,m,-1,-1,count);
+  return count;
+}
+// @end
+
+// @core orthogonal
+// 有向图。指针用弧结点编号表示，0 为空。
+int OrthogonalList(int n, int m, const Row from, const Row to,
+                   Row firstout, Row firstin, Row tailvex, Row headvex,
+                   Row tlink, Row hlink) {
+  for (int i=0; i<n; ++i) firstout[i] = firstin[i] = 0;
+  STEP(gsStart,-1,-1,-1,0);
+  for (int e=0; e<m; ++e) {
+    int u = from[e], v = to[e];
+    STEP(gsEdge,e,u,v,e);
+    int p = e+1;
+    tailvex[p] = u; headvex[p] = v;
+    STEP(gsNode,e,u,v,p);
+    tlink[p] = firstout[u];
+    STEP(gsLinkA,e,u,v,p);
+    firstout[u] = p;
+    STEP(gsHeadA,e,u,v,p);
+    hlink[p] = firstin[v];
+    STEP(gsLinkB,e,u,v,p);
+    firstin[v] = p;
+    STEP(gsHeadB,e,u,v,p);
+  }
+  STEP(gsEnd,m,-1,-1,m);
+  return m;
+}
+// @end
+
+// @core multiList
+// 无向图。一条边只分配一个结点，两端各有一条后继链。
+int AdjMultiList(int n, int m, const Row from, const Row to,
+                 Row firstedge, Row ivex, Row jvex, Row ilink, Row jlink) {
+  for (int i=0; i<n; ++i) firstedge[i] = 0;
+  STEP(gsStart,-1,-1,-1,0);
+  for (int e=0; e<m; ++e) {
+    int u = from[e], v = to[e];
+    STEP(gsEdge,e,u,v,e);
+    int p = e+1;
+    ivex[p] = u; jvex[p] = v;
+    STEP(gsNode,e,u,v,p);
+    ilink[p] = firstedge[u];
+    STEP(gsLinkA,e,u,v,p);
+    firstedge[u] = p;
+    STEP(gsHeadA,e,u,v,p);
+    jlink[p] = firstedge[v];
+    STEP(gsLinkB,e,u,v,p);
+    firstedge[v] = p;
+    STEP(gsHeadB,e,u,v,p);
+  }
+  STEP(gsEnd,m,-1,-1,m);
+  return m;
+}
+// @end
+
 int run(int id, int n, int m, int mode) {
+  if (id>=28 && id<=31) {
+    if (n<1 || n>12 || m<0 || m>n*(n-1) || mode<0 || mode>1) return -1;
+    if ((id==30 && !mode) || (id==31 && mode)) return -1;
+    int seen[144]={0};
+    for (int e=0;e<m;++e) {
+      int u=r[0][e],v=r[1][e];
+      if (u<0 || v<0 || u>=n || v>=n || u==v || seen[u*n+v]) return -1;
+      seen[u*n+v]=1;
+      if (!mode) seen[v*n+u]=1;
+    }
+    if (id==28) return AdjMatrix(n,m,mode,r[0],r[1],r[2]);
+    if (id==29) return AdjList(n,m,mode,r[0],r[1],r[2],r[4],r[6]);
+    if (id==30) return OrthogonalList(n,m,r[0],r[1],r[2],r[3],r[4],r[5],r[6],r[7]);
+    return AdjMultiList(n,m,r[0],r[1],r[2],r[4],r[5],r[6],r[7]);
+  }
   if (id>=25 && id<=27 && n>=1 && n<=63) {
     if (id==25) {
       if (!r[0][1]) return -1;
@@ -2289,7 +2404,78 @@ static void checkTreeLessons(void) {
   clearRows();
 }
 
+static void checkGraphStore(int n, int m, int directed) {
+  int degree[12]={0}, in[12]={0}, matrix[144]={0};
+  for (int e=0;e<m;++e) {
+    int u=r[0][e],v=r[1][e];
+    matrix[u*n+v]=1; ++degree[u]; ++in[v];
+    if (!directed) {matrix[v*n+u]=1; ++degree[v];}
+  }
+  int count=directed?m:2*m;
+  assert(run(28,n,m,directed)==count);
+  for (int j=0;j<n*n;++j) assert(r[2][j]==matrix[j]);
+  assert(run(29,n,m,directed)==count);
+  for (int v=0;v<n;++v) {
+    int len=0;
+    for (int p=r[2][v];p;p=r[6][p]) {
+      assert(p>0 && p<=count && r[6][p]<p);
+      int w=r[4][p];
+      assert(w>=0 && w<n && matrix[v*n+w]);
+      matrix[v*n+w]=0; ++len;
+    }
+    assert(len==degree[v]);
+  }
+  assert(run(directed?30:31,n,m,directed)==m);
+  int visits[133]={0};
+  for (int p=1;p<=m;++p)
+    assert(r[4][p]==r[0][p-1] && r[5][p]==r[1][p-1]);
+  for (int v=0;v<n;++v) for (int side=0;side<=directed;++side) {
+    int len=0;
+    for (int p=r[2+side][v];p;) {
+      assert(p>0 && p<=m);
+      int end=directed?side:r[4][p]!=v;
+      assert(r[4+end][p]==v && r[6+end][p]<p);
+      ++visits[p]; ++len;
+      p=r[6+end][p];
+    }
+    assert(len==(side?in[v]:degree[v]));
+  }
+  for (int p=1;p<=m;++p) assert(visits[p]==2);
+}
+static void checkGraphStorage(void) {
+  clearRows();
+  for (int directed=0;directed<=1;++directed) {
+    for (int n=1;n<=4;++n) {
+      int bits=n*(n-1)/(directed?1:2);
+      for (int mask=0;mask<(1<<bits);++mask) {
+        int m=0,k=0;
+        for (int a=0;a<n;++a) for (int b=0;b<n;++b) {
+          if (a==b || (!directed && b<a)) continue;
+          if (mask & (1<<k++)) {
+            int flip=!directed && (m%2);
+            r[0][m]=flip?b:a; r[1][m]=flip?a:b; ++m;
+          }
+        }
+        checkGraphStore(n,m,directed);
+      }
+    }
+    int m=0;
+    for (int u=0;u<12;++u) for (int v=0;v<12;++v)
+      if (directed?u!=v:u<v) {r[0][m]=u; r[1][m++]=v;}
+    checkGraphStore(12,m,directed);
+  }
+  r[0][0]=0;r[1][0]=1;r[0][1]=1;r[1][1]=0;
+  assert(run(29,2,2,0)==-1 && run(30,2,2,1)==2);
+  assert(run(31,2,1,1)==-1 && run(30,2,1,0)==-1);
+  r[1][0]=0;
+  assert(run(28,2,1,0)==-1);
+  r[1][0]=2;
+  assert(run(28,2,1,1)==-1);
+  clearRows();
+}
+
 int main(void) {
+  checkGraphStorage();
   checkTreeLessons();
   checkQueueLessons();
   checkMatrixLessons();
@@ -2376,7 +2562,7 @@ int main(void) {
     }
     assert(run(3,5,0,0)==best && r[7][0]==paths);
   }
-  puts("OK: iterative trees, forest conversions and traversals, linked stack, linked queue, deque, stack order, matrix, tables, shared stack, linkedList, queue, evaluate, brackets, postfix, huff, kmp, topo, critical, threaded, unionFind, replacement, loser tree, optimal merge and multi-pass");
+  puts("OK: graph storage, iterative trees, forest conversions and traversals, linked stack, linked queue, deque, stack order, matrix, tables, shared stack, linkedList, queue, evaluate, brackets, postfix, huff, kmp, topo, critical, threaded, unionFind, replacement, loser tree, optimal merge and multi-pass");
   return 0;
 }
 #endif

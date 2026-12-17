@@ -121,6 +121,10 @@
 
 ![红黑树插入与调整](red-black-preview.png)
 
+## 图的存储
+
+在「树与图 → 图的存储」中，用同一组边对照[邻接矩阵](https://2021hunter.github.io/algorithm-lab/#adjMatrix)、[邻接表](https://2021hunter.github.io/algorithm-lab/#adjList)、[十字链表](https://2021hunter.github.io/algorithm-lab/#orthogonal)和[邻接多重表](https://2021hunter.github.io/algorithm-lab/#multiList)。每条边单独演示一轮。试着点击默认图的 C，再切换表示法，观察它的邻接点如何从矩阵中的一行变成一条链。详见[图的存储与遍历](docs/graph.md)。
+
 ## 图遍历与生成树
 
 选择「树与图 → 图遍历」，在原图左上角切换无向图和有向图，再对比广度优先与深度优先。无向图中 `AB` 可双向通行，有向图中 `AB` 表示 A → B。可自行输入边，或选好顶点数、首个起点和起点数后随机生成。出现多棵树时，点击「遍历起点」中的字母即可跳转。左侧观察原图，右侧查看树边是如何逐条加入的。试试在默认图中比较顶点 E 的双亲。详见[图遍历与生成树](docs/graph.md)与 [C11 源码](graph-traversal.c)。
