@@ -57,13 +57,13 @@ def sources(lang, engine):
     return programs, events, "\n".join(functions)
 
 
-def compile_module(lang, functions, linker, entrypoints=FUNCTIONS.values()):
+def compile_module(lang, functions, linker, entrypoints=FUNCTIONS.values(), base=1):
     compiler, standard = ("clang", "c11") if lang == "c" else ("clang++", "c++17")
-    source = """
+    source = f"""
 typedef double ElemType;
 extern void report(int, int, double, double, double, double, double, double);
 static ElemType data[65];
-ElemType *address(void) { return data + 1; }
+ElemType *address(void) {{ return data + {base}; }}
 """ + functions + """
 void run(int id, int n) {
   if (n < 2 || n > 64) return;

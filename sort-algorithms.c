@@ -67,6 +67,18 @@ void SelectSort(ElemType A[], int n) {
   }
 }
 
+void SelectSortMax(ElemType A[], int n) {
+  for (int i = n - 1; i > 0; --i) {
+    int max = i;
+    for (int j = i - 1; j >= 0; --j) {
+      if (A[j] > A[max]) max = j;
+    }
+    if (max != i) {
+      Swap(&A[i], &A[max]);
+    }
+  }
+}
+
 void InsertSort(ElemType A[], int n) {
   for (int i = 2; i <= n; ++i) {
     if (A[i] < A[i - 1]) {
@@ -226,6 +238,15 @@ int main(void) {
     ElemType A[] = {42, 18, 67, 35, 82, 54, 26, 73, 48, 91, 31, 60};
     const int n = (int)(sizeof A / sizeof A[0]);
     SelectSort(A, n);
+    for (int i = 0; i < n; ++i)
+      printf("%.15g ", A[i]);
+    putchar('\n');
+  }
+  {
+    printf("SelectSortMax  ");
+    ElemType A[] = {42, 18, 67, 35, 82, 54, 26, 73, 48, 91, 31, 60};
+    const int n = (int)(sizeof A / sizeof A[0]);
+    SelectSortMax(A, n);
     for (int i = 0; i < n; ++i)
       printf("%.15g ", A[i]);
     putchar('\n');
