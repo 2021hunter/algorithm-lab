@@ -226,55 +226,6 @@ dialog::backdrop{background:#171a2344;backdrop-filter:blur(3px)}
 .dialoghead,.infoRow{justify-content:space-between}
 .dialoghead h2{font-size:19px}
 #dialogBody{color:#50545c;line-height:1.75}
-/* 408 真题 */
-.lessonActions{display:flex;align-items:center;flex-shrink:0;gap:5px;margin-left:auto}
-header:has(.treeSwitch:not([hidden])) .lessonActions{margin-left:0}
-.examOpen{font-size:13px;background:#f4f5f7;color:#30333a;border:1px solid #e7e9ee;padding:7px 12px}
-.examOpen:enabled:hover{background:#e9ebef}
-#modal:has(#examQuiz){width:min(600px,94vw);max-height:92dvh}
-#examQuiz{margin-top:16px;overflow-wrap:anywhere;font-size:14px}
-.examHead,.examFoot,.examTools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:#656974}
-.examYear{font-size:13px;color:#2459b6;background:#edf4ff;border-radius:6px;padding:2px 8px;font-weight:600}
-.examHead small{font-size:12px}
-.examTools{margin-left:auto;font-variant-numeric:tabular-nums;gap:4px}
-.examTools button{width:29px;height:29px;border:1px solid #e4e6eb;font-size:18px}
-.examTools span{min-width:44px;text-align:center}
-.examPrompt{font-size:16px;line-height:1.7;color:#22252d;margin:16px 0;font-weight:500}
-.examTree{display:block;margin:0 auto 16px;max-width:100%;color:#3b475b}
-.examChoice{width:100%;margin:8px 0;white-space:normal;text-align:left;justify-content:flex-start;border:1px solid #e0e3e9;padding:10px 13px;gap:12px;line-height:1.55;color:#343946}
-.examChoice b{display:grid;place-items:center;flex:none;width:24px;height:24px;background:#f0f2f5;border-radius:6px;font:600 13px var(--mono)}
-.examChoice:enabled:hover{background:#f6f9ff;border-color:#a1bff8}
-.examChoice:disabled{color:#5d6471}
-.examChoice.correct{color:#096748;background:#f0faf6;border-color:#8dd7bb}
-.examChoice.wrong{color:#9d3627;background:#fff5f2;border-color:#f0b5aa}
-.examChoice.correct b{background:#d5f3e6}
-.examChoice.wrong b{background:#ffe4dd}
-.examFeedback{margin:15px 0 0;padding:12px 14px;background:#f6f7f9;border-radius:10px}
-.examFeedback:empty{display:none}
-.examFeedback strong{display:block;color:#222831;margin-bottom:3px}
-.examFoot{margin-top:17px;border-top:1px solid #eceef2;padding-top:14px}
-.examFoot small{font-size:12px;line-height:1.7;color:#707580;flex:1 1 220px}
-#examQuiz .dark{border-radius:9px}
-@media(max-width:1150px){
- header:has(.treeSwitch:not([hidden])) :is(#english,#treeEnglish){display:none}
-}
-@media(max-width:760px){
- :is(#sortLab,#treeLab) header{flex-wrap:wrap;gap:8px}
- :is(#sortLab,#treeLab) header .treeSwitch{order:3;width:100%;margin:0}
- :is(#english,#treeEnglish){display:none}
-}
-@media(max-width:540px){
- .lessonActions{gap:2px}
- .lessonActions .soft{font-size:12px;padding:7px 6px}
- .lessonActions .ico{display:none}
- #modal:has(#examQuiz){padding:16px}
- #modal:has(#examQuiz) h2{font-size:17px}
- .examPrompt{font-size:15px}
- .examFoot small{flex-basis:100%}
- .examHead{gap:4px}
- .examTools{gap:1px}
- .examChoice{padding:9px 10px;gap:8px}
-}
 .infoRow{display:flex;align-items:center;gap:10px;border-bottom:1px solid #ededf0;padding:9px 0}
 .infoRow:last-child{border:none}
 .infoRow b{color:#202226;font-weight:550}
@@ -1520,7 +1471,7 @@ select+svg{transition:transform .16s ease,color .16s ease}
 <div id="workspace">
  <div id="mobileHead"><button class="plain" id="expand" aria-label="展开侧栏" title="展开侧栏"><i data-ico="panel"></i></button><span>算法实验室</span></div>
  <main id="sortLab">
- <header><div class="heading"><h1 id="algoTitle"></h1><button id="mobileChoose" aria-label="更换排序算法"><i data-ico="down"></i></button><span id="english"></span></div><div class="treeSwitch" id="pickModes" role="group" aria-label="每轮选择方式" hidden><button id="pickMax" title="每轮将最大值放到右端" aria-pressed="true">选大</button><button id="pickMin" title="每轮将最小值放到左端" aria-pressed="false">选小</button></div><div class="treeSwitch" id="radixModes" role="group" aria-label="基数排序方式" hidden><button id="radixLSD" aria-pressed="true">低位优先 LSD</button><button id="radixMSD" aria-pressed="false">高位优先 MSD</button></div><div class="treeSwitch" id="heapModes" role="group" aria-label="堆类型" hidden><button id="heapMax" aria-pressed="true">大根堆</button><button id="heapMin" aria-pressed="false">小根堆</button></div><div class="lessonActions"><button id="sortExam" class="soft examOpen" aria-haspopup="dialog">408 真题</button><button id="explain" class="soft"><i data-ico="book"></i>算法说明</button></div></header>
+ <header><div class="heading"><h1 id="algoTitle"></h1><button id="mobileChoose" aria-label="更换排序算法"><i data-ico="down"></i></button><span id="english"></span></div><div class="treeSwitch" id="pickModes" role="group" aria-label="每轮选择方式" hidden><button id="pickMax" title="每轮将最大值放到右端" aria-pressed="true">选大</button><button id="pickMin" title="每轮将最小值放到左端" aria-pressed="false">选小</button></div><div class="treeSwitch" id="radixModes" role="group" aria-label="基数排序方式" hidden><button id="radixLSD" aria-pressed="true">低位优先 LSD</button><button id="radixMSD" aria-pressed="false">高位优先 MSD</button></div><div class="treeSwitch" id="heapModes" role="group" aria-label="堆类型" hidden><button id="heapMax" aria-pressed="true">大根堆</button><button id="heapMin" aria-pressed="false">小根堆</button></div><button id="explain" class="soft"><i data-ico="book"></i>算法说明</button></header>
  <form id="editor" novalidate>
   <div class="numbers"><i data-ico="array"></i><input id="values" autocomplete="off" spellcheck="false" aria-label="输入数组，使用逗号或空格分隔" placeholder="输入数字，用逗号或空格分隔"><button id="edit" type="button" title="编辑数组" aria-label="编辑数组" class="plain"><i data-ico="edit"></i></button><button id="apply" type="submit" hidden>应用</button></div>
   <div class="sizing"><span>长度</span><div class="stepper"><button id="dec" type="button" aria-label="减少一个数字"><i data-ico="minus"></i></button><input type="number" id="size" aria-label="数组长度" min="2" max="64"><button type="button" id="inc" aria-label="增加一个数字"><i data-ico="plus"></i></button></div></div>
@@ -1601,7 +1552,7 @@ select+svg{transition:transform .16s ease,color .16s ease}
    <button id="pathFloyd" aria-pressed="false">Floyd</button>
   </div>
   <div class="treeSwitch" role="group" aria-label="演示方式" id="practiceModes" hidden></div>
-  <div class="lessonActions"><button id="treeExam" class="soft examOpen" aria-haspopup="dialog">408 真题</button><button id="treeExplain" class="soft"><i data-ico="book"></i>算法说明</button></div>
+  <button id="treeExplain" class="soft"><i data-ico="book"></i>算法说明</button>
  </header>
  <div id="practicePanel" hidden>
   <form id="practiceEditor" novalidate>
@@ -3845,166 +3796,6 @@ function displayLargeCode(){
  const box=document.querySelector('.largeCode');
  reveal(box,box.querySelector('.active'))
 };
-// 王道 2025 版印刷页码与书内题号。~ 表示关联考点，综表示综合应用题。
-const examBank=[
-{"year":2010,"page":157,"no":"34","topics":["threaded"],"prompt":"a 的左右孩子分别为 b、c，b 只有右孩子 d。对这棵树作后序线索化，哪组线索指向正确？","options":["b 的左线索指向 a","c 的右线索为空","d 的左线索指向 c","d 的右线索指向 b，c 的左右线索分别指向 b、a"],"answer":"D","why":"后序依次为 d、b、c、a。d 是首个结点，左线索为 NULL，右线索指向 b。c 的前驱为 b，后继为 a。","demo":["threaded","a,b,c,#,d","4","2"]},
-{"year":2013,"page":157,"no":"37","topics":["threaded"],"prompt":"后序线索二叉树中，叶结点 X 有一个左兄弟 Y。X 的右线索指向谁？","options":["X 的双亲","Y 子树最左下的结点","Y 本身","Y 子树最右下的结点"],"answer":"A","why":"X 是右孩子。后序先访问 Y 所在的左子树，再访问 X，接下来就是双亲。X 没有右孩子，所以用右线索记录这个后继。演示用 P 表示双亲。","demo":["threaded","P,Y,X","3","2"]},
-{"year":2014,"page":157,"no":"38","topics":["threaded"],"prompt":"a 的孩子是左 b、右 c，b 的孩子是左 d、右 X，d 只有右孩子 e。中序线索化后，X 的左、右线索依次指向谁？","options":["e、c","e、a","d、c","b、a"],"answer":"D","why":"中序序列为 d、e、b、X、a、c。叶结点 X 的两个空指针分别指向紧邻的前驱 b 和后继 a。","demo":["threaded","a,b,c,d,X,#,#,#,e","6","1"]},
-{"year":2022,"page":158,"no":"42","topics":["tree","~threaded"],"prompt":"中序遍历时，p 的下一个结点是 q。以下哪种关系不可能成立？","options":["q 是 p 的双亲","q 是 p 的右兄弟","q 是 p 的右孩子","q 是 p 的祖父结点"],"answer":"B","why":"若 p 与 q 是左右兄弟，则它们的双亲一定出现在两者之间。其余关系都能找到符合条件的树。"},
-{"year":2017,"page":158,"no":"41","topics":["tree"],"prompt":"一棵非空二叉树的先序与中序序列完全一致。它的每个非叶结点必须满足什么条件？","options":["只有左子树","只有右子树","恰有一个孩子，左右不限","恰有两个孩子"],"answer":"B","why":"先序先访问根，中序先访问左子树。只要存在左孩子，顺序就会不同。因此每个非叶结点都只能有右孩子。"},
-{"year":2011,"page":157,"no":"35","topics":["tree","rebuild"],"prompt":"先序为 1, 2, 3, 4，后序为 4, 3, 2, 1。哪个序列不可能是中序？","options":["1, 2, 3, 4","2, 3, 4, 1","3, 2, 4, 1","4, 3, 2, 1"],"answer":"C","why":"两序互逆说明树是一条单支链。结点 3 和 4 必须构成连续的子树区间，不能被 2 隔开。"},
-{"year":2012,"page":157,"no":"36","topics":["tree","rebuild"],"prompt":"先序为 a, e, b, d, c，后序为 b, c, d, e, a。根结点有哪些孩子？","options":["只有 e","e 与 b","e 与 c","无法判断"],"answer":"A","why":"根是 a。先序第二项和后序倒数第二项都是 e，说明根只有一个非空子树。不能由此判断它在左边还是右边。"},
-{"year":2015,"page":157,"no":"39","topics":["tree","rebuild"],"prompt":"限定先序遍历依次为 a、b、c、d，有多少种不同的二叉树？","options":["13","14","15","16"],"answer":"B","why":"先序固定后，每种形状的标号唯一。按左子树含 0、1、2、3 个结点分类，分别有 5、2、2、5 种，共 14 种。"},
-{"year":2011,"page":139,"no":"25","topics":["tree","~heapSort"],"prompt":"有 768 个结点的完全二叉树，叶结点有多少个？","options":["257","258","384","385"],"answer":"C","why":"从 1 编号时，最后一个有孩子的结点下标是 ⌊768 ÷ 2⌋ = 384。下标 385 到 768 都是叶子。"},
-{"year":2011,"page":184,"no":"15","topics":["storage"],"prompt":"一棵树有 2011 个结点，其中叶子有 116 个。用孩子兄弟表示法转为二叉树后，无右孩子的结点有多少个？","options":["115","116","1895","1896"],"answer":"D","why":"原树有 1895 个非叶结点。每个非叶结点的最后一个孩子都没有右兄弟，根也没有右兄弟，合计 1896。"},
-{"year":2019,"page":185,"no":"17","topics":["storage","tree"],"prompt":"将普通树按左孩子、右兄弟的方式转为二叉树。原树的后根遍历对应二叉树的哪种遍历？","options":["先序","中序","后序","层序"],"answer":"B","why":"二叉树的左子树编码原结点的全部孩子及其后代。先访问它们，再访问根，最后沿右指针处理兄弟，正好对应原树的后根顺序。"},
-{"year":2016,"page":131,"no":"10","topics":["storage","~unionFind","~graph"],"prompt":"森林中有 25 个结点、15 条边。森林由多少棵树组成？","options":["8","9","10","11"],"answer":"C","why":"每棵有 k 个结点的树含 k−1 条边。各树相加得树数为 25−15 = 10。用并查集表示时，这也等于根的数量。"},
-{"year":2019,"page":198,"no":"19","topics":["huffman"],"prompt":"为 n 个不同符号建立二叉哈夫曼树，得到 115 个结点。n 等于多少？","options":["56","57","58","60"],"answer":"C","why":"每次合并产生一个内部结点，n 个叶子合并 n−1 次，所以 2n−1 = 115，解得 58。"},
-{"year":2021,"page":198,"no":"20","topics":["huffman","~external"],"prompt":"5 个叶子的权值为 10、12、16、21、30。二叉树能达到的最小带权路径长度是多少？","options":["89","200","208","289"],"answer":"B","why":"每次取最轻的两棵树，依次得到 22、37、52、89。合并权值之和 22 + 37 + 52 + 89 = 200。","demo":["huffman","10,12,16,21,30","","0"]},
-{"year":2012,"page":233,"no":"15","topics":["graph"],"prompt":"用邻接表存储有 n 个顶点和 e 条弧的有向图。对整张图进行广度优先遍历的时间复杂度是多少？","options":["O(n)","O(e)","O(n + e)","O(ne)"],"answer":"C","why":"每个顶点至多入队一次，每条弧在对应的邻接表中被检查一次。即使不连通，也要扫描所有顶点。"},
-{"year":2023,"page":257,"no":"46","topics":["graph","mst","~paths"],"prompt":"无向连通图的每条边权都是 1。下列哪些算法一定能从指定顶点求得至其余顶点的最短路径？","options":["只有 Prim","只有广度优先搜索","Prim 和 Kruskal","三者都能"],"answer":"B","why":"单位权图的最短路就是边数最少的路。BFS 按层扩展。最小生成树只保证总权值最小，例如三角形中可以舍弃从源点出发的一条直接边。"},
-{"year":2012,"page":254,"no":"28","topics":["mst","~unionFind"],"prompt":"对一张连通无向带权图，关于最小生成树，哪一项一定成立？","options":["所有最小生成树的总权值相等","所有最轻的边都必选","Prim 换起点必得相同的边集","Prim 与 Kruskal 的边集一定不同"],"answer":"A","why":"最小的总权值是唯一的数值，达到它的边集可以有多种。一个三边等权的三角形，任取两条边都是最小生成树。"},
-{"year":2021,"page":256,"no":"44","topics":["paths"],"prompt":"以 1 为源点。弧及权值为 1→2(26)、1→3(3)、1→5(6)、3→2(22)、5→2(15)、5→3(6)、5→4(8)、4→2(1)、4→3(6)。Dijkstra 确定两个非源顶点并更新后，按 2、3、4、5 排列的 dist 是哪一组？","options":["26, 3, 14, 6","25, 3, 14, 6","21, 3, 14, 6","15, 3, 14, 6"],"answer":"C","why":"先确定 3，把到 2 的距离从 26 降为 25。再确定 5，经 5 到 2 为 21，到 4 为 14。此时尚未用 4 松弛，不能提前填 15。演示中 A 至 E 对应 1 至 5。","demo":["paths","AB:26,AC:3,AE:6,CB:22,EB:15,EC:6,ED:8,DB:1,DC:6","5","0"]},
-{"year":2012,"page":254,"no":"30","topics":["topo"],"prompt":"无自环有向图的邻接矩阵在主对角线下方全为 0。关于拓扑序，能推出什么？","options":["存在且唯一","存在且一定不唯一","存在，但不保证唯一","无法确定是否存在"],"answer":"C","why":"每条弧都从小编号指向大编号，编号递增就是一个合法拓扑序。若有互不约束的顶点，还可以交换次序。"},
-{"year":2016,"page":255,"no":"36","topics":["topo"],"prompt":"一个有向图有 n 个顶点和 e 条弧，采用邻接表。用入度法做拓扑排序的时间复杂度是多少？","options":["O(n)","O(n + e)","O(n²)","O(ne)"],"answer":"B","why":"统计入度和删除出边都只需线性扫描邻接表。顶点入队、出队的总成本为 O(n)，弧的处理成本为 O(e)。"},
-{"year":2020,"page":256,"no":"41","topics":["graph","topo"],"prompt":"对有向无环图做递归 DFS，改为在每次递归返回前才输出该顶点。若所有顶点都已输出，得到的是什么序列？","options":["拓扑序","逆拓扑序","广度优先序","按入度递增的序列"],"answer":"B","why":"存在弧 u→v 时，v 一定先于 u 结束访问，否则会形成回路。按完成时刻输出恰是逆拓扑序，反转后才是拓扑序。"},
-{"year":2020,"page":256,"no":"42","topics":["critical"],"prompt":"用 AOE 网估计工程进度，哪项判断正确？","options":["关键路径经过的活动数最多","关键路径的工期是源点到汇点各路径中最长的","延长一个关键活动不会影响工期","任意缩短一个关键活动都能缩短总工期"],"answer":"B","why":"工程必须等所有依赖完成。限制总工期的是持续时间之和最大的路径。若有多条关键路径，只缩短其中一条独有的活动可能无效。"},
-{"year":2015,"page":122,"no":"10","topics":["kmp"],"prompt":"主串 abaabaabacacaabaabcc，模式串 abaabc。下标从 0 开始，KMP 第一次失配时 i = j = 5。下一次比较时 i、j 分别是多少？","options":["1, 0","5, 0","5, 2","6, 2"],"answer":"C","why":"已匹配的 abaab 的最长相等真前后缀是 ab，长度为 2。主串指针不回退，模式串指针退到下标 2。演示从 1 编号，对应 i = 6、j = 3。","demo":["kmp","abaabaabacacaabaabcc","abaabc","1"]},
-{"year":2019,"page":122,"no":"11","topics":["kmp"],"prompt":"用标准 KMP 在主串 abaabaabcabaabc 中查找模式串 abaabc。首次匹配成功为止共比较多少次字符？","options":["9","10","12","15"],"answer":"B","why":"先比较 6 次，第 6 次失配。保留已匹配的 ab，从模式串下标 2 继续，余下 4 次全部匹配，总计 10 次。","demo":["kmp","abaabaabcabaabc","abaabc","1"]},
-{"year":2013,"page":285,"no":"综7","topics":["linear","~block"],"prompt":"do、for、repeat、while 的查找概率依次为 0.35、0.15、0.15、0.35。改用从表头开始的顺序查找，怎样排列才能让成功 ASL 最小？最小值是多少？","options":["高频词在前，1.75","高频词在前，2.10","低频词在前，2.10","不论顺序均为 2.50"],"answer":"B","why":"把 do 和 while 放在前两个位置。ASL = 0.35 × (1 + 2) + 0.15 × (3 + 4) = 2.10。组内两个词概率相同，先后可以互换。"},
-{"year":2010,"page":284,"no":"20","topics":["binary","~block"],"prompt":"有序顺序表长度为 16，折半查找一个不在表中的关键字。最多比较几次关键字？","options":["4","5","6","7"],"answer":"B","why":"按下取整取中点，若目标大于所有元素，依次比较第 8、12、14、15、16 项。最后判空不再比较关键字。"},
-{"year":2023,"page":284,"no":"24","topics":["binary","~block"],"prompt":"含 600 个元素的有序顺序表，采用折半查找，最多要做多少次关键字比较？","options":["9","10","30","300"],"answer":"B","why":"9 层判定树至多容纳 511 项，10 层至多容纳 1023 项。600 项的折半查找最多比较 10 次。"},
-{"year":2011,"page":307,"no":"25","topics":["bst","~rbtree"],"prompt":"哪组关键字不可能依次出现在二叉排序树的同一条查找路径上？","options":["95, 22, 91, 24, 94, 71","92, 20, 91, 34, 88, 35","21, 89, 77, 29, 36, 38","12, 25, 71, 68, 33, 34"],"answer":"A","why":"从 91 转到 24 表示已进入 91 的左子树。后续所有关键字必须小于 91，因此不可能遇到 94。红黑树同样满足这个查找约束。"},
-{"year":2013,"page":307,"no":"27","topics":["bst"],"prompt":"从关键字互异的普通二叉排序树删去结点 v，再插入同一关键字。哪一种说法正确？","options":["原是叶子时树形一定改变","原是非叶子时树形一定不变","原是叶子时树形恢复，原是非叶子时树形改变","不论原来位置如何都能恢复"],"answer":"C","why":"重新插入的关键字一定落在叶子位置。原本是叶子时，查找路径不变，能回到原空位。原本有孩子时，重插后它不能恢复原来的分支角色。"},
-{"year":2012,"page":307,"no":"26","topics":["avl"],"prompt":"一棵 AVL 树高为 6，单结点高度为 1，所有分支结点的平衡因子都等于 1。共有多少个结点？","options":["12","20","32","33"],"answer":"B","why":"左右子树高度分别为 h−1 和 h−2。设 N(0)=0、N(1)=1，用 N(h)=1+N(h−1)+N(h−2) 递推，得到 2、4、7、12、20。"},
-{"year":2013,"page":307,"no":"28","topics":["avl"],"prompt":"将 1、2、3、4、5、6、7 依次插入空 AVL 树。最终平衡因子为 0 的非叶结点有几个？","options":["0","1","2","3"],"answer":"D","why":"调整后根为 4，左右子树分别以 2 和 6 为根。这三个分支结点的左右子树等高。叶子不计入题目要求的数量。"},
-{"year":2015,"page":307,"no":"29","topics":["avl","~rbtree","~bst"],"prompt":"一棵没有重复关键字的 AVL 树，中序遍历结果为降序。哪项一定成立？","options":["根一定有两个孩子","最小值一定是叶子","最后插入的元素一定是叶子","最大值结点没有左子树"],"answer":"D","why":"本题指定了降序。中序第一个访问的是最左结点，它就是最大值，所以没有左孩子。这里考的是中序次序，与平衡调整策略无关。"},
-{"year":2013,"page":324,"no":"14","topics":["btree"],"prompt":"一棵 5 阶 B 树有两层含关键字的结点，至少有多少个关键字？","options":["5","7","8","14"],"answer":"A","why":"根至少 1 个关键字、2 个孩子。每个非根结点至少有 ⌈5 ÷ 2⌉ − 1 = 2 个关键字，合计 1 + 2 × 2 = 5。"},
-{"year":2021,"page":325,"no":"20","topics":["btree"],"prompt":"3 阶 B 树有 3 层，根在第 1 层。若第 2 层共有 4 个关键字，树中最多有多少个含关键字的结点？","options":["11","10","9","8"],"answer":"A","why":"根最多有 3 个孩子，第 2 层可按 2、1、1 分配 4 个关键字。下一层有 4 + 3 = 7 个结点，总数为 1 + 3 + 7 = 11。"},
-{"year":2016,"page":324,"no":"16","topics":["bplus","btree"],"prompt":"与普通 B 树相比，以下哪一项最能体现 B+ 树的结构特点？","options":["可沿叶子链进行顺序扫描","结点内有关键字","非叶根至少有两个分支","所有叶子在同一层"],"answer":"A","why":"两种树都可以有多路分支，叶子也都在同一层。B+ 树的记录集中在叶子，沿相邻叶指针便能顺序扫描。"},
-{"year":2017,"page":325,"no":"17","topics":["bplus"],"prompt":"以下哪种场景最适合采用 B+ 树？","options":["编译器的词法分析","关系数据库索引","路由表的最长前缀匹配","磁盘空闲块管理"],"answer":"B","why":"多路分支降低树高，适合按页访问。先定位起点，再顺着叶子链读取一段记录，能兼顾点查询和范围查询。"},
-{"year":2014,"page":336,"no":"19","topics":["hash"],"prompt":"散列冲突处理产生的聚集现象会直接影响哪一项？","options":["存储效率","散列函数本身","装填因子","平均查找长度"],"answer":"D","why":"聚集使冲突成串出现，查找时要连续探测更多位置。元素数量和表长并没有因此变化。"},
-{"year":2018,"page":336,"no":"20","topics":["hash"],"prompt":"空散列表长度为 7，H(k) = k mod 7，冲突时线性探测。依次插入 22、43、15 后，等概率查找成功的 ASL 是多少？","options":["1.5","1.6","2","3"],"answer":"C","why":"三个关键字的初始地址均为 1，依次落在 1、2、3 号位置。成功查找分别需 1、2、3 次探测，平均为 2。"},
-{"year":2022,"page":337,"no":"22","topics":["hash"],"prompt":"装填因子、散列函数、冲突解决策略这三项中，哪些会影响散列表的平均查找长度？","options":["仅装填因子和散列函数","仅装填因子和冲突解决策略","仅散列函数和冲突解决策略","三者都影响"],"answer":"D","why":"装填因子决定拥挤程度，散列函数影响分布，冲突策略改变后续探测或链上查找的成本。"},
-{"year":2012,"page":352,"no":"18","topics":["binaryInsertionSort","insertionSort"],"prompt":"对同一序列做直接插入排序与折半插入排序，哪项可能不同？","options":["排序趟数","元素移动次数","辅助空间的数量级","关键字比较次数"],"answer":"D","why":"两种方法每轮都插入同一个新元素。采用相同的等值处理规则时，插入位置和移位数相同，定位时的比较方式不同。"},
-{"year":2014,"page":352,"no":"19","topics":["shellSort"],"prompt":"希尔排序一趟后得到 9, 1, 4, 13, 7, 8, 20, 23, 15。该趟增量可能是多少？","options":["2","3","4","5"],"answer":"B","why":"增量取 3 得到三组 9,13,20 和 1,7,23 以及 4,8,15，组内均有序。取 2、4、5 时，第一组的第二个元素都小于 9。"},
-{"year":2015,"page":352,"no":"20","topics":["shellSort","insertionSort"],"prompt":"经典希尔排序对子序列采用哪种组内排序方法？","options":["直接插入","折半插入","快速排序","归并排序"],"answer":"A","why":"取定增量后，把相隔这个增量的元素当作同一组做直接插入。最后增量为 1，所有元素归入同一组。"},
-{"year":2018,"page":352,"no":"21","topics":["shellSort"],"prompt":"初始为 8,3,9,11,2,1,4,7,5,10,6。第一趟后为 1,3,7,5,2,6,4,9,11,10,8，第二趟后为 1,2,6,4,3,7,5,8,11,10,9。两趟增量依次为多少？","options":["3、1","3、2","5、2","5、3"],"answer":"D","why":"第一趟按间隔 5 分组，例如 8,1,6 排为 1,6,8。第二趟间隔为 3，第一组 1,5,4,10 排为 1,4,5,10。页面默认用增量折半，与题目的增量序列不同。"},
-{"year":2011,"page":360,"no":"16","topics":["quickSort"],"prompt":"为了高效实现经典快速排序，最适合哪种存储方式？","options":["顺序存储","散列存储","链式存储","索引存储"],"answer":"A","why":"划分需要从两端交替定位、读写元素。数组支持按下标直接访问，便于维护两个边界。"},
-{"year":2023,"page":360,"no":"19","topics":["quickSort"],"prompt":"升序快速排序完成一次划分后，数组为 68,11,70,23,80,77,48,81,93,88。该次划分的枢轴是哪个数？","options":["11","70","80","81"],"answer":"D","why":"枢轴左侧每一项都不大于它，右侧每一项都不小于它。81 左侧最大为 80，右侧最小为 88，其余三个候选均不符合。"},
-{"year":2011,"page":370,"no":"16","topics":["heapSort"],"prompt":"大根堆 25,13,10,12,9 的末尾插入 18，向上调整要进行几次关键字比较？","options":["1","2","4","5"],"answer":"B","why":"新元素位于第 6 个位置。先与第 3 个位置的 10 比较并上移，再与根 25 比较后停止。"},
-{"year":2015,"page":370,"no":"17","topics":["heapSort"],"prompt":"小根堆 8,15,10,21,34,16,12 删除堆顶 8，用末项补根并下沉，需要几次关键字比较？","options":["1","2","3","4"],"answer":"C","why":"比较 15 与 10 选出较小者，再比较 12 与 10。12 下沉到原来 10 的位置后只剩一个孩子 16，再比较一次，共 3 次。","demo":["heapSort","8,15,10,21,34,16,12","min"]},
-{"year":2021,"page":371,"no":"20","topics":["heapSort"],"prompt":"从空大根堆开始，按 6,9,1,5,8,4,7 的顺序逐个插入。最终的层序序列是什么？","options":["9,8,7,6,5,4,1","9,8,7,5,6,1,4","9,8,7,5,6,4,1","9,6,7,5,8,4,1"],"answer":"B","why":"先插入 8，使 6 移至第 5 位。插入 4 时，1 移至第 6 位。最后 7 超过 4，4 移至第 7 位。这是逐个插入，与整体向下建堆的过程不同。"},
-{"year":2013,"page":383,"no":"16","topics":["radixSort"],"prompt":"用最低位优先的基数排序处理 110,119,007,911,114,120,122。第二趟收集后得到什么序列？","options":["007,110,119,114,911,120,122","007,110,119,114,911,122,120","007,110,911,114,119,120,122","110,120,911,122,114,007,119"],"answer":"C","why":"按个位收集后为 110,120,911,122,114,007,119。再按十位分桶，十位为 1 的四项按原顺序排为 110,911,114,119。演示中 007 的数值为 7。","demo":["radixSort","110,119,7,911,114,120,122"]},
-{"year":2021,"page":383,"no":"18","topics":["radixSort"],"prompt":"对 93,946,372,9,146,151,301,485,236,327,43,892 做 LSD 升序基数排序。第一趟收集后，372 的前后两项分别是什么？","options":["43、892","236、301","301、892","485、301"],"answer":"C","why":"个位为 1 的桶依次是 151、301，个位为 2 的桶依次是 372、892。两个桶相邻收集，所以答案为 301 和 892。","demo":["radixSort","93,946,372,9,146,151,301,485,236,327,43,892"]},
-{"year":2022,"page":383,"no":"19","topics":["mergeSort"],"prompt":"用二路归并排序处理含 n 个元素的数组，其中一次归并操作完成什么任务？","options":["把两个有序段合为一个有序段","把数组分为大小相近的两段","把数组拆成 n 个单元素段","直接找出最终位置上的全部元素"],"answer":"A","why":"分割确定子问题，归并才把排好序的两个子段合在一起。每次比较两段的首个未处理元素，再写入较小者。"},
-{"year":2021,"page":383,"no":"综3","topics":["~countingSort"],"prompt":"比较计数排序枚举每一对 i < j。若 a[i] < a[j]，则将 j 的计数加 1，否则将 i 的计数加 1。最后按计数写入输出数组。比较次数和稳定性如何？","options":["n−1 次，稳定","n(n−1)÷2 次，稳定","n(n−1)÷2 次，不稳定","n² 次，稳定"],"answer":"C","why":"每一对只比较一次。相等时靠前元素的计数反而更大，因此它被放在靠后位置。把判断改成 ≤ 即可保持等值元素的原顺序。题目是比较计数法，页面演示的是按值统计频次的计数排序。"},
-{"year":2010,"page":390,"no":"14","topics":["bubbleSort"],"prompt":"从 2,12,16,88,5,10 开始，前三趟依次得到 2,12,16,5,10,88 → 2,12,5,10,16,88 → 2,5,10,12,16,88。使用的可能是哪种排序？","options":["冒泡排序","希尔排序","归并排序","基数排序"],"answer":"A","why":"从左向右比较相邻元素，每一趟把未排区间的最大值移到右端。依次就位的是 88、16、12。","demo":["bubbleSort","2,12,16,88,5,10"]},
-{"year":2012,"page":390,"no":"15","topics":["selectionSort","quickSort","heapSort","mergeSort","shellSort"],"prompt":"一趟指把尚未就位的元素整体处理一遍。下列哪组算法每趟结束都至少能确定一个元素的最终位置？","options":["简单选择、快速、堆排序","简单选择、快速、二路归并","希尔、快速、堆排序","快速、堆排序、二路归并"],"answer":"A","why":"选择排序确定极值，快速排序确定枢轴，堆排序取出堆顶。希尔和归并的中间阶段通常只保证局部有序。"},
-{"year":2020,"page":390,"no":"19","topics":["insertionSort","selectionSort"],"prompt":"对大部分元素已就位的数组，直接插入排序相对简单选择排序通常更高效，主要原因是什么？","options":["关键字比较更少","辅助空间的数量级更低","一定移动更少次","不需要判断插入位置"],"answer":"A","why":"对于已升序的输入，直接插入只需 n−1 次关键字比较，而简单选择仍要 n(n−1)÷2 次。两者都只需常数级辅助空间。"},
-{"year":2023,"page":390,"no":"21","topics":["shellSort","mergeSort","quickSort","heapSort","radixSort"],"prompt":"按通常的数组实现，在希尔、归并、快速、堆和稳定分配的基数排序中，哪些排序不稳定？","options":["希尔、归并","归并、基数","希尔、快速、堆","快速、堆、基数"],"answer":"C","why":"跨组移位、跨区划分、堆顶与末项交换都可能改变等值元素的顺序。归并时相等取左，基数排序同桶先进先出，能保持稳定。"},
-{"year":2016,"page":400,"no":"15","topics":["external","mergeSort"],"prompt":"为远超内存容量的 10 TB 文件排序，下面哪种方法最适合作为外部排序的基础？","options":["希尔排序","堆排序","快速排序","归并排序"],"answer":"D","why":"先在内存中生成若干有序段，再用输入、输出缓冲区顺序归并，避免把整个文件装入内存。"},
-{"year":2019,"page":400,"no":"16","topics":["external"],"prompt":"外存上有 120 个初始归并段，做 12 路最佳归并。需要补几个长度为 0 的虚段？","options":["1","2","3","4"],"answer":"B","why":"每次 12 路合并，段数减少 11。总段数减 1 应能被 11 整除。119 除以 11 余 9，补 2 个后得到 121。"},
-{"year":2023,"page":400,"no":"综5","topics":["external"],"prompt":"原题用容量 4 的工作区处理 51,94,37,92,14,63,15,99,48,56,23,60,31,17,43,8,90,166,100。若推广到 n 条记录、容量 m（n 远大于 m），置换选择法生成的首段最长、最短分别是多少？","options":["n、m","n、1","2m、m","m、1"],"answer":"A","why":"输入升序时可以连续输出全部 n 条。若新读入的关键字始终小于刚输出的关键字，它们都被冻结到下一段，此时首段只有原来装入的 m 条。原例生成三段，长度依次为 6、9、4。","demo":["external","51,94,37,92,14,63,15,99,48,56,23,60,31,17,43,8,90,166,100","4","0"]},
-{"year":2015,"page":255,"no":"33","topics":["mst"],"prompt":"无向图边权为 AB=10、AC=8、AD=5、BC=8、BD=11、CD=8。哪条边可以是 Kruskal 第 2 次选中的边，却不可能是从 D 出发的 Prim 第 2 次选中的边？","options":["AC","AD","BC","CD"],"answer":"C","why":"两种算法都先取 AD。Kruskal 此时可在三条权为 8 的边中任选一条。Prim 只能从已选的 A、D 向外连接，BC 两端均未被选中。A 至 D 对应原图的 1 至 4。","demo":["mst","AB:10,AC:8,AD:5,BC:8,BD:11,CD:8","4","3"]},
-{"year":2020,"page":256,"no":"40","topics":["mst","~unionFind"],"prompt":"无向图有边 AB:20、AC:12、AE:9、BD:6、BE:11、BF:5、CD:18、CE:10、DE:14、DF:7。Kruskal 依次选中哪些边？","options":["BF、BD、AE、CE、BE","BF、BD、DF、AE、CE","BF、BD、AE、BE、AC","BF、BD、AE、BE、CE"],"answer":"A","why":"先选 BF 和 BD，DF 会在同一集合内形成环。再依次取 AE、CE 和 BE，最后一条边连接两个分量。6 个顶点恰需 5 条边。","demo":["mst","AB:20,AC:12,AE:9,BD:6,BE:11,BF:5,CD:18,CE:10,DE:14,DF:7","6","K"]},
-{"year":2018,"page":370,"no":"18","topics":["heapSort"],"prompt":"对数组 6,1,5,9,8,4,7 从最后一个分支结点开始向下调整。建成大根堆后的数组是什么？","options":["9,8,7,1,6,4,5","9,8,7,6,1,4,5","9,7,8,6,1,4,5","9,8,7,5,6,4,1"],"answer":"A","why":"先将 5 与 7 交换，再将 1 与 9 交换。处理根时，6 依次让位给 9 和 8，最终落到第 5 个位置。","demo":["heapSort","6,1,5,9,8,4,7","max"]},
-{"year":2015,"page":383,"no":"17","topics":["radixSort","bubbleSort","insertionSort","quickSort"],"prompt":"关键字位数相同且固定。哪种排序的元素移动次数与输入的初始排列无关？","options":["直接插入排序","冒泡排序","最低位优先基数排序","快速排序"],"answer":"C","why":"LSD 每轮都要按当前位分配、收集全部元素。直接插入和冒泡的移动次数受逆序情况影响，快排也受初始排列影响。"},
-{"year":2017,"page":390,"no":"16","topics":["mergeSort","insertionSort"],"prompt":"在数组上选择二路归并排序而放弃直接插入排序，哪一项是合理的常见理由？","options":["归并的代码一定更短","一般无序的大规模数据上，归并具有更好的时间复杂度","归并一定更节省辅助空间","归并不需要额外数组且代码更短"],"answer":"B","why":"归并排序通常为 O(n log n)，直接插入排序平均为 O(n²)。数组归并通常需要线性辅助空间，不能据此说它更节省空间。"}
-];
-const examPositions=new Map(),examAnswers=new Map();
-
-function examDiagram(demo){
- if(demo?.[0]!=='threaded')return '';
- // 这三道小树题均以完整层序槽位给出，# 占据空孩子的位置。
- const nodes=demo[1].split(','),points=[];
- let edges='',labels='';
- nodes.forEach((value,i)=>{
-  if(value==='#')return;
-  const level=Math.floor(Math.log2(i+1)),slots=2**level;
-  const x=240*(i+1.5-slots)/slots,y=15+level*36;
-  points[i]={x,y};
-  if(i){
-   const parent=points[(i-1)>>1];
-   edges+='<line x1="'+parent.x+'" y1="'+parent.y+'" x2="'+x+'" y2="'+y+'"/>';
-  }
-  labels+='<circle cx="'+x+'" cy="'+y+'" r="13" fill="#f6f8fc" stroke="#b4c3da"/><text x="'+x+'" y="'+(y+5)+'">'+esc(value)+'</text>';
- });
- return '<svg class="examTree" aria-hidden="true" width="240" height="'+(points.at(-1).y+15)+'"><g stroke="#b4c3da" stroke-width="1.5">'+edges+'</g><g text-anchor="middle" fill="currentColor">'+labels+'</g></svg>';
-}
-
-function loadExamDemo([key,raw,second,mode]){
- if(Object.hasOwn(algorithms,key)){
-  if(key==='radixSort')highFirst=false;
-  if(key==='heapSort')heapMin=second==='min';
-  if(key==='bubbleSort')pickedMax.bubbleSort=true;
-  input=parseValues(raw);userSequence=input;
-  prepare();history.replaceState(null,'','#'+variant());
- }else if(key==='mst'){
-  $('mstAmount').value=second;$('mstValues').value=raw;
-  $('mstKruskal').click(); // 先按题目规模重建起点选项
-  if(mode!=='K'){$('mstStart').value=mode;$('mstPrim').click()}
- }else if(key==='paths'){
-  $('pathAmount').value=second;$('pathValues').value=raw;$('pathStart').value='0';
-  $('pathDirected').click();$('pathDijkstra').click();
- }else{
-  showPractice(practiceSpecs[key],[raw,second],+mode);
-  if(key==='external')selectLessonLink(externalViews[+mode]+'Link');
- }
- $('modal').close();
-}
-
-function openExam(topic,name){
- const direct=examBank.filter(q=>q.topics.includes(topic));
- const list=direct.concat(examBank.filter(q=>q.topics.includes('~'+topic)));
- let pos=examPositions.get(topic)??0;
- dialog('408 真题 · '+name,'<div id="examQuiz"></div>');
- const box=$('examQuiz');
- function render(focus){
-  const q=list[pos],picked=examAnswers.get(q);
-  const ref=q.no.startsWith('综')?'综合应用第 '+q.no.slice(1)+' 题':'单选第 '+q.no+' 题';
-  const label=pos<direct.length?'真题改编':'关联题 · 改编';
-  const nav=list.length===1?'':'<div class="examTools"><button id="examPrev" aria-label="上一题" '+(pos?'':'disabled')+'>‹</button><span>'+(pos+1)+' / '+list.length+'</span><button id="examNext" aria-label="下一题" '+(pos===list.length-1?'disabled':'')+'>›</button></div>';
-  const choices=q.options.map((option,i)=>{
-   const letter='ABCD'[i];
-   const state=!picked?'':letter===q.answer?' correct':letter===picked?' wrong':'';
-   return '<button class="examChoice'+state+'" data-choice="'+letter+'" '+(picked?'disabled':'')+'><b>'+letter+'</b><span>'+esc(option)+'</span></button>';
-  }).join('');
-  const feedback=picked?'<strong>'+(picked===q.answer?'回答正确':'你选了 '+picked+'，正确答案是 '+q.answer)+'</strong>'+esc(q.why):'';
-  const demo=q.demo?.[0]===topic?'<button id="examLoad" class="dark" title="用题目数据替换当前示例">载入演示</button>':'';
-  box.innerHTML='<div class="examHead"><span class="examYear">'+q.year+' 年统考</span><small>'+label+'</small>'+nav+'</div>'+
-   '<p class="examPrompt" tabindex="-1">'+esc(q.prompt)+'</p>'+examDiagram(q.demo)+choices+
-   '<div class="examFeedback" tabindex="-1" role="status">'+feedback+'</div>'+
-   '<div class="examFoot"><small>王道《2025 年数据结构考研复习指导》<br>第 '+q.page+' 页 · 书内'+ref+'</small>'+
-   (picked?'<button id="examRetry" class="soft">重做</button>':'')+demo+'</div>';
-  if(focus)box.querySelector(focus).focus({preventScroll:true});
-  if(focus==='.examFeedback')box.querySelector(focus).scrollIntoView({block:'nearest'});
-  else $('modal').scrollTop=0;
- }
- box.onclick=e=>{
-  const btn=e.target.closest('button');
-  if(!btn||btn.disabled)return;
-  const q=list[pos];
-  if(btn.dataset.choice){
-   examAnswers.set(q,btn.dataset.choice);render('.examFeedback');
-  }else if(btn.id==='examRetry'){
-   examAnswers.delete(q);render('.examChoice');
-  }else if(btn.id==='examLoad'){
-   loadExamDemo(q.demo);
-  }else if(btn.id==='examNext'||btn.id==='examPrev'){
-   pos+=btn.id==='examNext'?1:-1;
-   examPositions.set(topic,pos);render('.examPrompt');
-  }
- };
- render();
-}
-$('sortExam').onclick=()=>openExam(algo,algorithms[algo][0]);
-$('treeExam').onclick=()=>{
- const topic=isPractice()?practiceLesson.spec.key:isSearch()?searchLesson.mode:isRB()?orderedKind:
-  isMST()?'mst':isPaths()?'paths':isGraph()?'graph':isStorage()?'storage':isRebuild()?'rebuild':'tree';
- openExam(topic,isPractice()?practiceLesson.spec.name:$('treeTitle').textContent);
-};
-
 function dialog(title,html){
  stop();treeStop();$('dialogTitle').textContent=title;
  $('dialogBody').innerHTML=html;$('modal').showModal()
@@ -4064,7 +3855,7 @@ document.addEventListener('keydown',e=>{
  }
  if(inGame||e.target.closest('input,textarea,select'))return;
  if(e.key==='?'){$('help').click();return}
- if(e.code==='Space'&&e.target.tagName==='BUTTON'&&e.target.closest('#sidebar,.langSwitch,.treeSwitch,.lessonActions,#practiceEditor,#treeEditor,#storageEditor,#searchEditor,#rbEditor,#graphEditor,#mstEditor,#pathEditor,#pathTable,#pathRounds,.roundHead,#graphRootLinks,#rbOps,#rebuildForm,#rebuildTools,#rebuildPlot,#treeWidthBar,.panelhead'))return;
+ if(e.code==='Space'&&e.target.tagName==='BUTTON'&&e.target.closest('#sidebar,.langSwitch,.treeSwitch,#treeExplain,#practiceEditor,#treeEditor,#storageEditor,#searchEditor,#rbEditor,#graphEditor,#mstEditor,#pathEditor,#pathTable,#pathRounds,.roundHead,#graphRootLinks,#rbOps,#rebuildForm,#rebuildTools,#rebuildPlot,#treeWidthBar,.panelhead'))return;
  if(!$('treeLab').hidden){
   if($('treeLesson').hidden)return;
   if(e.target.closest('.treeStage.pan,#searchArray,#prBody .prScroll')&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
