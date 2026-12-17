@@ -682,6 +682,35 @@ int ToPostfix(const Row a, int n, Row stack, Row out) {
 }
 // @end
 
+// Tree IDs are 1-based output positions. Inorder restores the exact input
+// positions even for repeated operands and operators. Parentheses are skipped.
+static int MatchInfix(int id, int i, const Row input, const Row left,
+                      const Row right, Row source) {
+  if (!id) return i;
+  i = MatchInfix(left[id], i, input, left, right, source);
+  while (input[i] == '(' || input[i] == ')') ++i;
+  source[id] = i++;
+  return MatchInfix(right[id], i, input, left, right, source);
+}
+
+static int PostfixLesson(int n) {
+  int count = ToPostfix(r[0], n, r[1], r[2]);
+  if (count < 1) return count;
+  int roots[64], size = 0;
+  for (int id = 1; id <= count; ++id) {
+    r[3][id] = r[4][id] = 0;
+    if (r[2][id-1] > 0) {
+      if (size < 2) return -1;
+      r[4][id] = roots[--size];
+      r[3][id] = roots[--size];
+    }
+    roots[size++] = id;
+  }
+  if (size != 1) return -1;
+  MatchInfix(count, 0, r[0], r[3], r[4], r[5]);
+  return count;
+}
+
 // @core evaluate
 // op[i] 为 0 表示整数，其余项为运算符。
 int EvalPostfix(const Row value, const Row op, int n, Row stack) {
@@ -864,7 +893,7 @@ int run(int id, int n, int m, int mode) {
     return CircularQueue(m,r[0],r[1],n,r[2],r[4]);
   if (id == 9 && n >= 1 && n <= 64) return EvalPostfix(r[0],r[1],n,r[2]);
   if (id == 7 && n >= 1 && n <= 64) return MatchBrackets(r[0],n,r[1]);
-  if (id == 8 && n >= 1 && n <= 64) return ToPostfix(r[0],n,r[1],r[2]);
+  if (id == 8 && n >= 1 && n <= 64) return PostfixLesson(n);
   if (id == 6 && n >= 2 && n <= 64 && m >= 2 && m <= 8 && m <= n && mode >= 0 && mode <= 3) {
     for (int i = 0; i < n; ++i)
       if (r[0][i] < -999999 || r[0][i] > 999999) return -1;
@@ -1173,7 +1202,42 @@ static void check_linkedList(void) {
   clearRows();
 }
 
+static int checkExpressionNode(int id, int offset, int n) {
+  if (!id) return offset;
+  int x = r[2][id-1], i = r[5][id];
+  assert(i >= 0 && i < n && r[0][i] == x);
+  assert((r[3][id] != 0) == (x > 0));
+  assert((r[4][id] != 0) == (x > 0));
+  offset = checkExpressionNode(r[3][id],offset,n);
+  offset = checkExpressionNode(r[4][id],offset,n);
+  assert(id == offset + 1);
+  return id;
+}
+static void checkExpressionTree(void) {
+  const char *expr[] = {"A+B*(C-D)/E", "A-A-A", "A-(A-A)", "((A))", "A/B/C"};
+  const int roots[] = {1,3,1,2,3};
+  for (int j=0;j<5;++j) {
+    int n=0;
+    while (expr[j][n]) {
+      int x=expr[j][n];
+      r[0][n]=x<'A' ? x : -n-1;
+      ++n;
+    }
+    int k=run(8,n,0,0);
+    assert(k>0 && r[5][k]==roots[j] && checkExpressionNode(k,0,n)==k);
+    if (j==0) {
+      const int expected[]={0,2,5,7,6,3,10,9,1};
+      assert(k==9);
+      for(int i=1;i<=k;++i) assert(r[5][i]==expected[i-1]);
+    }
+  }
+  for(int i=0;i<63;++i) r[0][i]=i%2 ? '-' : -i-1;
+  assert(run(8,63,0,0)==63 && checkExpressionNode(63,0,63)==63);
+  clearRows();
+}
+
 int main(void) {
+  checkExpressionTree();
   check_linkedList();
   check_queue();
   check_evaluate();

@@ -166,6 +166,8 @@ def check_page():
                    "累计 WPL", "function optimalForest(", "if(replayMerge)", "strokeDashoffset",
                    "function planSource(", "function bindPlanSource(", "段长（权值）", "planReplacement"):
         require(marker in page, f"missing optimal merge animation marker {marker}")
+    for marker in ("function expressionNodes(", "function drawExpression(", ".exprNode.current", "后序遍历 · 左 → 右 → 根"):
+        require(marker in page, f"missing expression tree marker {marker}")
     groups = ("algoNav", "externalNav", "searchNav", "treeNav", "stackNav", "stringNav")
     require(markup.nav_groups == dict.fromkeys(groups, "true"), "check sidebar disclosure controls")
     for control in (*groups, "linearTools", "linearValue", "linearIndex", "linearButtons", "pickModes", "pickMax", "pickMin", "candidateLegend", "insertionSentinel", "sentinelValue",
