@@ -488,9 +488,9 @@ select+svg{transition:transform .16s ease,color .16s ease}
 }
 
 /* ===== 树实验 ===== */
-:is(#traversePlot,#storagePlot) .topline{display:grid;grid-template-columns:1fr auto 1fr;margin-bottom:6px}
-:is(#traversePlot,#storagePlot) .legend{justify-self:end}
-:is(#treeOrders,#storageModes) button{height:28px}
+:is(#traversePlot,#storagePlot,#threadControls) .topline{display:grid;grid-template-columns:1fr auto 1fr;margin-bottom:6px}
+:is(#traversePlot,#storagePlot,#threadControls) .legend{justify-self:end}
+:is(#treeOrders,#storageModes,#threadOrders) button{height:28px}
 :is(#treeAmount,#storageAmount){font-variant-numeric:tabular-nums}
 .treeSwitch{display:flex;align-items:center;background:#eff0f2;border-radius:10px;gap:2px;padding:3px}
 .treeSwitch button{height:32px;font-size:13px;color:#656972;font-weight:500;border-radius:7px;flex:1;padding:0 14px}
@@ -594,8 +594,8 @@ select+svg{transition:transform .16s ease,color .16s ease}
 #rebuildInputs .answerRow{border-top:1px solid var(--line);padding-top:9px}
 @media(max-width:750px){
  #treeEnglish{display:none}
- :is(#traversePlot,#storagePlot) .topline{grid-template-columns:1fr auto;row-gap:10px}
- :is(#treeOrders,#storageModes){grid-row:1;grid-column:1/-1}
+ :is(#traversePlot,#storagePlot,#threadControls) .topline{grid-template-columns:1fr auto;row-gap:10px}
+ :is(#treeOrders,#storageModes,#threadOrders){grid-row:1;grid-column:1/-1}
  #treeLab header .treeSwitch{margin-right:4px}
  .treeSwitch button{padding:0 9px}
  #rebuildForm{grid-template-columns:minmax(0,1fr) auto;gap:9px}
@@ -1240,8 +1240,8 @@ select+svg{transition:transform .16s ease,color .16s ease}
 .structureView .node.current circle{fill:var(--blue);stroke:#2464cd}
 .structureView .node.current text{fill:white}
 .structureView .nil{font-size:11px;fill:#778190}
-#prSummary .treeSwitch{margin-right:auto}
-#prSummary .treeSwitch button{height:27px;padding:0 10px;font-size:12px}
+#threadPhase{justify-self:start}
+#threadPhase button{height:27px;padding:0 10px;font-size:12px}
 .threadKey{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:12px}
 .threadKey:before{content:"";width:19px;border-top:2px dashed #3578e5}
 .threadKey.next:before{border-color:#e18525}
@@ -1252,7 +1252,7 @@ select+svg{transition:transform .16s ease,color .16s ease}
 @media(max-width:600px){
  .treeDetails{font-size:11px;gap:3px 9px}
  .treeDetails b{font-size:11px}
- #prSummary .treeSwitch button{padding:0 7px}
+ #threadPhase button{padding:0 7px}
  .threadKey{font-size:11px;gap:4px}
  .threadKey:before{width:12px}
 }
@@ -1643,7 +1643,19 @@ select+svg{transition:transform .16s ease,color .16s ease}
  </div>
  <div id="treeLesson">
   <section class="card visual">
-   <div id="practicePlot" hidden><div id="prSummary"></div><div id="prBody"></div></div>
+   <div id="practicePlot" hidden>
+    <div id="threadControls" hidden>
+     <div class="topline">
+      <div id="threadPhase" class="treeSwitch" role="group" aria-label="演示阶段">
+       <button type="button" id="threadCreate" aria-pressed="true">线索化</button>
+       <button type="button" id="threadWalk" aria-pressed="false">沿线遍历</button>
+      </div>
+      <div id="threadOrders" class="treeSwitch" role="group" aria-label="遍历方式"></div>
+      <div class="legend"><span class="threadKey">前驱</span><span class="threadKey next">后继</span></div>
+     </div>
+    </div>
+    <div id="prSummary"></div><div id="prBody"></div>
+   </div>
    <div id="searchPlot" hidden>
     <div class="topline">
      <div class="metrics" id="searchMetrics"></div>
@@ -6589,8 +6601,12 @@ function showPractice(spec,values,mode){
  $('practiceWarning').hidden=true;
  $('prInput').value=values[0];$('prExtra').value=values[1];
  $('prInput').scrollLeft=$('prExtra').scrollLeft=0;
- $('practiceModes').hidden=!spec.modes;
- $('practiceModes').innerHTML=(spec.modes||[]).map((title,i)=>'<button data-mode="'+i+'" aria-pressed="'+(i===mode)+'">'+title+'</button>').join('');
+ const threaded=spec.key==='threaded';
+ $('threadControls').hidden=!threaded;
+ $('prSummary').hidden=threaded;
+ $('practiceModes').hidden=threaded||!spec.modes;
+ const modes=threaded?$('threadOrders'):$('practiceModes');
+ modes.innerHTML=(spec.modes||[]).map((title,i)=>'<button data-mode="'+i+'" aria-pressed="'+(i===mode)+'">'+title+'</button>').join('');
  showTreeLesson();
 }
 function openPractice(key){
@@ -6620,7 +6636,9 @@ $('practiceEditor').oninput=e=>{
  }
 };
 $('prRandom').onclick=()=>applyPractice(true);
-$('practiceModes').onclick=e=>{if(e.target.matches('button'))applyPractice(false,+e.target.dataset.mode)};
+$('threadCreate').onclick=()=>{treeStop();treeGo(0,'seek')};
+$('threadWalk').onclick=()=>{treeStop();treeGo(practiceLesson.walkAt,'seek')};
+$('threadOrders').onclick=$('practiceModes').onclick=e=>{if(e.target.matches('button'))applyPractice(false,+e.target.dataset.mode)};
 const prInt=n=>Math.floor(Math.random()*n);
 const prStat=(name,v)=>'<span>'+name+' <b>'+esc(v)+'</b></span>';
 const prBand=(name,v)=>'<div class="prBand"><span>'+name+'</span><b>'+esc(v||'—')+'</b></div>';
@@ -6736,9 +6754,8 @@ practiceSpecs.threaded={
    cost:'线索化 O(n) · 遍历 O(n) · 遍历辅助空间 O(1)'};
  },
  render(s,g){
-  $('prSummary').innerHTML='<div class="treeSwitch"><button id="threadCreate" aria-pressed="'+!s.walk+'">线索化</button><button id="threadWalk" aria-pressed="'+s.walk+'">沿线遍历</button></div><span class="threadKey">前驱</span><span class="threadKey next">后继</span>';
-  $('threadCreate').onclick=()=>{treeStop();treeGo(0,'seek')};
-  $('threadWalk').onclick=()=>{treeStop();treeGo(g.walkAt,'seek')};
+  $('threadCreate').setAttribute('aria-pressed',String(!s.walk));
+  $('threadWalk').setAttribute('aria-pressed',String(s.walk));
   const node=s.a||s.seen.at(-1);
   const details=['pred','succ'].map((side,i)=>{
    const link=s.links.find(v=>v[0]===node&&v[2]===side),to=link?link[1]:2*node+i;
