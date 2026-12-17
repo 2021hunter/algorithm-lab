@@ -140,7 +140,7 @@ void MergeSort(ElemType A[], ElemType B[],
   }
 }
 
-void HeadAdjust(ElemType A[], int k, int len) {
+void HeapAdjust(ElemType A[], int k, int len) {
   A[0] = A[k];  // 暂存待调整的结点
   for (int i = 2 * k; i <= len; i *= 2) {
     if (i < len && A[i] < A[i + 1]) ++i;
@@ -153,14 +153,38 @@ void HeadAdjust(ElemType A[], int k, int len) {
 
 void BuildMaxHeap(ElemType A[], int len) {
   for (int k = len / 2; k >= 1; --k)
-    HeadAdjust(A, k, len);
+    HeapAdjust(A, k, len);
 }
 
 void HeapSort(ElemType A[], int len) {
   BuildMaxHeap(A, len);
   for (int i = len; i > 1; --i) {
     std::swap(A[1], A[i]);
-    HeadAdjust(A, 1, i - 1);
+    if (i > 2) HeapAdjust(A, 1, i - 1);
+  }
+}
+
+void MinHeapAdjust(ElemType A[], int k, int len) {
+  A[0] = A[k];  // 暂存待调整的结点
+  for (int i = 2 * k; i <= len; i *= 2) {
+    if (i < len && A[i] > A[i + 1]) ++i;
+    if (A[0] <= A[i]) break;
+    A[k] = A[i];
+    k = i;
+  }
+  A[k] = A[0];
+}
+
+void BuildMinHeap(ElemType A[], int len) {
+  for (int k = len / 2; k >= 1; --k)
+    MinHeapAdjust(A, k, len);
+}
+
+void MinHeapSort(ElemType A[], int len) {
+  BuildMinHeap(A, len);
+  for (int i = len; i > 1; --i) {
+    std::swap(A[1], A[i]);
+    if (i > 2) MinHeapAdjust(A, 1, i - 1);
   }
 }
 
@@ -244,6 +268,15 @@ int main() {
     ElemType A[] = {0, 42, 18, 67, 35, 82, 54, 26, 73, 48, 91, 31, 60};
     const int n = (int)(sizeof A / sizeof A[0]) - 1;
     HeapSort(A, n);
+    for (int i = 1; i <= n; ++i)
+      std::cout << A[i] << ' ';
+    std::cout << '\n';
+  }
+  {
+    std::cout << "MinHeapSort  ";
+    ElemType A[] = {0, 42, 18, 67, 35, 82, 54, 26, 73, 48, 91, 31, 60};
+    const int n = (int)(sizeof A / sizeof A[0]) - 1;
+    MinHeapSort(A, n);
     for (int i = 1; i <= n; ++i)
       std::cout << A[i] << ' ';
     std::cout << '\n';

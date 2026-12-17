@@ -13,6 +13,7 @@ from pathlib import Path
 from build_cpp_views import cpp_views
 from build_hash_table import hash_table_views
 from build_insertions import sources as insertion_sources
+from build_heap_sort import sources as heap_sources
 from build_graph import graph_views
 from build_mst import mst_views, path_views
 from build_multiway import multiway_views
@@ -26,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DOCS = ("README.md", "interface.md", "implementation.md", "verification.md", "tree.md")
 VARIANTS = (
     "bubbleSort", "bubbleBack", "quickSort", "selectionSort",
-    "insertionSort", "mergeSort", "heapSort", "binaryInsertionSort", "shellSort",
+    "insertionSort", "mergeSort", "heapSort", "binaryInsertionSort", "shellSort", "minHeapSort",
 )
 SAMPLE = [42, 18, 67, 35, 82, 54, 26, 73, 48, 91, 31, 60]
 CUSTOM = [3.5, -1, 0, 18, 5, -1, 2, 7, 8, 4, 0, 0.000001, -999999]
@@ -90,24 +91,24 @@ class Markup(HTMLParser):
             self.selects[fields.get("id")] = fields.get("aria-label")
 
 
-def check_insertions(lang, engine):
-    programs, events, _ = insertion_sources(lang, engine)
-    module = engine["insertions"]
+def check_sort_module(lang, engine, name, sources, script):
+    programs, events, _ = sources(lang, engine)
+    module = engine[name]
     require(module["ids"] == list(programs) and module["events"] == events,
-            f"{lang} insertion events out of date, run scripts/build_insertions.py")
+            f"{lang} {name} events out of date, run scripts/{script}")
     require(base64.b64decode(module["binary"], validate=True).startswith(b"\0asm\1\0\0\0"),
-            f"{lang} missing offline insertion module")
+            f"{lang} missing offline {name} module")
     for key, (program, view) in programs.items():
         require(engine["code"][key] == program and engine["view"][key] == view,
-                f"{lang} {key} out of date, run scripts/build_insertions.py")
+                f"{lang} {key} out of date, run scripts/{script}")
 
 
-def check_insertion_cases(folder, lang, engine, run):
-    cases = [[3, 1, 2], [2, 2, 1], [-0.5, -1.25, 0, 9, -0.5]]
+def check_sort_cases(folder, lang, engine, run):
+    cases = [[1, 4, 3, 2], [3, 1, 2], [2, 2, 1], [-0.5, -1.25, 0, 9, -0.5]]
     for size in (2, 12, 13, 14, 64):
         cases.extend([list(range(size)), list(range(size, 0, -1)), [5] * size])
     # Reuse each standalone program's I/O while exercising different one-based arrays.
-    for key in engine["insertions"]["ids"]:
+    for key in engine["insertions"]["ids"] + engine["heaps"]["ids"]:
         template = engine["code"][key]
         prefix, body = template.split("int main(", 1)
         body = body.split("{", 1)[1].rsplit("return 0;", 1)[0]
@@ -117,8 +118,8 @@ def check_insertion_cases(folder, lang, engine, run):
         rows = run(example)
         require(len(rows) == len(cases), f"{lang}/{key} missing test results")
         for xs, row in zip(cases, rows):
-            require(list(map(float, row.split())) == sorted(xs), f"{lang}/{key} failed {xs}")
-    print(f"OK: {lang} binary insertion and Shell sort on {len(cases)} inputs each")
+            require(list(map(float, row.split())) == sorted(xs, reverse=key == "minHeapSort"), f"{lang}/{key} failed {xs}")
+    print(f"OK: {lang} binary insertion, Shell sort and both heaps on {len(cases)} inputs each")
 
 
 def check_page():
@@ -146,7 +147,8 @@ def check_page():
     for lang, engine in engines.items():
         wasm = base64.b64decode(engine["binary"], validate=True)
         require(wasm.startswith(b"\x00asm\x01\x00\x00\x00"), f"{lang} WebAssembly header")
-        check_insertions(lang, engine)
+        check_sort_module(lang, engine, "insertions", insertion_sources, "build_insertions.py")
+        check_sort_module(lang, engine, "heaps", heap_sources, "build_heap_sort.py")
         require(tuple(engine["code"]) == VARIANTS, f"{lang} variant order")
         bundle = (ROOT / f"sort-algorithms.{lang}").read_text()
         for key, src in engine["code"].items():
@@ -504,17 +506,17 @@ def check_native(engines):
                 print(standard, row)
             for row in run(ROOT / f"search.{lang}"):
                 print(standard, row)
-            check_insertion_cases(folder, lang, engines[lang], run)
+            check_sort_cases(folder, lang, engines[lang], run)
             rows = run(ROOT / f"sort-algorithms.{lang}")
             require(len(rows) == len(VARIANTS), f"{lang} bundle output")
             for row in rows:
-                require(list(map(float, row.split()[1:])) == sorted(SAMPLE),
+                require(list(map(float, row.split()[1:])) == sorted(SAMPLE, reverse=row.split()[0] == "MinHeapSort"),
                         f"{lang} incorrect sample output")
             for key, template in engines[lang]["code"].items():
                 file = Path(folder) / f"{key}.{lang}"
                 file.write_text(template.replace("INPUT", ", ".join(map(str, CUSTOM))))
                 result = run(file)
-                require(len(result) == 1 and list(map(float, result[0].split())) == sorted(CUSTOM),
+                require(len(result) == 1 and list(map(float, result[0].split())) == sorted(CUSTOM, reverse=key == "minHeapSort"),
                         f"{lang}/{key} incorrect custom output")
             print(f"OK: {standard} bundle and {len(VARIANTS)} standalone programs")
         tree = subprocess.run(["clang", "-std=c11", "-Wall", "-Wextra", "-Werror",

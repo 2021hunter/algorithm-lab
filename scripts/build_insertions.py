@@ -57,7 +57,7 @@ def sources(lang, engine):
     return programs, events, "\n".join(functions)
 
 
-def compile_module(lang, functions, linker):
+def compile_module(lang, functions, linker, entrypoints=FUNCTIONS.values()):
     compiler, standard = ("clang", "c11") if lang == "c" else ("clang++", "c++17")
     source = """
 typedef double ElemType;
@@ -67,8 +67,7 @@ ElemType *address(void) { return data + 1; }
 """ + functions + """
 void run(int id, int n) {
   if (n < 2 || n > 64) return;
-  if (id == 0) BinaryInsertSort(data, n);
-  if (id == 1) ShellSort(data, n);
+""" + "\n".join(f"  if (id == {i}) {fn}(data, n);" for i, fn in enumerate(entrypoints)) + """
 }
 """
     if lang == "cpp":
