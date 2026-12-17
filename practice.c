@@ -263,7 +263,177 @@ static void routes(int n, int u, int depth) {
   }
 }
 
+// @core threaded
+typedef struct {
+  int left, right, parent;
+  int ltag, rtag;  // 0 为孩子，1 为线索
+} ThreadNode;
+static ThreadNode T[64];
+
+int Link(int p, int pre) {
+  STEP(tvisit,p,pre,0,0);
+  if (!T[p].left) {
+    T[p].ltag = 1;
+    T[p].left = pre;
+    STEP(tpred,p,pre,0,0);
+  }
+  if (pre && !T[pre].right) {
+    T[pre].rtag = 1;
+    T[pre].right = p;
+    STEP(tsucc,pre,p,0,0);
+  }
+  return p;
+}
+
+// order：0 前序，1 中序，2 后序
+int Thread(int p, int pre, int order) {
+  if (!p) return pre;
+  int l = T[p].left, r = T[p].right;
+  if (order == 0) pre = Link(p, pre);
+  pre = Thread(l, pre, order);
+  if (order == 1) pre = Link(p, pre);
+  pre = Thread(r, pre, order);
+  if (order == 2) pre = Link(p, pre);
+  return pre;
+}
+
+int First(int p, int order) {
+  if (order == 1) {
+    while (p && !T[p].ltag) {
+      STEP(tleft,p,T[p].left,0,0);
+      p = T[p].left;
+    }
+  } else if (order == 2) {
+    while (p && (!T[p].ltag || !T[p].rtag)) {
+      STEP(tdown,p,!T[p].ltag?T[p].left:T[p].right,0,0);
+      p = !T[p].ltag ? T[p].left : T[p].right;
+    }
+  }
+  return p;
+}
+
+int Next(int p, int order) {
+  if (order == 0 && !T[p].ltag) {
+    STEP(tchild,p,T[p].left,0,0);
+    return T[p].left;
+  }
+  if (T[p].rtag) {
+    STEP(tfollow,p,T[p].right,0,0);
+    return T[p].right;
+  }
+  if (order != 2) {
+    STEP(tright,p,T[p].right,0,0);
+    return First(T[p].right, order);
+  }
+  int f = T[p].parent;
+  if (!f || T[f].right == p || T[f].rtag) {
+    STEP(tup,p,f,0,0);
+    return f;
+  }
+  STEP(tother,p,T[f].right,f,0);
+  return First(T[f].right, order);
+}
+
+int ThreadTree(int root, int order, Row out) {
+  STEP(tbegin,root,0,0,0);
+  int last = Thread(root, 0, order);
+  if (!T[last].right) {
+    T[last].rtag = 1;
+    STEP(tend,last,0,0,0);
+  }
+  int count = 0;
+  STEP(tstart,root,0,0,0);
+  int p = First(root, order);
+  while (p) {
+    out[count++] = p;
+    STEP(tread,p,count,0,0);
+    p = Next(p, order);
+  }
+  STEP(tdone,last,count,0,0);
+  return count;
+}
+// @end
+
+// @core unionFind
+// p[x] < 0 表示根，-p[x] 是集合大小
+int Find(Row p, int x, int compress) {
+  int root = x;
+  while (p[root] >= 0) {
+    STEP(uclimb,root,p[root],x,0);
+    root = p[root];
+  }
+  STEP(uroot,root,x,0,0);
+  if (compress) {
+    while (x != root) {
+      int next = p[x];
+      if (next != root) {
+        p[x] = root;
+        STEP(ushort,x,root,next,0);
+      }
+      x = next;
+    }
+  }
+  return root;
+}
+
+int Union(Row p, int a, int b, int bySize) {
+  if (a == b) {
+    STEP(usame,a,b,0,0);
+    return 0;
+  }
+  if (bySize && p[a] > p[b]) {
+    int t = a; a = b; b = t;
+    STEP(uswap,a,b,0,0);
+  }
+  p[a] += p[b];
+  p[b] = a;
+  STEP(umerge,b,a,0,0);
+  return 1;
+}
+
+// mode：0 朴素，1 按大小，2 按大小并压缩路径
+int UnionFind(int n, int m, int mode, Row op,
+              Row x, Row y, Row p, Row ans) {
+  int sets = n;
+  for (int i = 0; i < n; ++i) p[i] = -1;
+  STEP(uinit,n,0,0,0);
+  for (int i = 0; i < m; ++i) {
+    STEP(uop,i,x[i],y[i],op[i]);
+    int a = Find(p, x[i], mode == 2);
+    if (op[i] == 1) {
+      ans[i] = a;  // 查找代表元
+      STEP(ufound,x[i],a,0,0);
+      continue;
+    }
+    int b = Find(p, y[i], mode == 2);
+    if (op[i] == 2) {
+      ans[i] = (a == b);  // 判断连通性
+      STEP(uquery,a,b,ans[i],0);
+    } else {
+      sets -= Union(p, a, b, mode != 0);
+    }
+  }
+  STEP(udone,sets,0,0,0);
+  return sets;
+}
+// @end
+
 int run(int id, int n, int m, int mode) {
+  if (id == 5 && n >= 1 && n <= 16 && m >= 1 && m <= 64 && mode >= 0 && mode <= 2) {
+    for (int i = 0; i < m; ++i)
+      if (r[0][i] < 0 || r[0][i] > 2 || r[1][i] < 0 || r[1][i] >= n ||
+          r[2][i] < 0 || r[2][i] >= n) return -1;
+    return UnionFind(n,m,mode,r[0],r[1],r[2],r[3],r[4]);
+  }
+  if (id == 4 && n >= 1 && n <= 63 && r[0][1] && mode >= 0 && mode <= 2) {
+    for (int i = 1; i <= n; ++i) {
+      T[i].parent = i / 2;
+      T[i].left = 2*i <= n && r[0][2*i] ? 2*i : 0;
+      T[i].right = 2*i+1 <= n && r[0][2*i+1] ? 2*i+1 : 0;
+      T[i].ltag = T[i].rtag = 0;
+    }
+    return ThreadTree(1,mode,r[1]);
+  }
   (void)mode;
   if (id == 0 && n >= 2 && n <= 12 && m >= 0 && m <= 20) {
     int cost = Huffman(n,r[0],r[1],r[2],r[3],r[4],r[5]);
@@ -300,7 +470,69 @@ int run(int id, int n, int m, int mode) {
 static void clearRows(void) {
   for(int i=0;i<16;++i) for(int j=0;j<256;++j) r[i][j]=0;
 }
+static void referenceOrder(int i, int order, int *len) {
+  if (i > 63 || !r[0][i]) return;
+  if (!order) r[2][(*len)++] = i;
+  referenceOrder(i*2,order,len);
+  if (order == 1) r[2][(*len)++] = i;
+  referenceOrder(i*2+1,order,len);
+  if (order == 2) r[2][(*len)++] = i;
+}
+
+static void checkThreads(void) {
+  for (int mask=0; mask<16384; ++mask) {
+    clearRows();
+    r[0][1]=1;
+    for (int i=2;i<=15;++i)
+      r[0][i]=r[0][i/2] && (mask & (1<<(i-2)));
+    for (int mode=0;mode<3;++mode) {
+      int len=0;
+      referenceOrder(1,mode,&len);
+      assert(run(4,15,0,mode)==len);
+      for (int j=0;j<len;++j) {
+        int p=r[1][j];
+        assert(p==r[2][j]);
+        assert(T[p].ltag==!r[0][2*p] && T[p].rtag==!r[0][2*p+1]);
+        assert(T[p].left==(T[p].ltag?(j?r[2][j-1]:0):2*p));
+        assert(T[p].right==(T[p].rtag?(j+1<len?r[2][j+1]:0):2*p+1));
+      }
+    }
+  }
+  clearRows();
+  for(int i=1;i<=63;i++) r[0][i]=1;
+  for(int mode=0;mode<3;mode++) assert(run(4,63,0,mode)==63);
+  clearRows();
+}
+
+static void checkUnionFind(void) {
+  for (int mode=0;mode<=2;++mode) {
+    clearRows();
+    int x[]={0,2,0,4,6,4,0,7,7,8,7,7};
+    int y[]={1,3,2,5,7,6,4,0,8,0,8,8};
+    for(int i=0;i<12;++i) {
+      r[1][i]=x[i]; r[2][i]=y[i];
+    }
+    r[0][7]=1;
+    r[0][8]=r[0][11]=2;
+    assert(run(5,9,9,mode)==2);
+    assert(r[4][7]==0 && !r[4][8] && r[3][0]==-8);
+    assert(r[3][7]==(mode==2?0:6) && r[3][6]==(mode==2?0:4));
+    assert(run(5,9,12,mode)==1 && r[4][11]==1);
+    assert(r[3][mode?0:8]==-9);
+    clearRows();
+    for(int i=0;i<15;++i) r[1][i]=i+1;
+    r[0][63]=1;
+    assert(run(5,16,64,mode)==1 && r[4][63]==(mode?1:15));
+    assert(run(5,15,64,mode)==-1);
+    clearRows();
+    assert(run(5,1,1,mode)==1 && r[3][0]==-1);
+  }
+  clearRows();
+}
+
 int main(void) {
+  checkUnionFind();
+  checkThreads();
   int weights[] = {0,5,9,12,13,16,45};
   for (int i=1;i<=6;i++) r[0][i]=weights[i];
   for (int i=0;i<6;i++) r[6][i]=i+1;
@@ -373,7 +605,7 @@ int main(void) {
     }
     assert(run(3,5,0,0)==best && r[7][0]==paths);
   }
-  puts("OK: huff, kmp, topo, critical");
+  puts("OK: huff, kmp, topo, critical, threaded, unionFind");
   return 0;
 }
 #endif

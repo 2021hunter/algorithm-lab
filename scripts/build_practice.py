@@ -31,10 +31,10 @@ def views(source):
             text = lines[j]
             if text.strip().startswith("STEP("):
                 tag = text.strip()[5:].split(",")[0]
-                offset = 1 if tag in {"result", "hdone", "miss", "cycle", "sorted", "finished"} else 0
+                offset = 1 if tag in {"uclimb", "usame", "uop", "udone", "tvisit", "tleft", "tdown", "tchild", "tfollow", "tright", "tup", "tother", "tbegin", "tstart", "tdone", "result", "hdone", "miss", "cycle", "sorted", "finished"} else 0
                 if tag in {"ready", "earlyInit"}:
                     offset = -1
-                if tag == "pick":
+                if tag in {"pick", "uroot"}:
                     offset = -2
                 events[str(j + 1)] = len(code) + offset
             else:

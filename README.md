@@ -10,8 +10,10 @@
 
 排序、查找、串、树与图的「参考代码」右上角都可以切换 C 和 C++。放大代码后也能切换，当前步骤和高亮保持同步。树与图的两种语言共用同一组演示步骤，复制时只取所选语言的核心函数。完整的 [树与图 C++17 示例](tree-graph-algorithms.cpp) 可单独编译运行。
 
-## 编码、串匹配与有向图
+## 树、集合、串匹配与有向图
 
+- [线索二叉树](https://2021hunter.github.io/algorithm-lab/#threaded) 选择前序、中序或后序，观察线索建立，再沿线遍历。
+- [并查集](https://2021hunter.github.io/algorithm-lab/#unionFind) 对比朴素合并、按大小合并与路径压缩，逐步检查双亲数组。
 - [哈夫曼树与编码](https://2021hunter.github.io/algorithm-lab/#huffman) 每轮合并两棵树，累计 WPL，逐个字符编码再解码。
 - [串的模式匹配](https://2021hunter.github.io/algorithm-lab/#kmp) 比较 BF、KMP 和改进 KMP，逐项计算 next 和 nextval。
 - [拓扑排序](https://2021hunter.github.io/algorithm-lab/#topo) 在同一张图上比较入度法、DFS、逆拓扑，观察多个起点与有环输入。

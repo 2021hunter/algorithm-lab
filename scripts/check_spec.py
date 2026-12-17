@@ -145,7 +145,7 @@ def check_page():
     embedded = json.loads(re.search(r"^const practiceCodes=(.+);$", page, re.M)[1])
     binary = json.loads(re.search(r"^const practiceBinary=(.+);$", page, re.M)[1])
     require(base64.b64decode(binary, validate=True).startswith(b"\0asm\1\0\0\0"), "practice module header")
-    require(embedded == views and set(views) == {"huffman", "bf", "kmp", "topo", "topoDFS", "critical"},
+    require(embedded == views and set(views) == {"huffman", "bf", "kmp", "topo", "topoDFS", "critical", "threaded", "unionFind"},
             "rebuild using scripts/build_practice.py")
     for key, view in views.items():
         for lang in ("code", "cpp"):
@@ -153,9 +153,9 @@ def check_page():
             require(not any(t in view[lang] for t in ("STEP(", "#include", "main(")), key)
             require(all(0 < v <= len(source) and source[v-1].strip() not in ("", "}", "{")
                         for v in view["lines"].values()), f"{key}/{lang} invalid line mapping")
-    for key in ("huffman", "kmp", "topo", "critical"):
+    for key in ("huffman", "kmp", "topo", "critical", "threaded", "unionFind"):
         require(markup.ids.count(key + "Link") == 1, f"check {key} link")
-    print("OK: practice WebAssembly header and six paired tutorial views")
+    print("OK: practice WebAssembly header and eight paired tutorial views")
     groups = ("algoNav", "searchNav", "treeNav", "stringNav")
     require(markup.nav_groups == dict.fromkeys(groups, "true"), "check sidebar disclosure controls")
     for control in (*groups, "pickModes", "pickMax", "pickMin", "candidateLegend", "insertionSentinel", "sentinelValue",

@@ -1184,6 +1184,47 @@ select+svg{transition:transform .16s ease,color .16s ease}
  #sortLab.heap .topline{flex-wrap:wrap}
 }
 /* 四个逐步实验与树、图共用回放和参考代码区 */
+.structureView{display:block;margin:auto;overflow:visible}
+.structureView text{text-anchor:middle;dominant-baseline:central;font:600 14px var(--mono);fill:#344156}
+.structureView .arc{fill:none;stroke:#c4cede;stroke-width:1.6}
+.structureView .thread{stroke-dasharray:5 4;stroke-width:1.7}
+.structureView .pred{stroke:#3578e5}
+.structureView .succ{stroke:#e18525}
+.structureView .live{stroke-width:2.7}
+.structureView .dim{opacity:.58}
+.structureView .node circle{fill:#f6f8fc;stroke:#c3cedf;stroke-width:1.5}
+.structureView .node.seen circle{fill:#e4f8f0;stroke:#25a982}
+.structureView .node.seen text{fill:#107758}
+.structureView .node.related circle{stroke:#f4973b;fill:#fff2e0;stroke-width:2}
+.structureView .node.current circle{fill:var(--blue);stroke:#2464cd}
+.structureView .node.current text{fill:white}
+.structureView .nil{font-size:11px;fill:#778190}
+#prSummary .treeSwitch{margin-right:auto}
+#prSummary .treeSwitch button{height:27px;padding:0 10px;font-size:12px}
+.threadKey{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:12px}
+.threadKey:before{content:"";width:19px;border-top:2px dashed #3578e5}
+.threadKey.next:before{border-color:#e18525}
+.treeDetails{display:flex;align-items:center;justify-content:center;gap:6px 16px;flex-wrap:wrap;margin:6px 0 11px;color:#626976;line-height:22px}
+.treeDetails b{font:600 13px var(--mono);color:#2e405c}
+.treeDetails .pred{color:#245fc6}
+.treeDetails .succ{color:#b05a11}
+@media(max-width:600px){
+ .treeDetails{font-size:11px;gap:3px 9px}
+ .treeDetails b{font-size:11px}
+ #prSummary .treeSwitch button{padding:0 7px}
+ .threadKey{font-size:11px;gap:4px}
+ .threadKey:before{width:12px}
+}
+.ufDiagram{max-height:326px;margin-bottom:8px}
+.ufKey{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;margin:6px 0 10px;font-size:12px;color:#666d79;line-height:20px}
+.ufKey b{font:600 12px var(--mono);color:#364154}
+.ufDiagram+.prScroll{position:relative}
+.ufDiagram+.prScroll th{position:sticky;left:0;box-shadow:0 0 0 3px white}
+@media(max-width:520px){
+ .ufDiagram+.prScroll .prTable{border-spacing:2px}
+ .ufDiagram+.prScroll td,.ufDiagram+.prScroll th{min-width:21px;padding:6px 3px;font-size:11px}
+ #practiceModes button{font-size:12px;padding:0 6px}
+}
 #practiceEditor{display:flex;align-items:center;gap:12px;margin:0 0 14px}
 #practiceEditor label{display:flex;gap:9px;align-items:center;min-width:0;white-space:nowrap;color:#666b74;font-size:13px}
 #practiceEditor input{height:40px;border-radius:9px;border:1px solid #dedfe4;padding:0 12px;min-width:0;width:100%;color:var(--text);font:14px var(--mono)}
@@ -1299,7 +1340,7 @@ select+svg{transition:transform .16s ease,color .16s ease}
   <button class="navitem" id="bplusLink"><i data-ico="bplus"></i>B+ 树</button>
   <button class="navitem" id="hashLink" data-search="hash"><i data-ico="hash"></i>散列表</button>
  </nav></div>
- <div class="navgroup"><button type="button" class="group-title" aria-expanded="true" aria-controls="treeNav"><span>树与图</span><i data-ico="down"></i></button><nav id="treeNav" aria-label="树与图"><button class="navitem" id="treeLink"><i data-ico="tree"></i>二叉树遍历</button><button class="navitem" id="storageLink"><i data-ico="array"></i>树的存储</button><button class="navitem" id="huffmanLink" data-practice="huffman"><i data-ico="huffman"></i>哈夫曼树</button><button class="navitem" id="graphLink"><i data-ico="graph"></i>图遍历</button><button class="navitem" id="mstLink"><i data-ico="mst"></i>最小生成树</button><button class="navitem" id="pathLink"><i data-ico="paths"></i>最短路径</button><button class="navitem" id="topoLink" data-practice="topo"><i data-ico="topo"></i>拓扑排序</button><button class="navitem" id="criticalLink" data-practice="critical"><i data-ico="critical"></i>关键路径</button></nav></div>
+ <div class="navgroup"><button type="button" class="group-title" aria-expanded="true" aria-controls="treeNav"><span>树与图</span><i data-ico="down"></i></button><nav id="treeNav" aria-label="树与图"><button class="navitem" id="treeLink"><i data-ico="tree"></i>二叉树遍历</button><button class="navitem" id="threadedLink" data-practice="threaded"><i data-ico="tree"></i>线索二叉树</button><button class="navitem" id="storageLink"><i data-ico="array"></i>树的存储</button><button class="navitem" id="huffmanLink" data-practice="huffman"><i data-ico="huffman"></i>哈夫曼树</button><button class="navitem" id="unionFindLink" data-practice="unionFind"><i data-ico="graph"></i>并查集</button><button class="navitem" id="graphLink"><i data-ico="graph"></i>图遍历</button><button class="navitem" id="mstLink"><i data-ico="mst"></i>最小生成树</button><button class="navitem" id="pathLink"><i data-ico="paths"></i>最短路径</button><button class="navitem" id="topoLink" data-practice="topo"><i data-ico="topo"></i>拓扑排序</button><button class="navitem" id="criticalLink" data-practice="critical"><i data-ico="critical"></i>关键路径</button></nav></div>
  <div class="navgroup"><button type="button" class="group-title" aria-expanded="true" aria-controls="stringNav"><span>串</span><i data-ico="down"></i></button><nav id="stringNav" aria-label="串"><button class="navitem" id="kmpLink" data-practice="kmp"><i data-ico="kmp"></i>模式匹配</button></nav></div>
  <div class="navgroup"><div class="group-title">操作系统</div><button class="navitem" id="pageLink"><i data-ico="cpu"></i>分页挑战</button></div>
  <button id="help" class="navitem"><i data-ico="keys"></i>快捷键 <kbd>?</kbd></button>
@@ -3493,7 +3534,7 @@ document.addEventListener('keydown',e=>{
  if(e.code==='Space'&&e.target.tagName==='BUTTON'&&e.target.closest('#sidebar,.langSwitch,.treeSwitch,#treeExplain,#practiceEditor,#treeEditor,#storageEditor,#searchEditor,#rbEditor,#graphEditor,#mstEditor,#pathEditor,#pathTable,#pathRounds,.roundHead,#graphRootLinks,#rbOps,#rebuildForm,#rebuildTools,#rebuildPlot,#treeWidthBar,.panelhead'))return;
  if(!$('treeLab').hidden){
   if($('treeLesson').hidden)return;
-  if(e.target.closest('.treeStage.pan,#searchArray')&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+  if(e.target.closest('.treeStage.pan,#searchArray,#prBody .prScroll')&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
   const keys={ArrowLeft:'treePrev',ArrowRight:'treeNext',Home:'treeRestart',' ':'treePlay'};
   if(e.key==='End'){e.preventDefault();treeStop();treeGo(tSteps.length-1)}
   else if(Object.hasOwn(keys,e.key)){e.preventDefault();$(keys[e.key]).click()}
@@ -6286,8 +6327,8 @@ function renderPaths(s){
 }
 
 // 排序和树实验共用页面，以下课程由 practice.c 的事件驱动。
-const practiceCodes={"huffman": {"code": "int Huffman(int n, Row w, Row parent, Row left, Row right,\n            Row code, Row len) {\n  int wpl = 0;\n  for (int i = 1; i <= 2*n-1; ++i) parent[i] = 0;\n  for (int k = n+1; k <= 2*n-1; ++k) {\n    int a = 0, b = 0;\n    for (int i = 1; i < k; ++i) {\n      if (parent[i]) continue;\n      if (!a || w[i] < w[a]) { b = a; a = i; }\n      else if (!b || w[i] < w[b]) b = i;\n    }\n    left[k] = a; right[k] = b;\n    parent[a] = parent[b] = k;\n    w[k] = w[a] + w[b];\n    wpl += w[k];\n  }\n  for (int i = 1; i <= n; ++i) {\n    code[i] = len[i] = 0;\n    for (int j = i; parent[j]; j = parent[j]) {\n      int bit = (right[parent[j]] == j);\n      code[i] |= bit << len[i];\n      ++len[i];\n    }\n  }\n  return wpl;\n}\n\nint Encode(const Row text, int m, const Row code,\n           const Row len, Row bits) {\n  int size = 0;\n  for (int i = 0; i < m; ++i) {\n    int c = text[i];\n    for (int j = len[c]-1; j >= 0; --j)\n      bits[size++] = (code[c] >> j) & 1;\n  }\n  return size;\n}\n\nint Decode(int root, const Row left, const Row right,\n           const Row bits, int size, Row text) {\n  int p = root, m = 0;\n  for (int i = 0; i < size; ++i) {\n    p = bits[i] ? right[p] : left[p];\n    if (!left[p]) {\n      text[m++] = p;\n      p = root;\n    }\n  }\n  return p == root ? m : -1;\n}", "lines": {"19": 4, "27": 9, "32": 15, "40": 22, "43": 25, "54": 34, "64": 43, "67": 45}, "cpp": "int Huffman(int n, Row& w, Row& parent, Row& left, Row& right,\n            Row& code, Row& len) {\n  int wpl = 0;\n  for (int i = 1; i <= 2*n-1; ++i) parent[i] = 0;\n  for (int k = n+1; k <= 2*n-1; ++k) {\n    int a = 0, b = 0;\n    for (int i = 1; i < k; ++i) {\n      if (parent[i]) continue;\n      if (!a || w[i] < w[a]) { b = a; a = i; }\n      else if (!b || w[i] < w[b]) b = i;\n    }\n    left[k] = a; right[k] = b;\n    parent[a] = parent[b] = k;\n    w[k] = w[a] + w[b];\n    wpl += w[k];\n  }\n  for (int i = 1; i <= n; ++i) {\n    code[i] = len[i] = 0;\n    for (int j = i; parent[j]; j = parent[j]) {\n      int bit = (right[parent[j]] == j);\n      code[i] |= bit << len[i];\n      ++len[i];\n    }\n  }\n  return wpl;\n}\n\nint Encode(const Row& text, int m, const Row& code,\n           const Row& len, Row& bits) {\n  int size = 0;\n  for (int i = 0; i < m; ++i) {\n    int c = text[i];\n    for (int j = len[c]-1; j >= 0; --j)\n      bits[size++] = (code[c] >> j) & 1;\n  }\n  return size;\n}\n\nint Decode(int root, const Row& left, const Row& right,\n           const Row& bits, int size, Row& text) {\n  int p = root, m = 0;\n  for (int i = 0; i < size; ++i) {\n    p = bits[i] ? right[p] : left[p];\n    if (!left[p]) {\n      text[m++] = p;\n      p = root;\n    }\n  }\n  return p == root ? m : -1;\n}"}, "kmp": {"code": "void GetNext(const Row T, int m, Row next) {\n  int i = 1, j = 0;\n  next[1] = 0;\n  while (i < m) {\n    if (j == 0 || T[i] == T[j]) {\n      ++i; ++j;\n      next[i] = j;\n    } else {\n      int old = j;\n      j = next[old];\n    }\n  }\n}\n\nvoid GetNextval(const Row T, int m, const Row next, Row nextval) {\n  nextval[1] = 0;\n  for (int i = 2; i <= m; ++i) {\n    int j = next[i];\n    nextval[i] = T[i] == T[j] ? nextval[j] : j;\n  }\n}\n\nint IndexKMP(const Row S, int n, const Row T, int m, const Row jump) {\n  int i = 1, j = 1;\n  while (i <= n && j <= m) {\n    if (j == 0 || S[i] == T[j]) {\n      ++i; ++j;\n    } else {\n      j = jump[j];\n    }\n  }\n  return j > m ? i-m : 0;\n}", "lines": {"79": 3, "84": 7, "88": 10, "95": 16, "99": 19, "107": 26, "110": 29, "112": 29, "115": 32}, "cpp": "void GetNext(const Row& T, int m, Row& next) {\n  int i = 1, j = 0;\n  next[1] = 0;\n  while (i < m) {\n    if (j == 0 || T[i] == T[j]) {\n      ++i; ++j;\n      next[i] = j;\n    } else {\n      int old = j;\n      j = next[old];\n    }\n  }\n}\n\nvoid GetNextval(const Row& T, int m, const Row& next, Row& nextval) {\n  nextval[1] = 0;\n  for (int i = 2; i <= m; ++i) {\n    int j = next[i];\n    nextval[i] = T[i] == T[j] ? nextval[j] : j;\n  }\n}\n\nint IndexKMP(const Row& S, int n, const Row& T, int m, const Row& jump) {\n  int i = 1, j = 1;\n  while (i <= n && j <= m) {\n    if (j == 0 || S[i] == T[j]) {\n      ++i; ++j;\n    } else {\n      j = jump[j];\n    }\n  }\n  return j > m ? i-m : 0;\n}"}, "bf": {"code": "int IndexBF(const Row S, int n, const Row T, int m) {\n  int i = 1, j = 1;\n  while (i <= n && j <= m) {\n    if (S[i] == T[j]) {\n      ++i; ++j;\n    } else {\n      i = i-j+2;\n      j = 1;\n    }\n  }\n  return j > m ? i-m : 0;\n}", "lines": {"125": 4, "128": 7, "131": 8, "134": 11}, "cpp": "int IndexBF(const Row& S, int n, const Row& T, int m) {\n  int i = 1, j = 1;\n  while (i <= n && j <= m) {\n    if (S[i] == T[j]) {\n      ++i; ++j;\n    } else {\n      i = i-j+2;\n      j = 1;\n    }\n  }\n  return j > m ? i-m : 0;\n}"}, "topo": {"code": "int TopoSort(const Row edge, int n, int reverse,\n             Row degree, Row queue, Row order) {\n  int head = 0, tail = 0, count = 0;\n  for (int v = 0; v < n; ++v) {\n    degree[v] = 0;\n    for (int u = 0; u < n; ++u)\n      degree[v] += reverse ? edge[v*n+u] : edge[u*n+v];\n    if (!degree[v]) queue[tail++] = v;\n  }\n  while (head < tail) {\n    int u = queue[head++];\n    order[count++] = u;\n    for (int v = 0; v < n; ++v) {\n      if (!(reverse ? edge[v*n+u] : edge[u*n+v])) continue;\n      --degree[v];\n      if (degree[v] == 0) {\n        queue[tail++] = v;\n      }\n    }\n  }\n  return count == n;\n}", "lines": {"149": 8, "153": 12, "157": 15, "160": 17, "164": 21}, "cpp": "int TopoSort(const Row& edge, int n, int reverse,\n             Row& degree, Row& queue, Row& order) {\n  int head = 0, tail = 0, count = 0;\n  for (int v = 0; v < n; ++v) {\n    degree[v] = 0;\n    for (int u = 0; u < n; ++u)\n      degree[v] += reverse ? edge[v*n+u] : edge[u*n+v];\n    if (!degree[v]) queue[tail++] = v;\n  }\n  while (head < tail) {\n    int u = queue[head++];\n    order[count++] = u;\n    for (int v = 0; v < n; ++v) {\n      if (!(reverse ? edge[v*n+u] : edge[u*n+v])) continue;\n      --degree[v];\n      if (degree[v] == 0) {\n        queue[tail++] = v;\n      }\n    }\n  }\n  return count == n;\n}"}, "topoDFS": {"code": "int Visit(const Row edge, int n, int u, Row color, Row order, Row state) {\n  color[u] = 1;\n  for (int v = 0; v < n; ++v) {\n    if (!edge[u*n+v]) continue;\n    if (color[v] == 1) {\n      return 0;\n    }\n    if (!color[v] && !Visit(edge,n,v,color,order,state)) return 0;\n  }\n  color[u] = 2;\n  order[--state[0]] = u;\n  return 1;\n}\n\nint TopoDFS(const Row edge, int n, Row color, Row order) {\n  Row state;\n  state[0] = n;\n  for (int u = 0; u < n; ++u) color[u] = 0;\n  for (int u = 0; u < n; ++u)\n    if (!color[u] && !Visit(edge,n,u,color,order,state)) return 0;\n  return 1;\n}", "lines": {"172": 2, "176": 5, "183": 11, "191": 18, "194": 21}, "cpp": "int Visit(const Row& edge, int n, int u, Row& color, Row& order, Row& state) {\n  color[u] = 1;\n  for (int v = 0; v < n; ++v) {\n    if (!edge[u*n+v]) continue;\n    if (color[v] == 1) {\n      return 0;\n    }\n    if (!color[v] && !Visit(edge,n,v,color,order,state)) return 0;\n  }\n  color[u] = 2;\n  order[--state[0]] = u;\n  return 1;\n}\n\nint TopoDFS(const Row& edge, int n, Row& color, Row& order) {\n  Row state;\n  state[0] = n;\n  for (int u = 0; u < n; ++u) color[u] = 0;\n  for (int u = 0; u < n; ++u)\n    if (!color[u] && !Visit(edge,n,u,color,order,state)) return 0;\n  return 1;\n}"}, "critical": {"code": "int CriticalPath(const Row w, int n, Row ve, Row vl,\n                 Row order, Row slack, Row degree) {\n  int count = 0, tail = 0, duration = 0;\n  for (int v = 0; v < n; ++v) {\n    ve[v] = degree[v] = 0;\n    for (int u = 0; u < n; ++u)\n      if (w[u*n+v] >= 0) ++degree[v];\n    if (!degree[v]) order[tail++] = v;\n  }\n  while (count < tail) {\n    int u = order[count++];\n    for (int v = 0; v < n; ++v) {\n      int cost = w[u*n+v];\n      if (cost < 0) continue;\n      int candidate = ve[u] + cost;\n      if (ve[v] < candidate) ve[v] = candidate;\n      if (--degree[v] == 0) order[tail++] = v;\n    }\n    if (duration < ve[u]) duration = ve[u];\n  }\n  if (count != n) {\n    return -1;\n  }\n  for (int i = 0; i < n; ++i) vl[i] = duration;\n  for (int i = n-1; i >= 0; --i) {\n    int u = order[i];\n    for (int v = 0; v < n; ++v) {\n      int cost = w[u*n+v];\n      if (cost < 0) continue;\n      int candidate = vl[v] - cost;\n      if (vl[u] > candidate) vl[u] = candidate;\n    }\n  }\n  for (int u = 0; u < n; ++u) {\n    for (int v = 0; v < n; ++v) {\n      if (w[u*n+v] < 0) continue;\n      int e = ve[u], l = vl[v] - w[u*n+v];\n      slack[u*n+v] = l - e;\n    }\n  }\n  return duration;\n}", "lines": {"209": 8, "212": 11, "218": 16, "224": 22, "228": 24, "236": 31, "244": 38, "247": 41}, "cpp": "int CriticalPath(const Row& w, int n, Row& ve, Row& vl,\n                 Row& order, Row& slack, Row& degree) {\n  int count = 0, tail = 0, duration = 0;\n  for (int v = 0; v < n; ++v) {\n    ve[v] = degree[v] = 0;\n    for (int u = 0; u < n; ++u)\n      if (w[u*n+v] >= 0) ++degree[v];\n    if (!degree[v]) order[tail++] = v;\n  }\n  while (count < tail) {\n    int u = order[count++];\n    for (int v = 0; v < n; ++v) {\n      int cost = w[u*n+v];\n      if (cost < 0) continue;\n      int candidate = ve[u] + cost;\n      if (ve[v] < candidate) ve[v] = candidate;\n      if (--degree[v] == 0) order[tail++] = v;\n    }\n    if (duration < ve[u]) duration = ve[u];\n  }\n  if (count != n) {\n    return -1;\n  }\n  for (int i = 0; i < n; ++i) vl[i] = duration;\n  for (int i = n-1; i >= 0; --i) {\n    int u = order[i];\n    for (int v = 0; v < n; ++v) {\n      int cost = w[u*n+v];\n      if (cost < 0) continue;\n      int candidate = vl[v] - cost;\n      if (vl[u] > candidate) vl[u] = candidate;\n    }\n  }\n  for (int u = 0; u < n; ++u) {\n    for (int v = 0; v < n; ++v) {\n      if (w[u*n+v] < 0) continue;\n      int e = ve[u], l = vl[v] - w[u*n+v];\n      slack[u*n+v] = l - e;\n    }\n  }\n  return duration;\n}"}};
-const practiceBinary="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";
+const practiceCodes={"huffman": {"code": "int Huffman(int n, Row w, Row parent, Row left, Row right,\n            Row code, Row len) {\n  int wpl = 0;\n  for (int i = 1; i <= 2*n-1; ++i) parent[i] = 0;\n  for (int k = n+1; k <= 2*n-1; ++k) {\n    int a = 0, b = 0;\n    for (int i = 1; i < k; ++i) {\n      if (parent[i]) continue;\n      if (!a || w[i] < w[a]) { b = a; a = i; }\n      else if (!b || w[i] < w[b]) b = i;\n    }\n    left[k] = a; right[k] = b;\n    parent[a] = parent[b] = k;\n    w[k] = w[a] + w[b];\n    wpl += w[k];\n  }\n  for (int i = 1; i <= n; ++i) {\n    code[i] = len[i] = 0;\n    for (int j = i; parent[j]; j = parent[j]) {\n      int bit = (right[parent[j]] == j);\n      code[i] |= bit << len[i];\n      ++len[i];\n    }\n  }\n  return wpl;\n}\n\nint Encode(const Row text, int m, const Row code,\n           const Row len, Row bits) {\n  int size = 0;\n  for (int i = 0; i < m; ++i) {\n    int c = text[i];\n    for (int j = len[c]-1; j >= 0; --j)\n      bits[size++] = (code[c] >> j) & 1;\n  }\n  return size;\n}\n\nint Decode(int root, const Row left, const Row right,\n           const Row bits, int size, Row text) {\n  int p = root, m = 0;\n  for (int i = 0; i < size; ++i) {\n    p = bits[i] ? right[p] : left[p];\n    if (!left[p]) {\n      text[m++] = p;\n      p = root;\n    }\n  }\n  return p == root ? m : -1;\n}", "lines": {"19": 4, "27": 9, "32": 15, "40": 22, "43": 25, "54": 34, "64": 43, "67": 45}, "cpp": "int Huffman(int n, Row& w, Row& parent, Row& left, Row& right,\n            Row& code, Row& len) {\n  int wpl = 0;\n  for (int i = 1; i <= 2*n-1; ++i) parent[i] = 0;\n  for (int k = n+1; k <= 2*n-1; ++k) {\n    int a = 0, b = 0;\n    for (int i = 1; i < k; ++i) {\n      if (parent[i]) continue;\n      if (!a || w[i] < w[a]) { b = a; a = i; }\n      else if (!b || w[i] < w[b]) b = i;\n    }\n    left[k] = a; right[k] = b;\n    parent[a] = parent[b] = k;\n    w[k] = w[a] + w[b];\n    wpl += w[k];\n  }\n  for (int i = 1; i <= n; ++i) {\n    code[i] = len[i] = 0;\n    for (int j = i; parent[j]; j = parent[j]) {\n      int bit = (right[parent[j]] == j);\n      code[i] |= bit << len[i];\n      ++len[i];\n    }\n  }\n  return wpl;\n}\n\nint Encode(const Row& text, int m, const Row& code,\n           const Row& len, Row& bits) {\n  int size = 0;\n  for (int i = 0; i < m; ++i) {\n    int c = text[i];\n    for (int j = len[c]-1; j >= 0; --j)\n      bits[size++] = (code[c] >> j) & 1;\n  }\n  return size;\n}\n\nint Decode(int root, const Row& left, const Row& right,\n           const Row& bits, int size, Row& text) {\n  int p = root, m = 0;\n  for (int i = 0; i < size; ++i) {\n    p = bits[i] ? right[p] : left[p];\n    if (!left[p]) {\n      text[m++] = p;\n      p = root;\n    }\n  }\n  return p == root ? m : -1;\n}"}, "kmp": {"code": "void GetNext(const Row T, int m, Row next) {\n  int i = 1, j = 0;\n  next[1] = 0;\n  while (i < m) {\n    if (j == 0 || T[i] == T[j]) {\n      ++i; ++j;\n      next[i] = j;\n    } else {\n      int old = j;\n      j = next[old];\n    }\n  }\n}\n\nvoid GetNextval(const Row T, int m, const Row next, Row nextval) {\n  nextval[1] = 0;\n  for (int i = 2; i <= m; ++i) {\n    int j = next[i];\n    nextval[i] = T[i] == T[j] ? nextval[j] : j;\n  }\n}\n\nint IndexKMP(const Row S, int n, const Row T, int m, const Row jump) {\n  int i = 1, j = 1;\n  while (i <= n && j <= m) {\n    if (j == 0 || S[i] == T[j]) {\n      ++i; ++j;\n    } else {\n      j = jump[j];\n    }\n  }\n  return j > m ? i-m : 0;\n}", "lines": {"79": 3, "84": 7, "88": 10, "95": 16, "99": 19, "107": 26, "110": 29, "112": 29, "115": 32}, "cpp": "void GetNext(const Row& T, int m, Row& next) {\n  int i = 1, j = 0;\n  next[1] = 0;\n  while (i < m) {\n    if (j == 0 || T[i] == T[j]) {\n      ++i; ++j;\n      next[i] = j;\n    } else {\n      int old = j;\n      j = next[old];\n    }\n  }\n}\n\nvoid GetNextval(const Row& T, int m, const Row& next, Row& nextval) {\n  nextval[1] = 0;\n  for (int i = 2; i <= m; ++i) {\n    int j = next[i];\n    nextval[i] = T[i] == T[j] ? nextval[j] : j;\n  }\n}\n\nint IndexKMP(const Row& S, int n, const Row& T, int m, const Row& jump) {\n  int i = 1, j = 1;\n  while (i <= n && j <= m) {\n    if (j == 0 || S[i] == T[j]) {\n      ++i; ++j;\n    } else {\n      j = jump[j];\n    }\n  }\n  return j > m ? i-m : 0;\n}"}, "bf": {"code": "int IndexBF(const Row S, int n, const Row T, int m) {\n  int i = 1, j = 1;\n  while (i <= n && j <= m) {\n    if (S[i] == T[j]) {\n      ++i; ++j;\n    } else {\n      i = i-j+2;\n      j = 1;\n    }\n  }\n  return j > m ? i-m : 0;\n}", "lines": {"125": 4, "128": 7, "131": 8, "134": 11}, "cpp": "int IndexBF(const Row& S, int n, const Row& T, int m) {\n  int i = 1, j = 1;\n  while (i <= n && j <= m) {\n    if (S[i] == T[j]) {\n      ++i; ++j;\n    } else {\n      i = i-j+2;\n      j = 1;\n    }\n  }\n  return j > m ? i-m : 0;\n}"}, "topo": {"code": "int TopoSort(const Row edge, int n, int reverse,\n             Row degree, Row queue, Row order) {\n  int head = 0, tail = 0, count = 0;\n  for (int v = 0; v < n; ++v) {\n    degree[v] = 0;\n    for (int u = 0; u < n; ++u)\n      degree[v] += reverse ? edge[v*n+u] : edge[u*n+v];\n    if (!degree[v]) queue[tail++] = v;\n  }\n  while (head < tail) {\n    int u = queue[head++];\n    order[count++] = u;\n    for (int v = 0; v < n; ++v) {\n      if (!(reverse ? edge[v*n+u] : edge[u*n+v])) continue;\n      --degree[v];\n      if (degree[v] == 0) {\n        queue[tail++] = v;\n      }\n    }\n  }\n  return count == n;\n}", "lines": {"149": 8, "153": 12, "157": 15, "160": 17, "164": 21}, "cpp": "int TopoSort(const Row& edge, int n, int reverse,\n             Row& degree, Row& queue, Row& order) {\n  int head = 0, tail = 0, count = 0;\n  for (int v = 0; v < n; ++v) {\n    degree[v] = 0;\n    for (int u = 0; u < n; ++u)\n      degree[v] += reverse ? edge[v*n+u] : edge[u*n+v];\n    if (!degree[v]) queue[tail++] = v;\n  }\n  while (head < tail) {\n    int u = queue[head++];\n    order[count++] = u;\n    for (int v = 0; v < n; ++v) {\n      if (!(reverse ? edge[v*n+u] : edge[u*n+v])) continue;\n      --degree[v];\n      if (degree[v] == 0) {\n        queue[tail++] = v;\n      }\n    }\n  }\n  return count == n;\n}"}, "topoDFS": {"code": "int Visit(const Row edge, int n, int u, Row color, Row order, Row state) {\n  color[u] = 1;\n  for (int v = 0; v < n; ++v) {\n    if (!edge[u*n+v]) continue;\n    if (color[v] == 1) {\n      return 0;\n    }\n    if (!color[v] && !Visit(edge,n,v,color,order,state)) return 0;\n  }\n  color[u] = 2;\n  order[--state[0]] = u;\n  return 1;\n}\n\nint TopoDFS(const Row edge, int n, Row color, Row order) {\n  Row state;\n  state[0] = n;\n  for (int u = 0; u < n; ++u) color[u] = 0;\n  for (int u = 0; u < n; ++u)\n    if (!color[u] && !Visit(edge,n,u,color,order,state)) return 0;\n  return 1;\n}", "lines": {"172": 2, "176": 5, "183": 11, "191": 18, "194": 21}, "cpp": "int Visit(const Row& edge, int n, int u, Row& color, Row& order, Row& state) {\n  color[u] = 1;\n  for (int v = 0; v < n; ++v) {\n    if (!edge[u*n+v]) continue;\n    if (color[v] == 1) {\n      return 0;\n    }\n    if (!color[v] && !Visit(edge,n,v,color,order,state)) return 0;\n  }\n  color[u] = 2;\n  order[--state[0]] = u;\n  return 1;\n}\n\nint TopoDFS(const Row& edge, int n, Row& color, Row& order) {\n  Row state;\n  state[0] = n;\n  for (int u = 0; u < n; ++u) color[u] = 0;\n  for (int u = 0; u < n; ++u)\n    if (!color[u] && !Visit(edge,n,u,color,order,state)) return 0;\n  return 1;\n}"}, "critical": {"code": "int CriticalPath(const Row w, int n, Row ve, Row vl,\n                 Row order, Row slack, Row degree) {\n  int count = 0, tail = 0, duration = 0;\n  for (int v = 0; v < n; ++v) {\n    ve[v] = degree[v] = 0;\n    for (int u = 0; u < n; ++u)\n      if (w[u*n+v] >= 0) ++degree[v];\n    if (!degree[v]) order[tail++] = v;\n  }\n  while (count < tail) {\n    int u = order[count++];\n    for (int v = 0; v < n; ++v) {\n      int cost = w[u*n+v];\n      if (cost < 0) continue;\n      int candidate = ve[u] + cost;\n      if (ve[v] < candidate) ve[v] = candidate;\n      if (--degree[v] == 0) order[tail++] = v;\n    }\n    if (duration < ve[u]) duration = ve[u];\n  }\n  if (count != n) {\n    return -1;\n  }\n  for (int i = 0; i < n; ++i) vl[i] = duration;\n  for (int i = n-1; i >= 0; --i) {\n    int u = order[i];\n    for (int v = 0; v < n; ++v) {\n      int cost = w[u*n+v];\n      if (cost < 0) continue;\n      int candidate = vl[v] - cost;\n      if (vl[u] > candidate) vl[u] = candidate;\n    }\n  }\n  for (int u = 0; u < n; ++u) {\n    for (int v = 0; v < n; ++v) {\n      if (w[u*n+v] < 0) continue;\n      int e = ve[u], l = vl[v] - w[u*n+v];\n      slack[u*n+v] = l - e;\n    }\n  }\n  return duration;\n}", "lines": {"209": 8, "212": 11, "218": 16, "224": 22, "228": 24, "236": 31, "244": 38, "247": 41}, "cpp": "int CriticalPath(const Row& w, int n, Row& ve, Row& vl,\n                 Row& order, Row& slack, Row& degree) {\n  int count = 0, tail = 0, duration = 0;\n  for (int v = 0; v < n; ++v) {\n    ve[v] = degree[v] = 0;\n    for (int u = 0; u < n; ++u)\n      if (w[u*n+v] >= 0) ++degree[v];\n    if (!degree[v]) order[tail++] = v;\n  }\n  while (count < tail) {\n    int u = order[count++];\n    for (int v = 0; v < n; ++v) {\n      int cost = w[u*n+v];\n      if (cost < 0) continue;\n      int candidate = ve[u] + cost;\n      if (ve[v] < candidate) ve[v] = candidate;\n      if (--degree[v] == 0) order[tail++] = v;\n    }\n    if (duration < ve[u]) duration = ve[u];\n  }\n  if (count != n) {\n    return -1;\n  }\n  for (int i = 0; i < n; ++i) vl[i] = duration;\n  for (int i = n-1; i >= 0; --i) {\n    int u = order[i];\n    for (int v = 0; v < n; ++v) {\n      int cost = w[u*n+v];\n      if (cost < 0) continue;\n      int candidate = vl[v] - cost;\n      if (vl[u] > candidate) vl[u] = candidate;\n    }\n  }\n  for (int u = 0; u < n; ++u) {\n    for (int v = 0; v < n; ++v) {\n      if (w[u*n+v] < 0) continue;\n      int e = ve[u], l = vl[v] - w[u*n+v];\n      slack[u*n+v] = l - e;\n    }\n  }\n  return duration;\n}"}, "threaded": {"code": "typedef struct {\n  int left, right, parent;\n  int ltag, rtag;  // 0 \u4e3a\u5b69\u5b50\uff0c1 \u4e3a\u7ebf\u7d22\n} ThreadNode;\nstatic ThreadNode T[64];\n\nint Link(int p, int pre) {\n  if (!T[p].left) {\n    T[p].ltag = 1;\n    T[p].left = pre;\n  }\n  if (pre && !T[pre].right) {\n    T[pre].rtag = 1;\n    T[pre].right = p;\n  }\n  return p;\n}\n\n// order\uff1a0 \u524d\u5e8f\uff0c1 \u4e2d\u5e8f\uff0c2 \u540e\u5e8f\nint Thread(int p, int pre, int order) {\n  if (!p) return pre;\n  int l = T[p].left, r = T[p].right;\n  if (order == 0) pre = Link(p, pre);\n  pre = Thread(l, pre, order);\n  if (order == 1) pre = Link(p, pre);\n  pre = Thread(r, pre, order);\n  if (order == 2) pre = Link(p, pre);\n  return pre;\n}\n\nint First(int p, int order) {\n  if (order == 1) {\n    while (p && !T[p].ltag) {\n      p = T[p].left;\n    }\n  } else if (order == 2) {\n    while (p && (!T[p].ltag || !T[p].rtag)) {\n      p = !T[p].ltag ? T[p].left : T[p].right;\n    }\n  }\n  return p;\n}\n\nint Next(int p, int order) {\n  if (order == 0 && !T[p].ltag) {\n    return T[p].left;\n  }\n  if (T[p].rtag) {\n    return T[p].right;\n  }\n  if (order != 2) {\n    return First(T[p].right, order);\n  }\n  int f = T[p].parent;\n  if (!f || T[f].right == p || T[f].rtag) {\n    return f;\n  }\n  return First(T[f].right, order);\n}\n\nint ThreadTree(int root, int order, Row out) {\n  int last = Thread(root, 0, order);\n  if (!T[last].right) {\n    T[last].rtag = 1;\n  }\n  int count = 0;\n  int p = First(root, order);\n  while (p) {\n    out[count++] = p;\n    p = Next(p, order);\n  }\n  return count;\n}", "lines": {"274": 8, "278": 10, "283": 14, "303": 34, "308": 38, "317": 46, "321": 49, "325": 52, "330": 56, "333": 58, "338": 62, "342": 64, "345": 67, "349": 69, "352": 72}, "cpp": "typedef struct {\n  int left, right, parent;\n  int ltag, rtag;  // 0 \u4e3a\u5b69\u5b50\uff0c1 \u4e3a\u7ebf\u7d22\n} ThreadNode;\nstatic ThreadNode T[64];\n\nint Link(int p, int pre) {\n  if (!T[p].left) {\n    T[p].ltag = 1;\n    T[p].left = pre;\n  }\n  if (pre && !T[pre].right) {\n    T[pre].rtag = 1;\n    T[pre].right = p;\n  }\n  return p;\n}\n\n// order\uff1a0 \u524d\u5e8f\uff0c1 \u4e2d\u5e8f\uff0c2 \u540e\u5e8f\nint Thread(int p, int pre, int order) {\n  if (!p) return pre;\n  int l = T[p].left, r = T[p].right;\n  if (order == 0) pre = Link(p, pre);\n  pre = Thread(l, pre, order);\n  if (order == 1) pre = Link(p, pre);\n  pre = Thread(r, pre, order);\n  if (order == 2) pre = Link(p, pre);\n  return pre;\n}\n\nint First(int p, int order) {\n  if (order == 1) {\n    while (p && !T[p].ltag) {\n      p = T[p].left;\n    }\n  } else if (order == 2) {\n    while (p && (!T[p].ltag || !T[p].rtag)) {\n      p = !T[p].ltag ? T[p].left : T[p].right;\n    }\n  }\n  return p;\n}\n\nint Next(int p, int order) {\n  if (order == 0 && !T[p].ltag) {\n    return T[p].left;\n  }\n  if (T[p].rtag) {\n    return T[p].right;\n  }\n  if (order != 2) {\n    return First(T[p].right, order);\n  }\n  int f = T[p].parent;\n  if (!f || T[f].right == p || T[f].rtag) {\n    return f;\n  }\n  return First(T[f].right, order);\n}\n\nint ThreadTree(int root, int order, Row& out) {\n  int last = Thread(root, 0, order);\n  if (!T[last].right) {\n    T[last].rtag = 1;\n  }\n  int count = 0;\n  int p = First(root, order);\n  while (p) {\n    out[count++] = p;\n    p = Next(p, order);\n  }\n  return count;\n}"}, "unionFind": {"code": "// p[x] < 0 \u8868\u793a\u6839\uff0c-p[x] \u662f\u96c6\u5408\u5927\u5c0f\nint Find(Row p, int x, int compress) {\n  int root = x;\n  while (p[root] >= 0) {\n    root = p[root];\n  }\n  if (compress) {\n    while (x != root) {\n      int next = p[x];\n      if (next != root) {\n        p[x] = root;\n      }\n      x = next;\n    }\n  }\n  return root;\n}\n\nint Union(Row p, int a, int b, int bySize) {\n  if (a == b) {\n    return 0;\n  }\n  if (bySize && p[a] > p[b]) {\n    int t = a; a = b; b = t;\n  }\n  p[a] += p[b];\n  p[b] = a;\n  return 1;\n}\n\n// mode\uff1a0 \u6734\u7d20\uff0c1 \u6309\u5927\u5c0f\uff0c2 \u6309\u5927\u5c0f\u5e76\u538b\u7f29\u8def\u5f84\nint UnionFind(int n, int m, int mode, Row op,\n              Row x, Row y, Row p, Row ans) {\n  int sets = n;\n  for (int i = 0; i < n; ++i) p[i] = -1;\n  for (int i = 0; i < m; ++i) {\n    int a = Find(p, x[i], mode == 2);\n    if (op[i] == 1) {\n      ans[i] = a;  // \u67e5\u627e\u4ee3\u8868\u5143\n      continue;\n    }\n    int b = Find(p, y[i], mode == 2);\n    if (op[i] == 2) {\n      ans[i] = (a == b);  // \u5224\u65ad\u8fde\u901a\u6027\n    } else {\n      sets -= Union(p, a, b, mode != 0);\n    }\n  }\n  return sets;\n}", "lines": {"362": 5, "365": 4, "371": 11, "381": 21, "386": 24, "390": 27, "399": 35, "401": 37, "405": 39, "411": 44, "416": 49}, "cpp": "// p[x] < 0 \u8868\u793a\u6839\uff0c-p[x] \u662f\u96c6\u5408\u5927\u5c0f\nint Find(Row& p, int x, int compress) {\n  int root = x;\n  while (p[root] >= 0) {\n    root = p[root];\n  }\n  if (compress) {\n    while (x != root) {\n      int next = p[x];\n      if (next != root) {\n        p[x] = root;\n      }\n      x = next;\n    }\n  }\n  return root;\n}\n\nint Union(Row& p, int a, int b, int bySize) {\n  if (a == b) {\n    return 0;\n  }\n  if (bySize && p[a] > p[b]) {\n    int t = a; a = b; b = t;\n  }\n  p[a] += p[b];\n  p[b] = a;\n  return 1;\n}\n\n// mode\uff1a0 \u6734\u7d20\uff0c1 \u6309\u5927\u5c0f\uff0c2 \u6309\u5927\u5c0f\u5e76\u538b\u7f29\u8def\u5f84\nint UnionFind(int n, int m, int mode, Row& op,\n              Row& x, Row& y, Row& p, Row& ans) {\n  int sets = n;\n  for (int i = 0; i < n; ++i) p[i] = -1;\n  for (int i = 0; i < m; ++i) {\n    int a = Find(p, x[i], mode == 2);\n    if (op[i] == 1) {\n      ans[i] = a;  // \u67e5\u627e\u4ee3\u8868\u5143\n      continue;\n    }\n    int b = Find(p, y[i], mode == 2);\n    if (op[i] == 2) {\n      ans[i] = (a == b);  // \u5224\u65ad\u8fde\u901a\u6027\n    } else {\n      sets -= Union(p, a, b, mode != 0);\n    }\n  }\n  return sets;\n}"}};
+const practiceBinary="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IAEoAgBBAEgNAEEAIQUgAUGAIGooAgANACAAIAQgAxCSgICAAAsgAUEEaiEBIAAgBEEBaiIERw0ACwJAIAJBAUgNACAFRQ0AQfaBhIAAQYUCIANBAEEAQQAQgICAgABBAEEAKAKQu4SAAEEBajYCkLuEgAALCwuSAwEAQYCABAuJA2FjdGl2aXR5AHJldHJ5AHVxdWVyeQBlYXJseQByZWFkeQBwcmVmaXgAZWFybHlWZXJ0ZXgAdGZvbGxvdwBvdXRwdXQAZmlyc3QAZm9yZXN0AHVzaG9ydAB0c3RhcnQAb3B0AHVyb290AHJlc3VsdAB0dmlzaXQAdWluaXQAZWFybHlJbml0AGRmc0luaXQAbGF0ZUluaXQAYml0AHRyaWdodABzaGlmdAB0bGVmdABtaXNzAGxldHRlcgBlbnRlcgB0b3RoZXIAdHVwAHVvcAB1c3dhcAB0ZG93bgB0YmVnaW4AZXF1YWwAcGljawBlbnF1ZXVlAHJvdXRlAGxhdGUAdWRvbmUAdGRvbmUAaGRvbmUAdXNhbWUAY3ljbGUAdW1lcmdlAGJhY2tFZGdlAGVuY29kZQByZWR1Y2UAdWZvdW5kAHRlbmQAZGVzY2VuZAB0Y2hpbGQAc29ydGVkAHRwcmVkAGZpbmlzaGVkAHRyZWFkAHRzdWNjAHVjbGltYgBleGl0REZTAA==";
 const practiceSpecs={},practiceCache={};
 const isPractice=()=>!$('practicePanel').hidden;
 let practiceLesson,practiceModule;
@@ -6311,6 +6352,7 @@ function practiceRun(key,id,n,m,mode,inputs,record){
 }
 function showPractice(spec,values,mode){
  const lesson=spec.build(...values,mode);
+ if(spec.key==='threaded')values=[formatTree(lesson.arr),String(lesson.ids.length)];
  practiceLesson=practiceCache[spec.key]={...lesson,spec,mode,values,name:spec.name};
  $('practiceWarning').hidden=true;
  $('prInput').value=values[0];$('prExtra').value=values[1];
@@ -6323,8 +6365,8 @@ function openPractice(key){
  const spec=practiceSpecs[key],last=practiceCache[key];
  history.replaceState(null,'','#'+key);
  $('treeTitle').textContent=spec.name;$('treeEnglish').textContent=spec.english;
- $('prSecond').classList.toggle('prCount',!!spec.graph);
- $('prExtra').inputMode=spec.graph?'numeric':'text';
+ $('prSecond').classList.toggle('prCount',!!(spec.graph||spec.numeric));
+ $('prExtra').inputMode=spec.graph||spec.numeric?'numeric':'text';
  $('prFirst').firstChild.textContent=spec.fields[0];$('prSecond').firstChild.textContent=spec.fields[1];
  $('prInput').placeholder=spec.sample[0];$('prExtra').placeholder=spec.sample[1];
  showPractice(spec,last?.values||spec.sample,last?.mode??spec.defaultMode??0);
@@ -6339,7 +6381,12 @@ function applyPractice(random=false,mode=practiceLesson.mode){
  }catch(e){$('practiceWarning').hidden=false;$('practiceWarning').textContent=e.message}
 }
 $('practiceEditor').onsubmit=e=>{e.preventDefault();applyPractice()};
-$('practiceEditor').oninput=()=>{treeStop();$('practiceWarning').hidden=true};
+$('practiceEditor').oninput=e=>{
+ treeStop();$('practiceWarning').hidden=true;
+ if(practiceLesson.spec.key==='threaded'&&e.target===$('prInput')){
+  try{$('prExtra').value=parseTree(e.target.value).filter(Boolean).length}catch{/* 提交时提示输入错误 */}
+ }
+};
 $('prRandom').onclick=()=>applyPractice(true);
 $('practiceModes').onclick=e=>{if(e.target.matches('button'))applyPractice(false,+e.target.dataset.mode)};
 const prInt=n=>Math.floor(Math.random()*n);
@@ -6357,6 +6404,254 @@ function prFollow(node,selector){
  const a=node.getBoundingClientRect(),b=el.getBoundingClientRect();
  if(b.left<a.left||b.right>a.right)node.scrollLeft+=(b.left+b.right-a.left-a.right)/2;
 }
+
+function structureNode(x,y,name,state,move=''){
+ return '<g class="node '+state+'" transform="translate('+x+' '+y+')">'+move+'<circle r="16"/><text y="1">'+name+'</text></g>';
+}
+function threadDiagram(s,g){
+ const depth=g.depth,slots=2**depth,area=$('prBody').clientWidth;
+ let spacing=1;
+ for(let i=1;i<g.ids.length;i++){
+  const id=g.ids[i],prev=g.ids[i-1],cells=2**Math.floor(Math.log2(id));
+  if(prev>=cells)spacing=Math.min(spacing,(id-prev)/cells);
+ }
+ const w=Math.max(Math.min(area,Math.max(320,slots*155)),Math.ceil(49/spacing)+48);
+ const gap=depth>=4?56:72,h=depth*gap+94;
+ const xy=[],links=[],threads=[],nodes=[];
+ const focus=s.a;
+ for(const id of g.ids){
+  const level=Math.floor(Math.log2(id)),cells=2**level;
+  const x=24+(w-48)*(id-cells+.5)/cells,y=level*gap+26;
+  xy[id]={x,y};
+  if(id!==1){
+   const f=Math.floor(id/2),p=xy[f];
+   const lit=(s.walk&&((s.a===f&&s.b===id)||(s.b===f&&s.a===id)||s.via===f&&(s.a===id||s.b===id)))&&s.tag!=='tfollow';
+   links.push('<path class="arc '+(lit?'pred live':'')+'" d="M'+p.x+' '+p.y+'L'+x+' '+y+'"/>');
+  }
+  const state=id===focus?'current':id===s.b?'related':s.seen.includes(id)?'seen':'';
+  nodes.push(structureNode(x,y,g.label(id),state));
+ }
+ for(const [from,to,side] of s.links){
+  const dir=side==='pred'?-1:1;
+  const {x,y}=xy[from],p=xy[to]||{x:Math.max(25,Math.min(w-25,x+dir*32)),y:y+47};
+  const dx=p.x-x,dy=p.y-y,len=Math.hypot(dx,dy);
+  const bend=Math.min(72,Math.max(35,len*.4));
+  const cx=Math.max(2,Math.min(w-2,(x+p.x)/2-dy/len*bend)),cy=Math.max(0,(y+p.y)/2+dx/len*bend);
+  const point=(a,b,r)=>{
+   const scale=r/Math.hypot(a-cx,b-cy);
+   return [a+(cx-a)*scale,b+(cy-b)*scale].join(' ');
+  };
+  const related=from===focus||to===focus;
+  const live=['tpred','tsucc','tend','tfollow'].includes(s.tag)&&from===s.a&&to===s.b;
+  const cls=live?'live':!related&&s.links.length>7?'dim':'';
+  const path=to?'M'+point(x,y,17)+' Q'+cx+' '+cy+' '+point(p.x,p.y,20):
+   'M'+x+' '+(y+15)+' L'+p.x+' '+(p.y-10);
+  threads.push('<path class="arc thread '+side+' '+cls+'" d="'+path+'" marker-end="url(#arrow-'+side+')"/>');
+  if(!to)threads.push('<text class="nil" x="'+p.x+'" y="'+p.y+'">NULL</text>');
+ }
+ const markers=['pred','succ'].map((side,i)=>'<marker id="arrow-'+side+'" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L7 3L0 6Z" fill="'+(i?'#e18525':'#3578e5')+'"/></marker>').join('');
+ return '<svg class="structureView" role="img" aria-label="'+g.title+'线索二叉树" width="'+w+'" height="'+h+'"><defs>'+markers+'</defs>'+links.join('')+threads.join('')+nodes.join('')+'</svg>';
+}
+function threadSize(v){
+ const n=Number(v);
+ if(!Number.isInteger(n)||n<1||n>62)throw Error('结点数应为 1 至 62。');
+ return n;
+}
+practiceSpecs.threaded={
+ key:'threaded',name:'线索二叉树',english:'Threaded Binary Tree',fields:['层序','结点数'],numeric:true,
+ sample:['A, B, C, D, E, #, F, #, #, G','7'],modes:['前序','中序','后序'],defaultMode:1,
+ random(raw,size){return [formatTree(randomTree(threadSize(size))),size]},
+ explain:'输入层序序列，# 占一个空位置。根下标为 1，0 表示 NULL。实线是孩子指针，左空指针改指遍历前驱，右空指针改指后继。ltag 或 rtag 为 1 表示线索，为 0 表示普通指针。前序优先访问左孩子，中序在右子树中找最左结点，后序必要时借助 parent 上行。线索化时先保存原来的左右孩子，避免沿新线索重复递归。',
+ build(raw,size,mode){
+  const n=threadSize(size),arr=resizeTree(parseTree(raw),n);
+  const ids=arr.flatMap((v,i)=>v?[i+1]:[]),label=id=>arr[id-1]??'NULL';
+  const title=this.modes[mode];
+  let links=[],seen=[],walk=false;
+  const g=practiceRun('threaded',4,arr.length,0,mode,{0:[0,...arr.map(v=>v?1:0)]},(tag,[a,b,c],r)=>{
+   let type='查找',text='',why='',round,vars={p:a},via=0;
+   const node=label(a),other=label(b);
+   if(tag==='tbegin'){
+    type='准备';text=title+'线索化';why='从根结点开始，pre 初始为空。只利用空指针建立线索，保留原有孩子。';
+    round={name:'初始化',label:title+'线索化'};vars={root:a,order:mode};
+   }else if(tag==='tvisit'){
+    seen=[...seen,a];type='访问';text='处理 '+node;vars.pre=b;
+    why=(b?'按'+title+'顺序，前驱是 '+other+'。':'首个结点没有前驱。')+'检查当前左指针和前驱的右指针。';
+    round={name:'线索化',label:node};
+   }else if(tag==='tpred'){
+    links=[...links,[a,b,'pred']];type='前驱';text=node+' ↝ '+other;vars={p:a,pre:b,ltag:1};
+    why='左孩子为空，令左指针指向'+(b?'前驱 '+other:'NULL')+'，ltag 置为 1。';
+   }else if(tag==='tsucc'||tag==='tend'){
+    links=[...links,[a,b,'succ']];type='后继';text=node+' ↝ '+other;
+    vars=b?{pre:a,p:b,rtag:1}:{last:a,rtag:1};
+    why=b?'前驱 '+node+' 没有右孩子，用右指针指向后继 '+other+'。':'末结点无右孩子，右线索指向 NULL。';
+   }else if(tag==='tstart'){
+    walk=true;seen=[];type='开始';text='沿线遍历';why='线索化完成。从根出发寻找'+title+'第一个结点，无需递归栈。';
+    round={name:'遍历',label:'寻找起点'};vars={root:a,order:mode};
+   }else if(tag==='tread'){
+    seen=Array.from(r[1].slice(0,b));type='访问';text='输出 '+node;vars.count=b;b=0;
+    why='访问 '+node+'，再按孩子和线索标志寻找后继。';round={name:'第 '+seen.length+' 步',label:'访问 '+node};
+   }else if(tag==='tdone'){
+    type='完成';text=title+'遍历完成';why='共访问 '+b+' 个结点，每个结点恰好访问一次。';vars={count:b};a=b=0;
+   }else{
+    if(tag==='tother'){via=c;vars.f=c}
+    type=tag==='tfollow'?'后继':'移动';
+    text=node+' → '+other;
+    why={tleft:'中序先沿左孩子下降，找到子树的最左结点。',tdown:'后序先到叶结点，优先走左孩子，没有左孩子再走右孩子。',tchild:'前序遍历优先进入真实左孩子。',tfollow:b?'rtag 为 1，沿右线索直接到达后继。':'右线索指向 NULL，遍历结束。',tright:'右指针指向真实右孩子，在该子树中寻找首个结点。',tup:b?'右子树已经处理完或为空，返回双亲。':'已访问根，没有双亲，后序遍历结束。',tother:'经双亲 '+label(c)+' 转入未访问的右子树，再找其首结点。'}[tag];
+   }
+   return {type,label:text,why,vars,round,a,b,via,links,seen,walk};
+  });
+  return {...g,ids,arr,label,title,depth:Math.floor(Math.log2(ids.at(-1))),walkAt:g.steps.findIndex(s=>s.walk),
+   cost:'线索化 O(n) · 遍历 O(n) · 遍历辅助空间 O(1)'};
+ },
+ render(s,g){
+  $('prSummary').innerHTML='<div class="treeSwitch"><button id="threadCreate" aria-pressed="'+!s.walk+'">线索化</button><button id="threadWalk" aria-pressed="'+s.walk+'">沿线遍历</button></div><span class="threadKey">前驱</span><span class="threadKey next">后继</span>';
+  $('threadCreate').onclick=()=>{treeStop();treeGo(0,'seek')};
+  $('threadWalk').onclick=()=>{treeStop();treeGo(g.walkAt,'seek')};
+  const node=s.a||s.seen.at(-1);
+  const details=['pred','succ'].map((side,i)=>{
+   const link=s.links.find(v=>v[0]===node&&v[2]===side),to=link?link[1]:2*node+i;
+   const kind=link?(i?'后继':'前驱'):(g.arr[to-1]?'孩子':'空');
+   return '<span class="'+(link?side:'')+'">'+(i?'右':'左')+' · '+kind+' <b>'+g.label(to)+'</b>　'+(i?'rtag':'ltag')+' = '+Number(!!link)+'</span>';
+  });
+  const diagram='<div class="prScroll" tabindex="0">'+threadDiagram(s,g)+'</div>';
+  $('prBody').innerHTML=diagram+'<div class="treeDetails"><b>结点 '+g.label(node)+'</b>'+details.join('')+'</div>'+
+   prBand(s.walk?'访问序列':'线索化顺序',s.seen.map(g.label).join(', '));
+  prFollow($('prBody').firstChild,'.current');
+ }
+};
+
+function setCount(raw){
+ const n=Number(raw);
+ if(!Number.isInteger(n)||n<1||n>16)throw Error('元素数应为 1 至 16。');
+ return n;
+}
+function setOperations(raw,n){
+ const normalized=raw.replace(/[，、;；]/g,',').replace(/？/g,'?')
+  .replace(/(union|connected)\s*\(\s*(\d+)\s*,\s*(\d+)\s*\)/gi,(_,name,x,y)=>x+(name.toLowerCase()==='union'?'-':'?')+y)
+  .replace(/find\s*\(\s*(\d+)\s*\)/gi,'?$1');
+ if(!normalized||/^,|,\s*,|,$/.test(normalized))throw Error('请用逗号分隔操作，例如 0-1, ?1, 0?1。');
+ const ops=normalized.split(/[,\s]+/);
+ if(ops.length>64)throw Error('一次最多演示 64 个操作。');
+ return ops.map((s,i)=>{
+  const pair=s.match(/^(\d+)([-?])(\d+)$/),find=s.match(/^\?(\d+)$/);
+  if(!pair&&!find)throw Error('第 '+(i+1)+' 项格式有误。合并用 0-1，查找用 ?1，判断连通用 0?1。');
+  const x=+(find||pair)[1],y=pair?+pair[3]:0;
+  if(x>=n||y>=n)throw Error('第 '+(i+1)+' 项超出范围。元素编号为 0 至 '+(n-1)+'。');
+  return [find?1:pair[2]==='-'?0:2,x,y];
+ });
+}
+function forestLayout(p){
+ const nodes=p.map(()=>({children:[]}));
+ const roots=[];
+ p.forEach((v,i)=>(v<0?roots:nodes[v].children).push(i));
+ let cursor=0,depth=0;
+ function place(i,level){
+  const node=nodes[i],children=node.children;
+  depth=Math.max(depth,level);
+  node.level=level;
+  for(const child of children)place(child,level+1);
+  node.x=children.length?(nodes[children[0]].x+nodes[children.at(-1)].x)/2:cursor++;
+ }
+ for(const root of roots){place(root,0);cursor+=.45}
+ return {nodes,depth,span:cursor-.45};
+}
+function forestDiagram(s,g,animate){
+ const {nodes,depth,span}=s.layout,area=$('prBody').clientWidth;
+ const gap=Math.max(40,Math.min(104,area/span)),w=Math.max(area,Math.ceil(span*gap));
+ const dy=g.depth>4?50:62,h=64+Math.max(2,g.depth)*dy;
+ const points=nodes.map(node=>[w/2+(node.x-(span-1)/2)*gap,32+(Math.max(2,g.depth)-depth)*dy/2+node.level*dy]);
+ const prev=animate&&g.points,edges=[],circles=[];
+ points.forEach(([x,y],i)=>{
+  const parent=s.p[i],state=i===s.a?'current':i===s.b?'related':parent<0?'seen':'';
+  const [x0,y0]=prev?.[i]||[x,y];
+  const move=x0!==x||y0!==y?'<animateTransform attributeName="transform" type="translate" from="'+x0+' '+y0+'" to="'+x+' '+y+'" dur=".32s"/>':'';
+  circles.push(structureNode(x,y,i,state,move));
+  if(parent<0)return;
+  const [u,v]=points[parent],[u0,v0]=prev?.[parent]||[u,v];
+  const d='M'+x+' '+y+' L'+u+' '+v,old='M'+x0+' '+y0+' L'+u0+' '+v0;
+  const motion=old===d?'':'<animate attributeName="d" from="'+old+'" to="'+d+'" dur=".32s"/>';
+  const active=i===s.a&&parent===s.b;
+  const route=s.path.includes(i)&&s.path.includes(parent);
+  edges.push('<path class="arc '+(active?'pred live':route?'pred':'')+'" d="'+d+'">'+motion+'</path>');
+ });
+ g.points=points;
+ return '<div class="prScroll ufDiagram" tabindex="0"><svg class="structureView" role="img" aria-label="并查集森林" width="'+w+'" height="'+h+'">'+edges.join('')+circles.join('')+'</svg></div>';
+}
+practiceSpecs.unionFind={
+ key:'unionFind',name:'并查集',english:'Union-Find',fields:['操作序列','元素数'],numeric:true,
+ sample:['0-1, 2-3, 0-2, 4-5, 6-7, 4-6, 0-4, ?7, 7?8, 8-0, 7-8','9'],
+ modes:['朴素合并','按大小合并','按大小 + 路径压缩'],defaultMode:2,
+ explain:'元素从 0 编号。用逗号分隔最多 64 个操作。0-1 合并两个集合，?1 查找 1 的代表元，0?1 判断 0 与 1 是否连通。也可输入 Union(0,1)、Find(1)、Connected(0,1)。<br><br>每棵树代表一个集合。p[i] 为负数时，i 是根，绝对值为集合大小。其余数值指向双亲。朴素合并把第二个根挂到第一个根下。按大小合并把小树挂到大树下，大小相同时保留第一个根。启用路径压缩后，查找会把路径上的结点直接接到根下。两元素的根相同就表示连通。',
+ random(raw,size){
+  const n=setCount(size),ids=Array.from({length:n},(_,i)=>i),ops=[];
+  for(let i=n-1;i>0;i--){const j=prInt(i+1);[ids[i],ids[j]]=[ids[j],ids[i]]}
+  for(let gap=1;gap<n;gap*=2){
+   for(let i=0;i+gap<n;i+=2*gap)ops.push(ids[i]+'-'+ids[i+gap]);
+   if(gap===1)ops.push(ids[0]+'?'+ids.at(-1));
+  }
+  ops.push('?'+ids[2**Math.floor(Math.log2(n))-1],ids.at(-1)+'?'+ids[0]);
+  return [ops.join(', '),size];
+ },
+ build(raw,size,mode){
+  const n=setCount(size),ops=setOperations(raw,n);
+  let index=-1,action='',path=[],depth=0,layout;
+  const g=practiceRun('unionFind',5,n,ops.length,mode,[0,1,2].map(j=>ops.map(op=>op[j])),(tag,[a,b,c,d],r)=>{
+   const p=Array.from(r[3].subarray(0,n));
+   let type,text,why,round,vars={};
+   if(tag==='uinit'){
+    type='准备';text='建立 '+n+' 个单元素集合';why='每个元素都是根。p[i] = −1 表示所在集合只有一个元素。';
+    round={name:'初始化',label:'建立森林'};vars={n,mode};a=b=-1;
+   }else if(tag==='uop'){
+    index=a;path=[];type=['合并','查找','判断'][d];
+    action=['Union('+b+', '+c+')','Find('+b+')','Connected('+b+', '+c+')'][d];
+    text=action;why=['先分别找到两个根，只有根不同才合并。','沿双亲指针查找代表元。','分别查找两个代表元，比较它们是否相同。'][d];
+    round={name:'第 '+(a+1)+' 轮',label:action};vars={i:a,x:b,...(d===1?{}:{y:c})};a=b;b=d===1?-1:c;
+   }else if(tag==='uclimb'){
+    type='上溯';text=a+' → '+b;why='p['+a+'] = '+b+'，非负值指向双亲，继续向上查找。';
+    path=a===c?[a,b]:[...path,b];vars={x:c,root:a,'p[root]':b};
+   }else if(tag==='uroot'){
+    type='找到';text='根为 '+a;why='p['+a+'] = '+p[a]+' < 0，代表元是 '+a+'，集合大小为 '+(-p[a])+'。';
+    if(a===b)path=[a];vars={x:b,root:a,'p[root]':p[a]};b=-1;
+   }else if(tag==='ushort'){
+    type='压缩';text='p['+a+'] ← '+b;why='把 '+a+' 的双亲从 '+c+' 改为根 '+b+'，下次查找只需走一步。';
+    vars={x:a,next:c,root:b};
+   }else if(tag==='uswap'){
+    type='交换';text='保留根 '+a;why='集合 '+a+' 有 '+(-p[a])+' 个元素，比集合 '+b+' 大。交换两个根的角色，让小树接到大树下。';
+    vars={a,b,'p[a]':p[a],'p[b]':p[b]};
+   }else if(tag==='umerge'){
+    type='合并';text=a+' → '+b;why=(mode?'按大小合并，大小相同保留第一个根。':'第二个根挂到第一个根下。')+'新根 '+b+' 的集合大小为 '+(-p[b])+'。';
+    vars={a:b,b:a,'p[a]':p[b],'p[b]':p[a]};
+   }else if(tag==='usame'){
+    type='跳过';text='已在同一集合';why='两个代表元都是 '+a+'，无需合并，集合数量保持不变。';vars={a,b};
+   }else if(tag==='ufound'){
+    type='结果';text='Find('+a+') = '+b;why='查找结束，'+a+' 所在集合的代表元为 '+b+'。';vars={i:index,a:b};
+   }else if(tag==='uquery'){
+    type='判断';text=c?'连通':'不连通';why=c?'两个元素的代表元都是 '+a+'，属于同一集合。':'代表元 '+a+' 和 '+b+' 不同，属于不同集合。';vars={a,b,'ans[i]':c};
+   }else{
+    type='完成';text='剩余 '+a+' 个集合';why='已执行全部 '+ops.length+' 个操作。每个负值对应一个集合，绝对值是集合大小。';
+    vars={sets:a};a=b=-1;action='操作完成';path=[];round={name:'完成',label:'集合统计'};
+   }
+   if(!layout||tag==='umerge'||tag==='ushort')layout=forestLayout(p);
+   depth=Math.max(depth,layout.depth);
+   return {type,label:text,why,vars,round,layout,p,a,b,path,action,index,sets:p.filter(v=>v<0).length};
+  });
+  return {...g,n,depth,total:ops.length,cost:['单次 O(n)','单次 O(log n)','均摊 O(α(n))'][mode]+' · 辅助空间 O(n)'};
+ },
+ render(s,g,animate){
+  $('prSummary').innerHTML='<strong>'+esc(s.action||'初始森林')+'</strong>'+prStat('操作',(s.index+1)+' / '+g.total)+prStat('集合数',s.sets);
+  const cells=row=>s.p.map((v,i)=>[row?v:i,i===s.a?'prHot':i===s.b?'prWarm':v<0?'prOk':'']);
+  $('prBody').innerHTML=forestDiagram(s,g,animate)+prTable([['元素 i',...cells(false)],['双亲 p[i]',...cells(true)]])+
+   prBand(s.tag==='ushort'?'压缩前路径':'查找路径',s.path.join(' → '))+'<div class="ufKey">根的 p[i] = −集合大小<span>合并 <b>0-1</b>　查找 <b>?1</b>　连通 <b>0?1</b></span></div>';
+  const plot=$('prBody').firstChild,el=plot.querySelector('.current');
+  prFollow(plot,'.current');
+  const table=plot.nextSibling,cell=table.querySelector('.prHot');
+  if(cell){
+   const left=table.querySelector('th').offsetWidth;
+   table.scrollLeft=cell.offsetLeft-(table.clientWidth+left-cell.offsetWidth)/2;
+  }
+  if(el&&plot.clientHeight<plot.scrollHeight)plot.scrollTop=el.transform.baseVal[0].matrix.f-plot.clientHeight/2;
+ }
+};
 
 practiceSpecs.huffman={
  key:'huffman',name:'哈夫曼树',english:'Huffman Coding',fields:['权值','待编码文本'],
@@ -6752,7 +7047,7 @@ function showTreeLesson(){
  $('treeRecords').innerHTML=isPractice()||isPaths()||isSearch()||isRB()?roundRecords(lesson.rounds,rows):rows.join('');
  tRecordRows=$('treeRecords').querySelectorAll('.record');
  const countRounds=isPaths()||isSearch()&&['linear','binary'].includes(lesson.mode);
- $('treeTotalSteps').textContent=countRounds?`共 ${lesson.rounds.length-1} 轮 · ${tSteps.length} 步`:`共 ${tSteps.length} 步`;
+ $('treeTotalSteps').textContent=isPractice()&&lesson.spec.key==='unionFind'?`共 ${lesson.total} 轮 · ${tSteps.length} 步`:countRounds?`共 ${lesson.rounds.length-1} 轮 · ${tSteps.length} 步`:`共 ${tSteps.length} 步`;
  $('treeSeek').max=tSteps.length;
  const level=!isRebuild()&&treeMode==='level';
  $('treeCost').innerHTML=isPractice()?'<span>'+esc(lesson.cost)+'</span>':lesson.hash?'<span>低负载均匀散列 <b>O(1)</b></span><span>最坏 <b>'+(lesson.chain?'O(n)':'O(m)')+'</b></span><span>表长 <b>'+lesson.config.m+'</b></span>':isSearch()?'<span>查找时间 <b>'+searchKinds[lesson.mode].cost+'</b></span><span>辅助空间 <b>O(1)</b></span>'+(lesson.mode==='block'?'<span>索引 <b>O(m)</b></span>':''):isPaths()&&lesson.floyd?'<span>邻接矩阵</span><span>时间 <b>O(V³)</b></span><span>辅助空间 <b>O(V²)</b></span>':isMST()&&lesson.kruskal?'<span>并查集</span><span>时间 <b>O(V + E log E)</b></span><span>辅助空间 <b>O(V + log E)</b></span>':isPaths()||isMST()||isGraph()?'<span>邻接矩阵</span><span>时间 <b>O(V²)</b></span><span>辅助空间 <b>O(V)</b></span>':lesson.multi?'<span>树高 <b>O(logₘ n)</b></span><span>时间 <b>O(m logₘ n)</b></span><span>辅助空间 <b>O(1)</b></span>':isRB()?'<span>单次操作 <b>O(log n)</b></span><span>辅助空间 <b>O(1)</b></span>':isStorage()?'<span>建表最坏时间 <b>'+(storageMode==='parent'?'O(n)':'O(n²)')+'</b></span><span>存储空间 <b>O(n)</b></span>':`<span>${isRebuild()?'最坏时间':'时间'} <b>${isRebuild()?'O(n²)':'O(n)'}</b></span><span>辅助空间 <b>${level?'O(w)':'O(h)'}</b></span><span>${level?'队列':'递归栈'}</span>`;
@@ -6988,7 +7283,7 @@ function initTree(){
   reveal(box,box.querySelector('.active'));
  };
  $('treeExplain').onclick=()=>{
-  if(isPractice())return dialog(practiceLesson.name,'<p>'+practiceLesson.spec.explain+'</p><p>参考代码中的 Row 表示整数数组。C 使用数组参数，C++ 使用 std::array 引用。图的邻接矩阵按行存储。</p>');
+  if(isPractice())return dialog(practiceLesson.name,'<p>'+practiceLesson.spec.explain+'</p><p>参考代码中的 Row 表示整数数组。C 使用数组参数，C++ 使用 std::array 引用。'+(practiceLesson.spec.graph?'图的邻接矩阵按行存储。':'')+'</p>');
   if(isSearch())return explainSearch();
   if(isPaths())return explainPaths();
   if(isMST())return explainMST();
