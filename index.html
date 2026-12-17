@@ -1170,28 +1170,12 @@ select+svg{transition:transform .16s ease,color .16s ease}
 /* 堆排序：树与下方顺序存储共用一份快照 */
 :is(#heapModes,#pickModes,#radixModes){margin:0 14px 0 auto}
 #radixModes button{white-space:nowrap}
-#distPanel.msd #msdChart~.distRow{display:none}
-.msd #distIn .inRange b:where(:not(.read,.written,.placed)){border-color:#a7c6f8;background:#eff5ff}
-.msd #distIn .inRange small{color:#2062ce}
-.msd #distMeta .msdStatus{margin-left:auto}
-#msdChart{position:relative;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;max-height:330px;border-top:1px solid #edf0f5}
-.msdTree{position:relative;margin:auto}
-.msdTree svg{position:absolute;left:0;top:0;pointer-events:none}
-.msdTree path{fill:none;stroke:#cbd5e3;stroke-width:1.5}
-.msdTree path.branch{stroke:#6095ee;stroke-width:2}
-.msdBox{position:absolute;display:flex;align-items:center;flex-direction:column;padding:3px 4px 5px;border:1px solid #dce3ed;border-radius:9px;background:#f7f9fc;color:#5c6779}
-.msdBox span{font-size:11px;font-weight:500;line-height:19px;white-space:nowrap}
-.msdBox div{display:flex;gap:3px}
-.msdBox b{min-width:var(--keyWidth);padding:0 3px;text-align:center;border-radius:5px;color:#344158;background:#fff;border:1px solid #e4e9f0;font:600 13px/25px var(--mono)}
-.msdBox.active{background:#ebf3ff;border-color:#7faef8;color:#185ac6}
-.msdBox.receiving{background:#fff6e9;border-color:#efaa56;color:#ab560b}
-.msdBox.fixed{background:#edf9f4;border-color:#b2e5d4;color:#117658}
-.msdBox.fixed b{color:#0a7356;border-color:#c9ede2}
+#distPanel .outside b{color:#9099a8;background:#fafbfc;border-color:#eef0f4}
+#distPanel .outside small{color:#a9b0bd}
+#distPanel .inRange small{font-weight:600;color:#2062ce}
 @media(max-width:750px){
  #radixModes button{padding:0 9px}
  #sortLab:has(#radixModes:not([hidden])) #english{display:none}
- .msd #distMeta .msdStatus{margin-left:0}
- #msdChart{max-height:267px}
 }
 #heapModes button{min-width:82px}
 #pickModes button{min-width:68px}
@@ -1869,7 +1853,6 @@ button.planRow{border-radius:0;min-height:40px;padding:6px 0;color:#374356;font:
    <div id="distPanel" hidden>
     <div id="distMeta"></div>
     <div class="distRow"><div id="distInLabel" class="distLabel"></div><div id="distIn" class="distScroll" tabindex="0" aria-label="输入数组"></div></div>
-    <div id="msdChart" tabindex="0" role="region" aria-label="高位优先分组树" hidden></div>
     <div class="distRow"><div id="distAuxLabel" class="distLabel"></div><div id="distAux" class="distScroll" tabindex="0" aria-label="辅助空间"></div></div>
     <div class="distRow"><div id="distOutLabel" class="distLabel"></div><div id="distOut" class="distScroll" tabindex="0" aria-label="输出数组"></div></div>
    </div>
@@ -2883,7 +2866,7 @@ const msdMeta=['基数排序','Radix Sort','O(nd + rg)','O(n + rd)',true,
  '高位优先法（MSD）从最高位开始，按桶号顺序写回，再递归细分同桶元素。每次只处理当前区间，单元素桶直接就位。队列按入桶顺序收集，保证相等元素的原始顺序。负数统一减去最小值，桶中保留原值。d 是最大键位数，r = 10，g 是实际分组轮数。',
  'O(nd + rg)','O(n + r)'];
 const roundRules={
- radixMSD:'每个待细分区间算一轮。按桶号从小到大递归，单元素桶和已处理到个位的桶直接就位。树中保留各组分配时的顺序，数组 A 展示实际写回结果。',
+ radixMSD:'每个待细分区间算一轮。按桶号从小到大递归，单元素桶和已处理到个位的桶直接就位。每轮只分配当前区间的元素，按桶号依次收集并写回原区间，区间外的元素保持不变。',
  bubbleSort:'从左向右扫描一次算一轮，最大值移到右端。若最后一轮未交换，也会记录这次检查。',
  bubbleBack:'从右向左扫描一次算一轮，最小值移到左端。若最后一轮未交换，也会记录这次检查。',
  quickSort:'每执行一次 Partition 算一轮。按递归调用顺序先处理左段，再处理右段。',
@@ -2946,78 +2929,57 @@ function trace(id,input,language){
    note(type,[],label,why);
    steps.at(-1).dist=dist;
   }
+  // 两种基数排序共用桶快照。只清空本轮写回区间，保留区间外的原下标。
+  function beginDigit(weight,offset,from,to){
+   const order=dist?dist.out:indices(),out=order.slice();
+   out.fill(null,from,to);
+   const unit=digitName[String(weight).length-1];
+   dist={order,out,bins:Array.from({length:10},()=>[]),reads:dist?.reads??0,
+    base:offset,place:weight,unit,lo:from,hi:to};
+   start(unit+(id==='radixMSD'?' · A['+from+'…'+(to-1)+']':' · 分配与收集'));
+  }
   switch(tag){
    case 'msDescend':{
-    // 上一帧可能还在兄弟子树中，按本次递归的区间和位权定位桶。
-    const {nodes}=dist,from=vars['start[d]'],to=vars['start[d+1]'];
-    const child=nodes.findIndex(node=>node.lo===from&&node.place===place);
-    start(digitName[String(place).length-2]+' · A['+from+'…'+(to-1)+']');
-    dist={...dist,active:child,child,original:null};
-    record('递归','进入 '+d+' 号桶','桶内有 '+nodes[child].ids.length+' 个元素，递归处理 A['+from+'…'+(to-1)+'] 的'+digitName[String(place).length-2]+'。');
+    const from=vars['start[d]'],to=vars['start[d+1]'];
+    beginDigit(place/10,dist.base,from,to);
+    record('递归','进入 '+d+' 号桶','桶内有 '+(to-from)+' 个元素，递归处理 A['+from+'…'+(to-1)+'] 的'+dist.unit+'。');
     break;
    }
    case 'msGroup':{
-    const {hi}=vars,unit=digitName[String(place).length-1];
-    if(!dist){
-     const order=indices();
-     dist={nodes:[{ids:order,lo:0,place:place*10,children:[]}],order,reads:0,base};
-    }
-    const active=dist.nodes.findIndex(node=>node.lo===lo&&node.place===place*10);
-    const group=dist.nodes[active],range='A['+lo+'…'+(hi-1)+']';
-    dist={...dist,active,unit,place,lo,hi,child:null,original:null};
-    if(!active)start(unit+' · '+range);
-    record('分组',unit+' · '+range,(active?'进入 '+group.d+' 号桶，只细分当前区间。':(base<0?'将每个值加 '+(-base)+' 得到非负键。':'')+'从最高位开始，不足的高位补 0。')+'本轮按'+unit+'分桶。');
+    // 子区间从递归调用那一步开始，进入函数时沿用同一轮。
+    const root=!dist;
+    if(root)beginDigit(place,base,lo,vars.hi);
+    const hint=root?(base<0?'将每个值加 '+(-base)+' 得到非负键。':'')+'从最高位开始，不足的高位补 0。':'只细分当前区间，其他位置保持不变。';
+    record('分组',dist.unit+' · A['+lo+'…'+(vars.hi-1)+']',hint+'本轮按'+dist.unit+'分桶。');
     break;
    }
-   case 'msPush':{
-    const nodes=dist.nodes.slice(),parent=nodes[dist.active],children=parent.children.slice();
-    const child=children[d]??nodes.length,original=dist.order[i];
-    children[d]=child;
-    nodes[dist.active]={...parent,children};
-    nodes[child]={d,place,children:[],ids:[...(nodes[child]?.ids||[]),original]};
-    dist={...dist,nodes,child,original,reads:dist.reads+1};
-    const v=vars['B[i]'];
-    record('分配',v+' → 桶 '+d,(dist.base<0?'平移键 '+(v-dist.base):'数值 '+v)+' 的'+dist.unit+'为 '+d+'，追加到 '+d+' 号桶的队尾。');
+   case 'digit':
+    beginDigit(place,base,0,n);
+    record('分组',dist.unit+' · 10 个桶',(base<0?'将原值加 '+(-base)+' 得到非负键。':'')+'按'+dist.unit+'从左到右分配，缺少的高位按 0 处理。');
     break;
-   }
-   case 'msWrite':{
-    const nodes=dist.nodes.slice(),parent=nodes[dist.active],child=parent.children[d];
-    const bucket=nodes[child],original=parent.ids[p-dist.lo],order=dist.order.slice();
-    const fixed=place===1||bucket.ids.length===1;
-    if(fixed)settled.add(k-1);
-    nodes[child]={...bucket,lo:bucket.lo??k-1,fixed};
-    order[k-1]=original;
-    dist={...dist,nodes,order,child,original};writes++;
-    record('写入','A['+(k-1)+'] ← '+vars['B[p]'],'从 '+d+' 号桶按入桶顺序写回。'+
-     (place===1?'已处理到个位，该元素就位。':fixed?'桶内只有一个元素，已就位。':'同桶元素的高位相同，稍后继续比较低位。'));
-    break;
-   }
-   case 'msSplit':{
-    const {nodes,active}=dist;
-    const next=nodes[active].children.filter(id=>!nodes[id].fixed);
-    dist={...dist,child:null,original:null};
-    record(next.length?'分组':'就位',next.length?'细分 '+next.length+' 个桶':'本组有序',
-     place===1?'个位已处理，组内元素全部就位。':next.length?'按桶号依次进入 '+next.map(id=>nodes[id].d).join('、')+' 号桶，处理'+digitName[String(place).length-2]+'。':'每个非空桶都只有一个元素，无需继续分组。');
-    break;
-   }
-   case 'digit':{
-    const unit=digitName[rounds.length];
-    start(unit+' · 分配与收集');
-    dist={unit,place,base,order:dist?dist.out:indices(),out:empty(),bins:Array.from({length:10},()=>[]),reads:dist?.reads??0};
-    record('分组',unit+' · 10 个桶',(base<0?'将原值加 '+(-base)+' 得到非负键。':'')+'按'+unit+'从左到右分配，缺少的高位按 0 处理。');
-    break;
-   }
-   case 'enqueue':{
+   case 'msPush':case 'enqueue':{
     const bins=dist.bins.slice(),value=vars['B[i]'];
     bins[d]=[...bins[d],i];
     dist={...dist,bins,reads:dist.reads+1};
-    record('分配',value+' → 桶 '+d,(base<0?'平移后的键 '+(value-base):'数值 '+value)+' 的'+dist.unit+'为 '+d+'，放入队尾，保持同桶顺序。');
+    record('分配',value+' → 桶 '+d,(dist.base<0?'平移后的键 '+(value-dist.base):'数值 '+value)+' 的'+dist.unit+'为 '+d+'，放入队尾，保持同桶顺序。');
     break;
    }
-   case 'collect':{
+   case 'msWrite':case 'collect':{
     const out=dist.out.slice();out[k-1]=dist.order[p];
     dist={...dist,out};writes++;
-    record('写入','A['+(k-1)+'] ← '+vars['B[p]'],'按桶号从小到大收集，从桶 '+d+' 的队首取出。'+(k===n?'本轮收集完毕。':''));
+    let why=k===n?'本轮收集完毕。':'';
+    if(tag==='msWrite'){
+     const single=dist.bins[d].length===1;
+     if(place===1||single)settled.add(k-1);
+     why=place===1?'已处理到个位，该元素就位。':single?'桶内只有一个元素，已就位。':'同桶元素的高位相同，稍后继续比较低位。';
+    }
+    record('写入','A['+(k-1)+'] ← '+vars['B[p]'],'从 '+d+' 号桶按入桶顺序写回。'+why);
+    break;
+   }
+   case 'msSplit':{
+    const next=dist.bins.flatMap((q,bucket)=>place>1&&q.length>1?[bucket]:[]);
+    record(next.length?'分组':'就位',next.length?'细分 '+next.length+' 个桶':'本组有序',
+     place===1?'个位已处理，组内元素全部就位。':next.length?'按桶号依次进入 '+next.join('、')+' 号桶，处理'+digitName[String(place).length-2]+'。':'每个非空桶都只有一个元素，无需继续分组。');
     break;
    }
    case 'histogram':
@@ -3707,85 +3669,6 @@ function radixDigits(x,place){
  const digit='<mark>'+text[at]+'</mark>';
  return text.slice(0,at)+(raw.length<len?'<em>'+digit+'</em>':digit)+text.slice(at+1);
 }
-function drawMSD(s,snap){
- const {nodes,order,active,child,original,base,lo,hi,unit}=s.dist;
- const done=s.tag==='complete',push=s.tag==='msPush',write=s.tag==='msWrite';
- const at=push?s.vars.i:write?s.vars.k-1:null;
- const from=s.vars['start[d]']??lo,to=s.vars['start[d+1]']??hi;
- const compact=$('viewport').clientWidth<600;
- const width=Math.max(...input.map(x=>String(x).length));
- const placed=new Set(s.settled);
- $('distMeta').innerHTML='<strong>'+(done?'排序完成':s.tag==='msDescend'?'进入子组':unit+'分组')+'</strong><b>'+(done?'全部区间':'A['+from+'…'+(to-1)+']')+'</b>'+
-  (base<0?'<span>键 = 原值 + '+(-base)+'</span>':'')+
-  '<span class="msdStatus">已就位 '+placed.size+' / '+input.length+'</span>';
- $('distInLabel').textContent='数组 A';
- const row=$('distIn');
- $('distPanel').style.setProperty('--cell',Math.max(compact?28:40,width*(compact?8:9)+10)+'px');
- row.innerHTML=order.map((id,x)=>{
-  const kind=x===at?(push?'read':'written'):placed.has(x)?'placed':'';
-  const range=!done&&x>=from&&x<to;
-  const highlight=range&&base===0&&(s.tag==='msGroup'||push);
-  const value=highlight?radixDigits(input[id],s.dist.place):input[id];
-  return '<div class="distItem'+(range?' inRange':'')+'" title="原下标 '+id+'"><b class="'+kind+'">'+value+'</b><small>'+x+'</small></div>';
- }).join('');
- const chart=$('msdChart');
- // 只根据本步已出现的桶排版。树节点中的原始下标在写回时保持不变。
- const keyWidth=Math.max(30,width*8+10),gap=compact?8:10,pitch=compact?80:88;
- const layout=[];
- let height=0;
- function measureGroup(id,level){
-  const group=nodes[id],children=group.children.filter(x=>x!=null);
-  const box=Math.max(group.place>=100000?80:66,10+group.ids.length*(keyWidth+3)-3);
-  const span=children.reduce((w,c)=>w+measureGroup(c,level+1)+gap,0)-gap;
-  const top=12+level*pitch;
-  height=Math.max(height,top+64);
-  layout[id]={box,children,span,top,width:Math.max(box,span)};
-  return layout[id].width;
- }
- const w=Math.max(chart.clientWidth,measureGroup(0,0)+8);
- const paths=[],boxes=[];
- function drawGroup(id,center){
-  const {box,children,span,top}=layout[id],group=nodes[id];
-  const current=!done&&id===active,hit=!done&&id===child;
-  const kind=current?'active':hit&&push?'receiving':group.fixed?'fixed':'';
-  const title=id===0?'初始序列':digitName[String(group.place).length-1]+' · 桶 '+group.d;
-  const body=group.ids.map(index=>{
-   const light=index===original&&((current&&push)||(hit&&write))?'read':index===original&&hit&&push?'written':'';
-   const hint='原下标 '+index+(base<0?'，键 '+(input[index]-base):'');
-   return '<b title="'+hint+'" class="'+light+'">'+input[index]+'</b>';
-  }).join('');
-  boxes.push('<div class="msdBox '+kind+'" data-group="'+id+'" style="left:'+(center-box/2)+'px;top:'+top+'px;width:'+box+'px"><span>'+title+'</span><div>'+body+'</div></div>');
-  let left=center-span/2;
-  for(const c of children){
-   const x=left+layout[c].width/2,y=layout[c].top,mid=(top+56+y)/2;
-   const lit=!done&&(c===active||c===child);
-   paths.push('<path class="'+(lit?'branch':'')+'" d="M'+center+' '+(top+55)+' V'+mid+' H'+x+' V'+y+'"/>');
-   drawGroup(c,x);
-   left+=layout[c].width+gap;
-  }
- }
- drawGroup(0,w/2);
- const h=Math.max(height,76+pitch);
- chart.innerHTML='<div class="msdTree" style="--keyWidth:'+keyWidth+'px;width:'+w+'px;height:'+h+'px"><svg width="'+w+'" height="'+h+'" aria-hidden="true">'+paths.join('')+'</svg>'+boxes.join('')+'</div>';
- if(!pos||done){
-  chart.scrollTop=row.scrollLeft=0;
-  chart.scrollLeft=done?0:Math.max(0,(w-layout[0].box)/2-6);
-  return;
- }
- const target=chart.querySelector('[data-group="'+(child??active)+'"]');
- const focus=target.offsetWidth<=chart.clientWidth?target:target.querySelector('.read,.written')||target.querySelector('b');
- function follow(box,el){
-  const bounds=box.getBoundingClientRect(),r=el.getBoundingClientRect();
-  if(r.left<bounds.left||r.right>bounds.right)box.scrollLeft+=(r.left+r.right-bounds.left-bounds.right)/2;
-  if(r.top<bounds.top||r.bottom>bounds.bottom)box.scrollTop+=(r.top+r.bottom-bounds.top-bounds.bottom)/2;
- }
- follow(row,row.children[at??from]);
- follow(chart,focus);
- if(!snap&&!rbReduce.matches&&(push||write)){
-  const el=push?target.querySelector('.written'):row.children[at].firstChild;
-  el.animate([{transform:'translateY(-5px)',opacity:.55},{transform:'none',opacity:1}],{duration:220,easing:'ease-out'});
- }
-}
 function drawCountingTables(s,cell){
  const {i,d,p}=s.vars,{counts,lo,order,out}=s.dist;
  const done=s.tag==='complete',back=s.tag==='copyBack',put=s.tag==='deposit',add=s.tag==='accumulate';
@@ -3827,10 +3710,11 @@ function drawCountingTables(s,cell){
 }
 function drawDistribution(s){
  const radix=algo==='radixSort',done=s.tag==='complete',state=s.dist;
- const {i,d,p,k}=s.vars,{order,out,base,unit,place,bins,lo,counts}=state;
- const collecting=s.tag==='collect';
+ const {i,d,p,k}=s.vars,{order,out,base,unit,place,bins,lo,hi,counts}=state;
+ const msd=radix&&highFirst,partial=msd&&!done&&(lo>0||hi<input.length);
+ const collecting=s.tag==='collect'||s.tag==='msWrite',split=s.tag==='msSplit';
  const shifted=radix&&base<0;
- const phase=radix?(collecting?'按桶收集':'按位分配'):rounds[s.round-1].label;
+ const phase=radix?(split?'本轮收集完毕':collecting?'按桶收集':'按位分配'):rounds[s.round-1].label;
  const width=Math.max(...input.map(v=>String(v).length));
  const compact=$('viewport').clientWidth<600;
  const cell=Math.max(compact?(radix?25:21):40,width*(compact?7.5:9)+(compact?5:14));
@@ -3838,33 +3722,41 @@ function drawDistribution(s){
  $('distAux').classList.toggle('buckets',radix);
  $('distPanel').classList.toggle('countTables',!radix);
  $('distPanel').style.setProperty('--cell',cell+'px');
- $('distMeta').innerHTML='<strong>'+(done?'排序完成':phase)+'</strong>'+
-  (radix?'<b>'+unit+'</b><span>'+(shifted?'键 = 原值 + '+(-base):'十进制 · 低位优先')+'</span>':
-   '<b>['+lo+', '+(lo+counts.length-1)+']</b><span>下标 d = 值'+(lo<0?' + '+(-lo):lo?' − '+lo:'')+'</span>')+
-  '<span>'+(done||radix&&collecting||!radix&&s.round>=3?'已放置 '+out.filter(v=>v!==null).length+' / '+input.length:radix?'同桶先进先出':'共 '+counts.length+' 个计数单元')+'</span>';
- if(!radix)return drawCountingTables(s,cell);
+ const meta=$('distMeta');
+ if(!radix){
+  meta.innerHTML='<strong>'+(done?'排序完成':phase)+'</strong><b>['+lo+', '+(lo+counts.length-1)+']</b><span>下标 d = 值'+(lo<0?' + '+(-lo):lo?' − '+lo:'')+'</span>'+
+   '<span>'+(done||s.round>=3?'已放置 '+out.filter(v=>v!==null).length+' / '+input.length:'共 '+counts.length+' 个计数单元')+'</span>';
+  return drawCountingTables(s,cell);
+ }
+ const status=done?'已放置 '+input.length+' / '+input.length:
+  collecting||split?'已放置 '+(split?hi-lo:k-lo)+' / '+(hi-lo):'同桶先进先出';
+ meta.innerHTML='<strong>'+(done?'排序完成':phase)+'</strong><b>'+unit+'</b>'+
+  '<span>十进制 · '+(msd?'高位优先':'低位优先')+'</span>'+
+  (partial?'<b>区间 A['+lo+'…'+(hi-1)+']</b>':'')+
+  (shifted?'<span>键 = 原值 + '+(-base)+'</span>':'')+'<span>'+status+'</span>';
  // 只在行内跟随当前单元，保留页面及其余行的滚动位置。
  function show(id,html,selector){
   const row=$(id);
   row.innerHTML=html;
   const focus=selector&&row.querySelector(selector);
-  if(!focus){if(!pos||done||s.tag==='digit'){row.scrollLeft=0;row.scrollTop=0}return}
+  if(!focus){if(!pos||done||s.tag==='digit'||s.tag==='msDescend'||s.tag==='msGroup'){row.scrollLeft=0;row.scrollTop=0}return}
   const r=focus.getBoundingClientRect(),box=row.getBoundingClientRect();
   if(r.left<box.left||r.right>box.right)row.scrollLeft+=r.left-box.left-(box.width-r.width)/2;
   if(r.bottom>box.bottom||r.top<box.top+28)row.scrollTop+=r.top-box.top-36;
  }
  function item(original,index,kind,source){
-  const empty=original===null;
-  const text=empty?'·':source&&!shifted&&!done?radixDigits(input[original],place):input[original];
+  const empty=original===null,inRange=index>=lo&&index<hi;
+  const text=empty?'·':source&&inRange&&!shifted&&!done?radixDigits(input[original],place):input[original];
   const hint=empty?'等待写入':'原下标 '+original+(shifted?'，键 '+(input[original]-base):'');
-  return '<div class="distItem" title="'+hint+'"><b class="'+(empty?'blank':kind)+'">'+text+'</b><small>'+index+'</small></div>';
+  const scope=partial?(inRange?' inRange':' outside'):'';
+  return '<div class="distItem'+scope+'" title="'+hint+'"><b class="'+(empty?'blank':kind)+'">'+text+'</b><small>'+index+'</small></div>';
  }
  const read=collecting?p:i;
  $('distInLabel').textContent='本轮输入';
- show('distIn',order.map((original,x)=>item(original,x,x===read?'read':'',true)).join(''),'.read');
+ show('distIn',order.map((original,x)=>item(original,x,x===read?'read':'',true)).join(''),read!=null?'.read':'.inRange');
  $('distAuxLabel').innerHTML='数位桶<small>0 – 9</small>';
  show('distAux',bins.map((queue,bucket)=>{
-  const active=d===bucket;
+  const active=read!=null&&d===bucket;
   const entries=queue.map(x=>{
    const original=order[x],hit=active&&x===read;
    const kind=hit?'written':out.includes(original)?'past':'';
@@ -3873,11 +3765,10 @@ function drawDistribution(s){
   return '<div class="distBucket '+(active?(collecting?'taking':'active'):'')+'"><strong>'+bucket+'</strong>'+entries+'</div>';
  }).join(''),'.written');
  $('distOutLabel').textContent='收集结果';
- show('distOut',out.map((original,x)=>item(original,x,collecting&&x===k-1?'written':'placed',false)).join(''),'.written');
+ show('distOut',out.map((original,x)=>item(original,x,collecting&&x===k-1?'written':'placed',false)).join(''),collecting?'.written':'.inRange');
 }
 function renderPlot(s,snap,old){
  clearHeapMotion();
- if(s.dist?.nodes)return drawMSD(s,snap);
  if(s.dist)return drawDistribution(s);
  if(algo==='mergeSort')return drawMerge(s,snap,old);
  const heap=algo==='heapSort';
@@ -4029,18 +3920,14 @@ function prepare(){
  $('radixModes').hidden=algo!=='radixSort';
  $('radixLSD').setAttribute('aria-pressed',String(!highFirst));
  $('radixMSD').setAttribute('aria-pressed',String(highFirst));
- $('msdChart').hidden=!msd;
- $('distPanel').classList.toggle('msd',msd);
  $('distPanel').classList.remove('countTables');
- if(msd)$('distAux').classList.remove('buckets');
- else $('msdChart').replaceChildren();
  $('cmpLabel').textContent=dist?(algo==='radixSort'?'入桶':'计数'):'比较';
  $('readLegend').textContent=dist?'读取':'比较中';
  $('sortLab').classList.toggle('merge',merge);
  $('mergeMeta').hidden=$('mergeTree').hidden=!merge;
  $('plot').hidden=merge||dist;
  $('writeLegend').textContent=merge||dist?'写入':'交换 / 写入';
- $('sortedLegend').textContent=merge?'段内有序':dist&&!msd?'已放置':'已就位';
+ $('sortedLegend').textContent=merge?'段内有序':dist?'已放置':'已就位';
  if(merge||dist)$('insertionGuide').hidden=$('quickRanges').hidden=$('insertionRanges').hidden=true;
  if(!merge&&mergeView){mergeView=null;$('mergeTree').replaceChildren()}
  $('sortLab').classList.toggle('heap',algo==='heapSort');
@@ -4064,7 +3951,7 @@ function prepare(){
  dirty=false;message();$('edit').hidden=false;$('apply').hidden=true;
  ({steps,rounds,code,coreLines}=trace(variant(),input,language));
  $('plot').innerHTML=merge||dist?'':input.map((_,i)=>`<div class="col"><div class="bar"><b></b></div><small>${i+baseOf(algo)}</small></div>`).join('');
- $('viewport').setAttribute('aria-label',msd?'高位优先分组树与数组 A，数组下标从 0 开始':algo==='countingSort'?'计数排序表格，列标题为下标或数值':dist?'整数排序过程，数组下标从 0 开始':merge?'二路归并树，向下分割、向上归并，下标从 0 开始':'数组可视化，数字下方为从 '+baseOf(algo)+' 开始的下标');
+ $('viewport').setAttribute('aria-label',msd?'高位优先，本轮输入、数位桶和收集结果，数组下标从 0 开始':algo==='countingSort'?'计数排序表格，列标题为下标或数值':dist?'整数排序过程，数组下标从 0 开始':merge?'二路归并树，向下分割、向上归并，下标从 0 开始':'数组可视化，数字下方为从 '+baseOf(algo)+' 开始的下标');
  $('viewport').scrollLeft=0;measure();
  $('totalSteps').textContent=`共 ${rounds.length} 轮 · ${steps.length} 步`;
  $('roundSelect').innerHTML=rounds.map((r,i)=>`<option value="${i+1}"><span>第 ${i+1} 轮</span> <span>${esc(r.label)}</span></option>`).join('');
@@ -4280,7 +4167,7 @@ document.addEventListener('keydown',e=>{
   else if(Object.hasOwn(keys,e.key)){e.preventDefault();$(keys[e.key]).click()}
   return;
  }
- if((e.target.closest('.distScroll,#msdChart')||e.target.id==='heapStage'||(e.target.id==='viewport'&&algo==='mergeSort'))&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+ if((e.target.closest('.distScroll')||e.target.id==='heapStage'||(e.target.id==='viewport'&&algo==='mergeSort'))&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
  const act={ArrowLeft:()=>jump(pos-1),ArrowRight:()=>jump(pos+1),Home:()=>jump(0),End:()=>jump(steps.length-1),' ':play}[e.key];
  if(act){e.preventDefault();act()}
 });

@@ -194,7 +194,7 @@ def check_page():
     require(markup.nav_groups == dict.fromkeys(groups, "true"), "check sidebar disclosure controls")
     for control in (*groups, "sharedStackSide", "linearTools", "linearValue", "linearIndex", "linearButtons", "pickModes", "pickMax", "pickMin", "candidateLegend", "insertionSentinel", "sentinelValue",
                     "insertionGuide", "insertionRanges", "adjustedBounds", "pendingBounds", "editor", "plot", "narration", "play", "prev", "next",
-                    "radixModes", "radixLSD", "radixMSD", "msdChart", "externalDownload", "mergeFan", "distPanel", "distMeta", "distIn", "distAux", "distOut", "cmpLabel",
+                    "radixModes", "radixLSD", "radixMSD", "distInLabel", "distAuxLabel", "distOutLabel", "externalDownload", "mergeFan", "distPanel", "distMeta", "distIn", "distAux", "distOut", "cmpLabel",
                     "mergeTree", "mergeMeta", "mergePhase", "mergeBounds", "mergeRead",
                     "records", "source", "watch", "copy", "download", "gamePage", "slots"):
         require(markup.ids.count(control) == 1, f"missing or duplicate #{control}")
