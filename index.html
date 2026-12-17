@@ -31,6 +31,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 #githubStar:hover{background:#f1f2f4;border-color:#d2d5da}
 #githubStar:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 #githubStar:is(:hover,:focus-visible) .ico:first-child{fill:#ffdb78;stroke:#995f0b}
+#siteVisits{display:flex;align-items:center;gap:9px;flex:none;margin:-4px 0 10px;padding:0 12px;height:24px;color:var(--sub);font-size:13px;white-space:nowrap}
+#siteVisits .ico{width:17px;height:17px}
+#visitCount{margin-left:auto;min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
+#visitCount img{display:block;height:20px;max-width:100%;border-radius:6px}
 .navgroup{margin-bottom:23px}
 .group-title{font-size:12px;font-weight:500;color:#86878b;margin:0 0 9px 12px}
 button.group-title{width:100%;height:34px;justify-content:space-between;margin:0 0 4px;padding:0 12px;color:#707177}
@@ -1710,6 +1714,9 @@ button.planRow{border-radius:0;min-height:40px;padding:6px 0;color:#374356;font:
 <aside id="sidebar">
  <div class="logo"><span class="mark"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 19V12M11 21V6M17 18V9M23 15V5" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></span>算法实验室<button class="plain" id="collapse" title="收起侧栏" aria-label="收起侧栏"><i data-ico="panel"></i></button></div>
  <a id="githubStar" href="https://github.com/2021hunter/algorithm-lab" target="_blank" rel="noopener noreferrer" title="在新标签页打开 GitHub 仓库"><i data-ico="star"></i>GitHub Star<i data-ico="outbound"></i></a>
+ <div id="siteVisits" hidden title="全站累计浏览量，打开或刷新计一次，切换算法不重复计数">
+  <i data-ico="visits"></i>累计访问<span id="visitCount">—</span>
+ </div>
  <div class="navgroup"><button type="button" class="group-title" aria-expanded="true" aria-controls="algoNav"><span>排序算法</span><i data-ico="down"></i></button><nav id="algoNav" aria-label="排序算法"></nav></div>
  <div class="navgroup"><button type="button" class="group-title" aria-expanded="true" aria-controls="externalNav"><span>外部排序</span><i data-ico="down"></i></button><nav id="externalNav" aria-label="外部排序">
   <button class="navitem" id="externalLink" data-practice="external"><i data-ico="replacement"></i>置换选择</button>
@@ -3111,6 +3118,7 @@ const $ = id => document.getElementById(id);
 const icons={
  star:'M12 2.5l2.97 6.1 6.78.96-4.91 4.76 1.16 6.72-6-3.19-6 3.19 1.16-6.72-4.91-4.76 6.78-.96z',
  outbound:'M6 18 18 6M7 6h11v11',
+ visits:'M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
  fit:'M3 5v14M21 5v14M6 12h12M9 9l-3 3 3 3M15 9l3 3-3 3',
  zoom:'M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5',panel:'M4 3.5h16a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1M9 4v16',
  bubbleSort:'M11 15.5a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0 M21 8a5 5 0 1 1-10 0 5 5 0 0 1 10 0M20 18.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0',
@@ -9662,6 +9670,24 @@ function openTree(linkId){
  }else setTreePanel(location.hash==='#rebuild'||$('tabRebuild').getAttribute('aria-pressed')==='true');
 }
 for(const link of lessonLinks)link.onclick=()=>openTree(link.id);
+
+// 每份正式站文档只请求一次计数图片，所有算法共用固定地址。
+if(location.origin==='https://2021hunter.github.io' &&
+   ['/algorithm-lab/','/algorithm-lab/index.html'].includes(location.pathname)){
+ $('siteVisits').hidden=false;
+ function countPageView(){
+  const badge=new Image();
+  badge.alt='全站累计浏览量（PV）';
+  badge.referrerPolicy='no-referrer';
+  badge.fetchPriority='low';
+  badge.onload=()=>$('visitCount').replaceChildren(badge);
+  badge.onerror=()=>$('visitCount').title='访问统计暂不可用';
+  badge.src='https://hits.sh/2021hunter.github.io/algorithm-lab.svg?style=flat-square&label=PV&color=eaeaec&labelColor=eaeaec';
+ }
+ if(document.prerendering)document.addEventListener('prerenderingchange',countPageView,{once:true});
+ else window.addEventListener('load',countPageView,{once:true});
+}
+
 const openSearch=initSearch();
 prepare();
 initTree();
