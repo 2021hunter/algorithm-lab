@@ -10,7 +10,11 @@
 
 排序、查找、栈、串、树与图的「参考代码」右上角都可以切换 C 和 C++。放大代码后也能切换，当前步骤和高亮保持同步。树与图的两种语言共用同一组演示步骤，复制时只取所选语言的核心函数。完整的 [树与图 C++17 示例](tree-graph-algorithms.cpp) 可单独编译运行。
 
-## 栈的应用
+## 线性结构
+
+- [单链表操作](https://2021hunter.github.io/algorithm-lab/#linkedList) 按位插删、按值查找、按位取值和反转，观察指针如何改接。
+- [循环队列](https://2021hunter.github.io/algorithm-lab/#queue) 可修改数组长度，演示入队、出队、读队头、判空、判满和回绕。
+- [后缀表达式求值](https://2021hunter.github.io/algorithm-lab/#evaluate) 输入 `12 3 4 + * 5 -`，观察两个操作数如何出栈，最后得到 79。
 
 - [括号匹配](https://2021hunter.github.io/algorithm-lab/#brackets) 输入 `([)]`，观察为什么当前右括号不能跳过栈顶。
 - [中缀转后缀](https://2021hunter.github.io/algorithm-lab/#postfix) 输入 `12*(3+4)-5`，跟踪运算符栈，核对输出 `12 3 4 + * 5 -`。

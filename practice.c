@@ -682,7 +682,187 @@ int ToPostfix(const Row a, int n, Row stack, Row out) {
 }
 // @end
 
+// @core evaluate
+// op[i] 为 0 表示整数，其余项为运算符。
+int EvalPostfix(const Row value, const Row op, int n, Row stack) {
+  int top = -1;
+  for (int i = 0; i < n; ++i) {
+    int c = op[i];
+    STEP(eread,i,top,0,0);
+    if (!c) {
+      stack[++top] = value[i];
+      STEP(epush,i,top,0,0);
+      continue;
+    }
+    if (top < 1) {
+      STEP(eshort,i,top,0,0);
+      return 0;
+    }
+    int b = stack[top--];
+    STEP(eright,i,top,0,b);
+    long long a = stack[top--];
+    STEP(eleft,i,top,a,b);
+    if (c == '/' && b == 0) {
+      STEP(ezero,i,top,a,b);
+      return 0;
+    }
+    long long z = c == '+' ? a+b : c == '-' ? a-b :
+                  c == '*' ? a*b : a/b;
+    if (z < -2147483648LL || z > 2147483647LL) {
+      STEP(eoverflow,i,top,a,b);
+      return 0;
+    }
+    stack[++top] = (int)z;
+    STEP(eresult,i,top,a,b);
+  }
+  STEP(eend,n,top,0,0);
+  return top == 0;
+}
+// @end
+
+// @core queue
+// 操作 1 入队，2 出队，3 读队头。预留一个空位。
+int CircularQueue(int m, const Row op, const Row value, int n, Row data, Row taken) {
+  int front = 0, rear = 0;
+  for (int i = 0; i < n; ++i) {
+    STEP(qbegin,i,front,rear,0);
+    if (op[i] == 1) {
+      if ((rear + 1) % m == front) {
+        STEP(qfull,i,front,rear,0);
+        continue;
+      }
+      data[rear] = value[i];
+      STEP(qwrite,i,front,rear,value[i]);
+      rear = (rear + 1) % m;
+      STEP(qrear,i,front,rear,value[i]);
+    } else {
+      if (front == rear) {
+        STEP(qempty,i,front,rear,0);
+        continue;
+      }
+      taken[i] = data[front];
+      STEP(qread,i,front,rear,taken[i]);
+      if (op[i] == 2) {
+        front = (front + 1) % m;
+        STEP(qfront,i,front,rear,taken[i]);
+      }
+    }
+  }
+  STEP(qend,n,front,rear,0);
+  return (rear - front + m) % m;
+}
+// @end
+
+typedef struct LinkNode {
+  int data;
+  struct LinkNode *next;
+} LinkNode;
+
+#ifdef __wasm__
+static int nodeIndex(LinkNode *base, LinkNode *p) {
+  return p ? (int)(p-base) : -1;
+}
+static void captureList(LinkNode *pool, int used, int len) {
+  r[7][0]=used;
+  r[7][1]=len;
+  for (int i=0; i<used; ++i) {
+    r[4][i]=pool[i].data;
+    r[5][i]=nodeIndex(pool,pool[i].next);
+  }
+}
+#define LINK(tag,i,p,q,t) do { \
+  captureList(pool,used,len); \
+  STEP(tag,i,nodeIndex(pool,p),nodeIndex(pool,q),nodeIndex(pool,t)); \
+} while (0)
+#else
+#define LINK(tag,i,p,q,t) ((void)0)
+#endif
+
+// @core linkedList
+// 头结点不计入位序，pool 为本次演示预留的结点池。
+int ListOps(LinkNode *pool, int used, const Row op,
+            const Row pos, const Row value, int n) {
+  LinkNode *head = pool;
+  int len = used - 1;
+  for (int i = 0; i < n; ++i) {
+    LinkNode *p = head, *q = 0;
+    LINK(nbegin,i,p,0,0);
+    if (op[i] == 5) {
+      p = head->next;
+      head->next = 0;
+      LINK(nsplit,i,p,0,p);
+      while (p) {
+        q = p->next;
+        LINK(nsave,i,p,q,p);
+        p->next = head->next;
+        LINK(nturn,i,p,q,q);
+        head->next = p;
+        LINK(nprepend,i,p,q,q);
+        p = q;
+      }
+      LINK(nreverse,i,0,0,0);
+      continue;
+    }
+    if (op[i] == 3) {
+      p = head->next;
+      while (p && p->data != value[i]) {
+        LINK(nscan,i,p,0,0);
+        p = p->next;
+      }
+      if (p) {
+        LINK(nhit,i,p,0,0);
+        continue;
+      }
+      LINK(nmiss,i,0,0,0);
+      continue;
+    }
+    int k = pos[i];
+    if (k < 1 || k > len + (op[i] == 1)) {
+      LINK(nbad,i,0,0,0);
+      continue;
+    }
+    for (int j = 1; j < k; ++j) {
+      p = p->next;
+      LINK(nmove,i,p,0,0);
+    }
+    if (op[i] == 1) {
+      q = &pool[used++];
+      q->data = value[i];
+      q->next = p->next;
+      LINK(nprepare,i,p,q,0);
+      p->next = q;
+      ++len;
+      LINK(ninsert,i,p,q,0);
+    } else {
+      q = p->next;
+      LINK(ntarget,i,p,q,0);
+      if (op[i] == 2) {
+        p->next = q->next;
+        --len;
+        LINK(ndelete,i,p,q,0);
+      }
+    }
+  }
+  LINK(nend,n,0,0,0);
+  return len;
+}
+// @end
+
 int run(int id, int n, int m, int mode) {
+  if (id == 11 && n >= 1 && n <= 64 && m >= 0 && m <= 16) {
+    LinkNode pool[81];
+    for (int i=0; i<=m; ++i) {
+      pool[i].data = i ? r[3][i-1] : 0;
+      pool[i].next = i<m ? &pool[i+1] : 0;
+    }
+    int len=ListOps(pool,m+1,r[0],r[1],r[2],n);
+    int j=0;
+    for (LinkNode *p=pool->next; p && j<80; p=p->next) r[6][j++]=p->data;
+    return j==len ? len : -1;
+  }
+  if (id == 10 && n > 0 && n <= 64 && m >= 2 && m <= 10)
+    return CircularQueue(m,r[0],r[1],n,r[2],r[4]);
+  if (id == 9 && n >= 1 && n <= 64) return EvalPostfix(r[0],r[1],n,r[2]);
   if (id == 7 && n >= 1 && n <= 64) return MatchBrackets(r[0],n,r[1]);
   if (id == 8 && n >= 1 && n <= 64) return ToPostfix(r[0],n,r[1],r[2]);
   if (id == 6 && n >= 2 && n <= 64 && m >= 2 && m <= 8 && m <= n && mode >= 0 && mode <= 3) {
@@ -935,7 +1115,68 @@ static void checkStacks(void) {
   }
 }
 
+static void check_evaluate(void) {
+  clearRows();
+  r[0][0]=15; r[0][1]=4; r[1][2]='-';
+  r[0][3]=-3; r[1][4]='/';
+  assert(run(9,5,0,0)==1 && r[2][0]==-3);
+  assert(run(9,2,0,0)==0);
+  r[0][3]=0; assert(run(9,5,0,0)==0);
+  r[0][0]=(-2147483647-1); r[0][1]=-1; r[1][2]='/';
+  assert(run(9,3,0,0)==0);
+  r[1][2]='*'; assert(run(9,3,0,0)==0);
+  r[1][0]='+'; assert(run(9,1,0,0)==0);
+  clearRows();
+}
+
+static void check_queue(void) {
+  clearRows();
+  for (int m=2; m<=10; ++m) {
+    for (int mask=0; mask<1024; ++mask) {
+      int len=0, start=0;
+      for (int i=0; i<10; ++i) {
+        int put=(mask>>i)&1;
+        r[0][i]=put?1:2; r[1][i]=i-5;
+        if (put && len<m-1) r[3][len++]=i-5;
+        if (!put && len) {
+          --len;
+          for(int j=0;j<len;++j) r[3][j]=r[3][j+1];
+          ++start;
+        }
+      }
+      r[0][10]=3;
+      assert(run(10,11,m,0)==len);
+      if (len) assert(r[4][10]==r[3][0]);
+      for(int j=0;j<len;++j) assert(r[2][(start+j)%m]==r[3][j]);
+    }
+  }
+  assert(run(10,11,1,0)==-1);
+  clearRows();
+}
+
+static void check_linkedList(void) {
+  clearRows();
+  for (int m=0; m<=16; ++m) for (int k=1; k<=m+1; ++k) {
+    for(int i=0;i<m;++i) r[3][i]=i;
+    r[0][0]=1; r[1][0]=k; r[2][0]=-7;
+    assert(run(11,1,m,0)==m+1 && r[6][k-1]==-7);
+    r[0][1]=3; r[2][1]=-7;
+    r[0][2]=4; r[1][2]=k;
+    r[0][3]=2; r[1][3]=k;
+    r[0][4]=5;
+    r[0][5]=2; r[1][5]=m+1;
+    assert(run(11,6,m,0)==m);
+    for(int i=0;i<m;++i) assert(r[6][i]==m-1-i);
+  }
+  for(int i=0;i<64;++i){ r[0][i]=1; r[1][i]=1; r[2][i]=i; }
+  assert(run(11,64,16,0)==80 && r[6][0]==63);
+  clearRows();
+}
+
 int main(void) {
+  check_linkedList();
+  check_queue();
+  check_evaluate();
   checkStacks();
   checkMergePlans();
   checkExternal();
@@ -1013,7 +1254,7 @@ int main(void) {
     }
     assert(run(3,5,0,0)==best && r[7][0]==paths);
   }
-  puts("OK: brackets, postfix, huff, kmp, topo, critical, threaded, unionFind, replacement, loser tree, optimal merge and multi-pass");
+  puts("OK: linkedList, queue, evaluate, brackets, postfix, huff, kmp, topo, critical, threaded, unionFind, replacement, loser tree, optimal merge and multi-pass");
   return 0;
 }
 #endif

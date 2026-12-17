@@ -146,25 +146,25 @@ def check_page():
     embedded = json.loads(re.search(r"^const practiceCodes=(.+);$", page, re.M)[1])
     binary = json.loads(re.search(r"^const practiceBinary=(.+);$", page, re.M)[1])
     require(base64.b64decode(binary, validate=True).startswith(b"\0asm\1\0\0\0"), "practice module header")
-    require(embedded == views and set(views) == {"huffman", "bf", "kmp", "topo", "topoDFS", "critical", "threaded", "unionFind", "replacement", "loserTree", "optimalMerge", "multiPass", "brackets", "postfix"},
+    require(embedded == views and set(views) == {"huffman", "bf", "kmp", "topo", "topoDFS", "critical", "threaded", "unionFind", "replacement", "loserTree", "optimalMerge", "multiPass", "evaluate", "queue", "linkedList", "brackets", "postfix"},
             "rebuild using scripts/build_practice.py")
     for key, view in views.items():
         for lang in ("code", "cpp"):
             source = view[lang].splitlines()
-            require(not any(t in view[lang] for t in ("STEP(", "#include", "main(")), key)
+            require(not any(t in view[lang] for t in ("STEP(", "LINK(", "#include", "main(")), key)
             require(all(0 < v <= len(source) and source[v-1].strip() not in ("", "}", "{")
                         for v in view["lines"].values()), f"{key}/{lang} invalid line mapping")
     for key in ("huffman", "kmp", "topo", "critical", "threaded", "unionFind",
-                "external", "loserTree", "optimalMerge", "multiPass", "brackets", "postfix"):
+                "external", "loserTree", "optimalMerge", "multiPass", "evaluate", "queue", "linkedList", "brackets", "postfix"):
         require(markup.ids.count(key + "Link") == 1, f"check {key} link")
-    print("OK: practice WebAssembly header and fourteen paired tutorial views")
+    print(f"OK: practice WebAssembly header and {len(views)} paired tutorial views")
     for marker in ("function moveForest(", "function forestPositions(", ".planForest .pick rect",
                    "累计 WPL", "function optimalForest(", "if(replayMerge)", "strokeDashoffset",
                    "function planSource(", "function bindPlanSource(", "段长（权值）", "planReplacement"):
         require(marker in page, f"missing optimal merge animation marker {marker}")
     groups = ("algoNav", "externalNav", "searchNav", "treeNav", "stackNav", "stringNav")
     require(markup.nav_groups == dict.fromkeys(groups, "true"), "check sidebar disclosure controls")
-    for control in (*groups, "pickModes", "pickMax", "pickMin", "candidateLegend", "insertionSentinel", "sentinelValue",
+    for control in (*groups, "linearTools", "linearValue", "linearIndex", "linearButtons", "pickModes", "pickMax", "pickMin", "candidateLegend", "insertionSentinel", "sentinelValue",
                     "insertionGuide", "insertionRanges", "adjustedBounds", "pendingBounds", "editor", "plot", "narration", "play", "prev", "next",
                     "radixModes", "radixLSD", "radixMSD", "msdChart", "externalDownload", "mergeFan", "distPanel", "distMeta", "distIn", "distAux", "distOut", "cmpLabel",
                     "mergeTree", "mergeMeta", "mergePhase", "mergeBounds", "mergeRead",
