@@ -158,6 +158,8 @@ def check_page():
                 "external", "loserTree", "optimalMerge", "multiPass", "evaluate", "queue", "linkedList", "brackets", "postfix"):
         require(markup.ids.count(key + "Link") == 1, f"check {key} link")
     print(f"OK: practice WebAssembly header and {len(views)} paired tutorial views")
+    require("function loserValue(" in page and ".extGraph path.infinity" in page
+            and "i===n?'+∞':i===n+1?'−∞'" in page, "check signed loser tree sentinels")
     for marker in ("function moveForest(", "function forestPositions(", ".planForest .pick rect",
                    "累计 WPL", "function optimalForest(", "if(replayMerge)", "strokeDashoffset",
                    "function planSource(", "function bindPlanSource(", "段长（权值）", "planReplacement"):

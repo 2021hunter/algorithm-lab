@@ -1298,6 +1298,10 @@ select+svg{transition:transform .16s ease,color .16s ease}
 .extGraph .warm rect{fill:#fff3df;stroke:#ed9c45}
 .extGraph .won rect{fill:#e0f7ed;stroke:#26ac82}
 .extGraph .muted text{fill:#808b9b}
+.extGraph .pending{fill:#758195;font-size:12px}
+.extGraph path.infinity{stroke:#526581;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.extGraph .hot .infinity{stroke:#205fba}
+.extGraph .warm .infinity{stroke:#a95409}
 .extSplit+.extLine{margin-bottom:12px}
 @media(max-width:740px){
  .extSplit{grid-template-columns:minmax(0,1fr);gap:6px}
@@ -7450,7 +7454,7 @@ function buildExternal(raw,size,mode){
   return buildMergePlan(values,m,mode,fan);
  }
  let next=m,used=0,k=1,segments=[],matches=0,top=null;
- const num=i=>i===n?'∞':i===n+1?'−∞':values[i];
+ const num=i=>i===n?'+∞':i===n+1?'−∞':values[i];
  const view=practiceRun(mode?'loserTree':'replacement',6,n,m,mode,{0:values},(tag,[a,b,c,d],r)=>{
   if(mode&&tag[0]==='r')return;
   const take=(row,count)=>Array.from(r[row].subarray(0,count));
@@ -7519,11 +7523,26 @@ function buildExternal(raw,size,mode){
  });
  return {...view,n,m,valuesIn:values,num,total:mode?n:k,cost:mode?'归并 O(n log k + n) · 辅助空间 O(k)':'顺序选最小值 O(nm) · 工作区 O(m)'};
 }
+// 固定正负号和两个环的间距，避免等宽字体把无穷号压到一个数字的宽度。
+function loserValue(prefix,value){
+ if(value==null)return '<text class="pending" y="11">待定</text>';
+ if(value!=='−∞'&&value!=='+∞')return '<text class="value" y="11">'+prefix+value+'</text>';
+ const positive=value==='+∞';
+ const offset=prefix?Math.round(prefix.length*3.6):0;
+ const label=prefix?'<text class="value" x="-15" y="11">'+prefix.trim()+'</text>':'';
+ const sign=positive?'M-14.5 0h7M-11 -3.5v7':'M-14.5 0h7';
+ const loops='M5 0 C2.8 -2.6 1.8 -4.2 0 -4.2 C-4.7 -4.2 -4.7 4.2 0 4.2 '+
+  'C3.4 4.2 6.6 -4.2 10 -4.2 C14.7 -4.2 14.7 4.2 10 4.2 C8.2 4.2 7.2 2.6 5 0Z';
+ return label+'<g transform="translate('+offset+' 7)"><title>'+value+(positive?'（归并段已耗尽）':'（建树哨兵）')+'</title>'+
+  '<path class="infinity" d="'+sign+' '+loops+'"/></g>';
+}
 function externalTree(s,g){
  const {k,ls,head,at,focus,other,top}=s;
  const compact=$('prBody').clientWidth<650;
  const digits=Math.max(...g.valuesIn.map(v=>String(v).length));
- const width=Math.max(compact?58:76,Math.ceil((digits+4+String(k-1).length)*7.3)+9);
+ // 内部结点需同时容纳段号和 +∞，段耗尽时保持原来的结点位置。
+ const prefixWidth=Math.ceil((4+String(k-1).length)*7.3);
+ const width=Math.max(compact?70:76,prefixWidth+Math.max(34,Math.ceil(digits*7.3)+9));
  const step=compact?59:67,span=width+(compact?6:12),points=[];
  let leaf=0,depth=0;
  function point(t,h){
@@ -7542,11 +7561,12 @@ function externalTree(s,g){
    links.push('<path class="'+(hot?'hot':'')+'" d="M'+x+' '+y+' L'+u+' '+v+'"/>');
   }
   const role=!t?'胜者':t<k?'败者 '+t:'R'+i;
-  const val=i==null?'—':(t<k&&i!==k?'R'+i+' · ':'')+g.num(head[i]);
+  const prefix=t<k&&i!=null&&i!==k?'R'+i+' · ':'';
+  const val=loserValue(prefix,i==null?null:g.num(head[i]));
   const state=hot?'hot':related?'warm':!t&&i!=null&&i!==k?'won':i===k||head[i]===g.n?'muted':'';
-  nodes.push('<g data-t="'+t+'" class="'+state+'" transform="translate('+x+' '+y+')"><rect x="'+(-width/2)+'" y="-22" rx="8" width="'+width+'" height="44"/><text y="-6">'+role+'</text><text class="value" y="11">'+val+'</text></g>');
+  nodes.push('<g data-t="'+t+'" class="'+state+'" transform="translate('+x+' '+y+')"><rect x="'+(-width/2)+'" y="-22" rx="8" width="'+width+'" height="44"/><text y="-6">'+role+'</text>'+val+'</g>');
  }
- return '<div class="prScroll extGraph" tabindex="0"><svg role="img" aria-label="败者树，叶子是当前段首，内部结点记录败者" width="'+(span*k)+'" height="'+(56+depth*step)+'">'+links.join('')+nodes.join('')+'</svg></div>';
+ return '<div class="prScroll extGraph" tabindex="0"><svg role="img" aria-label="败者树，叶子是当前段首，内部结点记录败者。−∞ 表示建树哨兵，+∞ 表示归并段已耗尽。" width="'+(span*k)+'" height="'+(56+depth*step)+'">'+links.join('')+nodes.join('')+'</svg></div>';
 }
 function externalRender(s,g,animate){
  if(g.mode>=2)return renderMergePlan(s,g,animate);
