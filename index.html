@@ -6665,7 +6665,9 @@ function threadDiagram(s,g){
   const id=g.ids[i],prev=g.ids[i-1],cells=2**Math.floor(Math.log2(id));
   if(prev>=cells)spacing=Math.min(spacing,(id-prev)/cells);
  }
- const w=Math.max(Math.min(area,Math.max(320,slots*155)),Math.ceil(49/spacing)+48);
+ // 小树居中，宽屏不再拉伸枝条。密集层仍为相邻结点留出至少 49 px。
+ const preferred=Math.min(560,Math.max(320,slots*96));
+ const w=Math.max(Math.min(area,preferred),Math.ceil(49/spacing)+48);
  const gap=depth>=4?56:72,h=depth*gap+94;
  const xy=[],links=[],threads=[],nodes=[];
  const focus=s.a;
