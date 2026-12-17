@@ -509,12 +509,99 @@ int MergeRuns(Row& A, int n, Row& runs, Row& cut,
 }
 // @end
 
+// @core optimalMerge
+// 叶子权值是初始段长度，parent[i] = -1 表示尚未合并。
+int OptimalMerge(Row& cut, int k, int fan, Row& weight, Row& parent) {
+  for (int i = 0; i < k; ++i) {
+    weight[i] = cut[i+1] - cut[i];
+    parent[i] = -1;
+  }
+  int count = k, cost = 0;
+  STEP(oinit,k,fan,0,0);
+  while ((count - 1) % (fan - 1) != 0) {
+    weight[count] = 0;
+    parent[count++] = -1;
+    STEP(opad,count,k,fan,0);
+  }
+  for (int left = count; left > 1; left -= fan - 1) {
+    int sum = 0;
+    for (int j = 0; j < fan; ++j) {
+      int x = -1;
+      for (int i = 0; i < count; ++i) {
+        if (parent[i] != -1) continue;
+        if (x < 0 || weight[i] < weight[x]) x = i;
+      }
+      parent[x] = count;
+      sum += weight[x];
+      STEP(opick,x,count,j,sum);
+    }
+    weight[count] = sum;
+    parent[count] = -1;
+    cost += sum;
+    STEP(ojoin,count,sum,cost,left);
+    ++count;
+  }
+  STEP(odone,count,cost,k,fan);
+  return cost;  // WPL，读写记录总数为 2 × WPL
+}
+// @end
+
+// @core multiPass
+// runs 存原下标，cut 存每段起点和最后的结束位置。
+int MultiPass(Row& A, Row& runs, Row& cut, int k, int fan,
+              Row& buf, Row& end, Row& pos) {
+  int cost = 0;
+  STEP(pinit,k,fan,0,0);
+  while (k > 1) {
+    int groups = 0;
+    STEP(pbegin,k,fan,cost,0);
+    for (int lo = 0; lo < k; lo += fan) {
+      int hi = lo + fan < k ? lo + fan : k;
+      end[groups++] = cut[lo];
+      if (hi == lo + 1) {
+        STEP(pcarry,lo,hi,groups,cost);
+        continue;  // 保留原段，不产生读写
+      }
+      for (int i = lo; i < hi; ++i) pos[i] = cut[i];
+      STEP(pgroup,lo,hi,groups,cost);
+      for (int p = cut[lo]; p < cut[hi]; ++p) {
+        int win = -1;
+        for (int i = lo; i < hi; ++i) {
+          if (pos[i] == cut[i+1]) continue;
+          int x = runs[pos[i]];
+          if (win < 0) { win = i; continue; }
+          int y = runs[pos[win]];
+          if (A[x] < A[y] || (A[x] == A[y] && x < y)) win = i;
+        }
+        STEP(pmin,win,runs[pos[win]],p,cost);
+        buf[p] = runs[pos[win]++];
+        ++cost;
+        STEP(pmove,win,buf[p],p,cost);
+      }
+      // 用新段替换本组，模拟外存文件切换。
+      for (int p = cut[lo]; p < cut[hi]; ++p) runs[p] = buf[p];
+      STEP(pjoin,lo,hi,groups,cost);
+    }
+    end[groups] = cut[k];
+    k = groups;
+    for (int i = 0; i <= k; ++i) cut[i] = end[i];
+    STEP(pend,k,cost,0,0);
+  }
+  STEP(pdone,k,cost,0,0);
+  return cost;
+}
+// @end
+
 int run(int id, int n, int m, int mode) {
-  if (id == 6 && n >= 2 && n <= 64 && m >= 2 && m <= 8 && m <= n && (mode == 0 || mode == 1)) {
+  if (id == 6 && n >= 2 && n <= 64 && m >= 2 && m <= 8 && m <= n && mode >= 0 && mode <= 3) {
     for (int i = 0; i < n; ++i)
       if (r[0][i] < -999999 || r[0][i] > 999999) return -1;
     int k = Replacement(r[0], n, m, r[1], r[2], r[3], r[4]);
-    if (mode) MergeRuns(r[0], n, r[3], r[4], k, r[5], r[6], r[7], r[8]);
+    int fan = r[9][0];
+    if (mode >= 2 && (fan < 2 || fan > 8)) return -1;
+    if (mode == 2) return OptimalMerge(r[4], k, fan, r[5], r[6]);
+    if (mode == 3) return MultiPass(r[0], r[3], r[4], k, fan, r[7], r[6], r[5]);
+    if (mode == 1) MergeRuns(r[0], n, r[3], r[4], k, r[5], r[6], r[7], r[8]);
     return k;
   }
   if (id == 5 && n >= 1 && n <= 16 && m >= 1 && m <= 64 && mode >= 0 && mode <= 2) {
@@ -670,7 +757,52 @@ static void checkExternal(void) {
   clearRows();
 }
 
+static void checkMergePlans(void) {
+  clearRows();
+  const int data[] = {49,38,65,97,76,13,27,49,10,4,32,8,19,5,2,1};
+  for (int i=0; i<16; ++i) r[0][i]=data[i];
+  r[9][0]=3;
+  assert(run(6,16,3,2)==22);
+  assert(r[5][4]==0 && r[5][5]==6 && r[5][6]==16);
+  assert(run(6,16,3,3)==29);
+  for (int test=0; test<68; ++test) {
+    int n=test<63 ? test+2 : 64;
+    for (int i=0; i<n; ++i)
+      r[0][i]=test==63 ? -999999 : test==64 ? i :
+              test==65 ? n-i : test==66 ? (i%2?999999:-999999) : (i*37+test)%23-11;
+    for (int m=2; m<=8 && m<=n; ++m) {
+      int k=run(6,n,m,1);
+      for (int fan=2; fan<=8; ++fan) {
+        r[9][0]=fan;
+        int best=run(6,n,m,2);
+        int wpl=0;
+        for (int j=0; j<k; ++j) {
+          int x=j;
+          while (r[6][x]!=-1) {
+            assert(r[6][x]>x && r[6][x]<64);
+            wpl+=r[5][j];
+            x=r[6][x];
+          }
+          assert(r[5][x]==n);
+        }
+        int cost=run(6,n,m,3);
+        assert(best==wpl && best<=cost);
+        assert(k==1 ? cost==0 : cost>=n);
+        if (k>1 && k<=fan) assert(best==n && cost==n);
+        assert(r[4][0]==0 && r[4][1]==n);
+        for (int j=0; j<n; ++j) assert(r[3][j]==r[8][j]);
+      }
+    }
+  }
+  r[9][0]=1;
+  assert(run(6,8,3,2)==-1);
+  r[9][0]=9;
+  assert(run(6,8,3,3)==-1);
+  clearRows();
+}
+
 int main(void) {
+  checkMergePlans();
   checkExternal();
   checkUnionFind();
   checkThreads();
@@ -746,7 +878,7 @@ int main(void) {
     }
     assert(run(3,5,0,0)==best && r[7][0]==paths);
   }
-  puts("OK: huff, kmp, topo, critical, threaded, unionFind, replacement and loser tree");
+  puts("OK: huff, kmp, topo, critical, threaded, unionFind, replacement, loser tree, optimal merge and multi-pass");
   return 0;
 }
 #endif

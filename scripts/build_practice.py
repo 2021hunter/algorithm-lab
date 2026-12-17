@@ -32,7 +32,7 @@ def views(source):
             if text.strip().startswith("STEP("):
                 tag = text.strip()[5:].split(",")[0]
                 offset = 1 if tag in {"uclimb", "usame", "uop", "udone", "tvisit", "tleft", "tdown", "tchild", "tfollow", "tright", "tup", "tother", "tbegin", "tstart", "tdone", "result", "hdone", "miss", "cycle", "sorted", "finished"} else 0
-                if tag in {"rfill", "linit", "ldone"}:
+                if tag in {"rfill", "linit", "ldone", "odone", "pinit", "pcarry", "pmin", "pdone"}:
                     offset = 1
                 if tag == "lkeep":
                     offset = -4

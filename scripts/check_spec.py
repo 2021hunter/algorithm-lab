@@ -146,7 +146,7 @@ def check_page():
     embedded = json.loads(re.search(r"^const practiceCodes=(.+);$", page, re.M)[1])
     binary = json.loads(re.search(r"^const practiceBinary=(.+);$", page, re.M)[1])
     require(base64.b64decode(binary, validate=True).startswith(b"\0asm\1\0\0\0"), "practice module header")
-    require(embedded == views and set(views) == {"huffman", "bf", "kmp", "topo", "topoDFS", "critical", "threaded", "unionFind", "replacement", "loserTree"},
+    require(embedded == views and set(views) == {"huffman", "bf", "kmp", "topo", "topoDFS", "critical", "threaded", "unionFind", "replacement", "loserTree", "optimalMerge", "multiPass"},
             "rebuild using scripts/build_practice.py")
     for key, view in views.items():
         for lang in ("code", "cpp"):
@@ -156,12 +156,12 @@ def check_page():
                         for v in view["lines"].values()), f"{key}/{lang} invalid line mapping")
     for key in ("huffman", "kmp", "topo", "critical", "threaded", "unionFind", "external"):
         require(markup.ids.count(key + "Link") == 1, f"check {key} link")
-    print("OK: practice WebAssembly header and ten paired tutorial views")
+    print("OK: practice WebAssembly header and twelve paired tutorial views")
     groups = ("algoNav", "searchNav", "treeNav", "stringNav")
     require(markup.nav_groups == dict.fromkeys(groups, "true"), "check sidebar disclosure controls")
     for control in (*groups, "pickModes", "pickMax", "pickMin", "candidateLegend", "insertionSentinel", "sentinelValue",
                     "insertionGuide", "insertionRanges", "adjustedBounds", "pendingBounds", "editor", "plot", "narration", "play", "prev", "next",
-                    "radixModes", "radixLSD", "radixMSD", "msdChart", "externalDownload", "distPanel", "distMeta", "distIn", "distAux", "distOut", "cmpLabel",
+                    "radixModes", "radixLSD", "radixMSD", "msdChart", "externalDownload", "mergeFan", "distPanel", "distMeta", "distIn", "distAux", "distOut", "cmpLabel",
                     "mergeTree", "mergeMeta", "mergePhase", "mergeBounds", "mergeRead",
                     "records", "source", "watch", "copy", "download", "gamePage", "slots"):
         require(markup.ids.count(control) == 1, f"missing or duplicate #{control}")
