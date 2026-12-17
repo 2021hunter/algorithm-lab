@@ -162,6 +162,9 @@ def check_page():
             and "i===n?'+∞':i===n+1?'−∞'" in page, "check signed loser tree sentinels")
     require('class="loserValue"' in page and "g.hot .loserValue" in page and "g.hot rect'" not in page,
             "loser tree animation must leave node backgrounds opaque")
+    for marker in ("function showLoserContest(", "contestToken", "败者留位", "胜者上移",
+                   "token(s.focus,'won'", "token(s.other,'warm'", "token(s.top,'won'"):
+        require(marker in page, f"missing loser tree animation marker {marker}")
     for marker in ("function moveForest(", "function forestPositions(", ".planForest .pick rect",
                    "累计 WPL", "function optimalForest(", "if(replayMerge)", "strokeDashoffset",
                    "function planSource(", "function bindPlanSource(", "段长（权值）", "planReplacement"):

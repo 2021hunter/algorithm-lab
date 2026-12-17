@@ -1302,6 +1302,23 @@ select+svg{transition:transform .16s ease,color .16s ease}
 .extGraph path.infinity{stroke:#526581;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .extGraph .hot .infinity{stroke:#205fba}
 .extGraph .warm .infinity{stroke:#a95409}
+.contestGraph{max-height:326px}
+.contestGraph .won .infinity{stroke:#087857}
+.contestGraph .won .value,.contestGraph .won text{fill:#087457}
+.contestGraph .warm .value,.contestGraph .warm text{fill:#a5510b}
+.contestGraph .hot .value{fill:#1f5ec4}
+.contestGraph path.advance{stroke:#26ac82;stroke-width:2.5}
+.contestGraph .contestToken{pointer-events:none}
+.contestGraph .contestToken rect{stroke-width:1.5}
+.contestGraph .contestToken.won rect{fill:#def8ef;stroke:#18a77d}
+.contestGraph .contestToken.warm rect{fill:#fff2df}
+.contestGraph [data-t].warm rect{stroke-width:2}
+#prSummary .contestLegend{gap:12px;font-weight:400}
+.contestCounts{display:flex;align-items:center;gap:14px}
+@media(max-width:740px){
+ .extGraph.contestGraph{max-height:312px}
+ #prSummary .contestLegend{gap:9px}
+}
 .extSplit+.extLine{margin-bottom:12px}
 @media(max-width:740px){
  .extSplit{grid-template-columns:minmax(0,1fr);gap:6px}
@@ -4386,7 +4403,10 @@ function treeGo(index,source){
  const replayMerge=source==='record'&&isPractice()&&lesson.spec.key==='external'&&lesson.mode===2&&
   (s.tag==='ojoin'||s.tag==='opad')&&!rbReduce.matches;
  if(replayMerge)$('prBody').innerHTML=optimalForest(tSteps[tPos-1],lesson);
- const animate=replayMerge||(Math.abs(tPos-lesson.pos)===1&&!source&&!rbReduce.matches);
+ const contest=isPractice()&&lesson.spec.key==='external'&&lesson.mode===1;
+ // 比赛只在前进或点选步骤时播放，后退直接恢复该步的胜负状态。
+ const playStep=contest?(source==='record'||(!source&&tPos===lesson.pos+1)):!source&&Math.abs(tPos-lesson.pos)===1;
+ const animate=replayMerge||(!rbReduce.matches&&playStep);
  lesson.pos=tPos;
  if(isPractice())lesson.spec.render(s,lesson,animate);
  else if(isSearch())renderSearch(s,source);
@@ -7585,7 +7605,7 @@ function buildExternal(raw,size,mode){
     if(b!==k&&c!==k&&head[b]!==n&&head[c]!==n)matches++;
    }else{
     type='调整';label='ls['+a+'] ← '+(c===k?'哨兵':'R'+c);
-    why=key(c)+'留在当前结点，'+key(b)+'继续向上。';
+    why=key(c)+' 留在结点 '+a+'，'+key(b)+(a===1?' 上移到胜者位。':' 上移到结点 '+Math.floor(a/2)+' 继续比较。');
    }
   }else if(tag==='lwin'){
    top=a;focus=a;type='胜者';label=a===k?'哨兵暂胜':'胜者 R'+a+' · '+num(b);vars={s:a,'ls[0]':a};
@@ -7625,7 +7645,7 @@ function externalTree(s,g){
  // 内部结点需同时容纳段号和 +∞，段耗尽时保持原来的结点位置。
  const prefixWidth=Math.ceil((4+String(k-1).length)*7.3);
  const width=Math.max(compact?70:76,prefixWidth+Math.max(34,Math.ceil(digits*7.3)+9));
- const step=compact?59:67,span=width+(compact?6:12),points=[];
+ const step=compact?84:88,span=width+(compact?6:12),points=[];
  let leaf=0,depth=0;
  function point(t,h){
   depth=Math.max(depth,h);
@@ -7635,20 +7655,114 @@ function externalTree(s,g){
  }
  points[0]=[point(1,1),28];
  const links=[],nodes=[];
+ const keep=s.tag==='lkeep',compare=s.tag==='lmatch';
+ const from=compare?g.steps[g.pos-1]:null;
+ const challenger=compare?(from?.tag==='lkeep'?from.at:k+focus):-1;
  for(let t=0;t<2*k;t++){
   const [x,y]=points[t],i=t===0?top:t<k?ls[t]:t-k;
-  const hot=t===at||t>=k&&i===focus,related=t>=k&&i===other;
+  const hot=(compare&&(t===at||t===challenger&&t>=k))||(s.tag==='lnext'&&t>=k&&i===focus);
+  const retained=keep&&(t===at||t>=k&&i===other);
+  const advancing=keep&&t===at||s.tag==='lwin'&&t===1;
   if(t){
    const [u,v]=points[Math.floor(t/2)];
-   links.push('<path class="'+(hot?'hot':'')+'" d="M'+x+' '+y+' L'+u+' '+v+'"/>');
+   links.push('<path class="'+(advancing?'advance':t===challenger?'hot':'')+'" d="M'+x+' '+y+' L'+u+' '+v+'"/>');
   }
   const role=!t?'胜者':t<k?'败者 '+t:'R'+i;
   const prefix=t<k&&i!=null&&i!==k?'R'+i+' · ':'';
   const val=loserValue(prefix,i==null?null:g.num(head[i]));
-  const state=hot?'hot':related?'warm':!t&&i!=null&&i!==k?'won':i===k||head[i]===g.n?'muted':'';
+  const won=(t===0&&i!=null)||(keep&&t>=k&&i===focus);
+  const state=retained?'warm':won?'won':hot?'hot':i===k||head[i]===g.n?'muted':'';
   nodes.push('<g data-t="'+t+'" class="'+state+'" transform="translate('+x+' '+y+')"><rect x="'+(-width/2)+'" y="-22" rx="8" width="'+width+'" height="44"/><text y="-6">'+role+'</text><g class="loserValue">'+val+'</g></g>');
  }
- return '<div class="prScroll extGraph" tabindex="0"><svg role="img" aria-label="败者树，叶子是当前段首，内部结点记录败者。−∞ 表示建树哨兵，+∞ 表示归并段已耗尽。" width="'+(span*k)+'" height="'+(56+depth*step)+'">'+links.join('')+nodes.join('')+'</svg></div>';
+ return '<div class="prScroll extGraph contestGraph" tabindex="0"><svg role="img" aria-label="败者树，叶子是当前段首，内部结点记录败者。−∞ 表示建树哨兵，+∞ 表示归并段已耗尽。" width="'+(span*k)+'" height="'+(56+depth*step)+'">'+links.join('')+nodes.join('')+'</svg></div>';
+}
+// 从相邻的 C 事件读取挑战段、留位段和晋级段。到达父结点前，胜者停在连线中部。
+function showLoserContest(chart,s,g,animate){
+ const {tag,at,k}=s;
+ const compare=tag==='lmatch',keep=tag==='lkeep',win=tag==='lwin';
+ const svg=chart.querySelector('svg');
+ const node=t=>svg.querySelector('[data-t="'+t+'"]');
+ const point=t=>{
+  const {e:x,f:y}=node(t).getCTM();
+  return [x,y];
+ };
+ const center=([x,y])=>[x,y+7];
+ const midway=([x,y],[u,v])=>[(x+u)/2,(y+v)/2];
+ const width=+node(0).querySelector('rect').getAttribute('width');
+ const duration=Math.min(1800,800/Number($('treeSpeed').value));
+ const translate=([x,y])=>'translate('+x+'px,'+y+'px)';
+ const easing='cubic-bezier(.25,.1,.25,1)';
+ // 只移动参赛记录的副本，叶子保留段首，内部结点的底色始终遮住连线。
+ function token(id,state,route,delay,span,land=false){
+  if(land&&!animate)return;
+  const value=loserValue(id===k?'':'R'+id+' · ',g.num(s.head[id]));
+  const el=document.createElementNS(svg.namespaceURI,'g');
+  el.setAttribute('class','contestToken '+state);
+  el.setAttribute('data-run',id);
+  el.setAttribute('transform','translate('+route.at(-1).join(' ')+')');
+  el.innerHTML='<rect x="'+(-width/2)+'" y="-13" width="'+width+'" height="26" rx="9"/><g transform="translate(0 -7)">'+value+'</g>';
+  svg.appendChild(el);
+  if(land)el.style.opacity=0;
+  if(!animate||route.length===1)return;
+  const frames=route.map(p=>({transform:translate(p),opacity:1}));
+  if(land){
+   frames.push({...frames.at(-1),opacity:0});
+   frames.at(-2).offset=.82;
+  }
+  const motion=el.animate(frames,{duration:duration*span,delay:duration*delay,easing,fill:'backwards'});
+  if(land)motion.onfinish=()=>el.remove();
+ }
+ function settle(t,delay,reveal=true){
+  if(!animate)return;
+  const target=node(t);
+  const value=target.querySelector('.loserValue');
+  const timing={delay:duration*delay,duration:duration*.31,easing};
+  if(reveal)value.animate([{opacity:0},{opacity:1}],{...timing,fill:'backwards'});
+  value.animate([{transform:'scale(1)'},{transform:'scale(1.09)'},{transform:'scale(1)'}],timing);
+ }
+ let path=[point(at>0?at:s.focus>=0&&s.focus<k?s.focus+k:0)];
+ if(compare||keep){
+  const matchIndex=g.pos-(keep?1:0),match=g.steps[matchIndex],before=g.steps[matchIndex-1];
+  const rising=before?.tag==='lkeep';
+  const child=point(rising?before.at:k+match.focus),here=point(at);
+  const incoming=midway(child,here);
+  if(compare){
+   path=rising?[incoming,here]:[child,incoming,here];
+   token(s.focus,'hot',rising?[incoming]:[center(child),incoming],0,.61);
+  }else{
+   const above=midway(here,point(Math.floor(at/2)));
+   const stays=s.focus===match.focus;
+   path=[incoming,here,above];
+   if(!stays)token(s.other,'warm',[incoming,center(here)],.21,.49,true);
+   token(s.focus,'won',stays?[incoming,here,above]:[center(here),above],0,stays ? .9 : .63);
+   settle(at,.56,!stays);
+  }
+ }else if(win){
+  const start=k===1?center(point(1)):midway(point(1),point(0));
+  path=[start,point(0)];
+  token(s.top,'won',[start,center(point(0))],0,.65,true);
+  settle(0,.48);
+ }
+ // 尽量让当前比较位置和晋级路线同时可见。
+ const fit=(axis,size,pad)=>{
+  const coords=path.map(p=>p[axis]),lo=Math.min(...coords)-pad,hi=Math.max(...coords)+pad;
+  const scroll=axis?chart.scrollTop:chart.scrollLeft;
+  return hi-lo<=size?Math.max(hi-size,Math.min(scroll,lo)):path.at(-1)[axis]-size/2;
+ };
+ chart.scrollLeft=fit(0,chart.clientWidth,width/2+3);
+ chart.scrollTop=fit(1,chart.clientHeight,25);
+ // 路数较多时，一条晋级路径就可能比视口更宽。
+ const runner=svg.querySelector('.contestToken.won');
+ if(runner&&Math.abs(path[0][0]-path.at(-1)[0])+width>chart.clientWidth){
+  const motion=runner.getAnimations()[0];
+  function follow(){
+   if(!runner.isConnected||$('treeLab').hidden)return;
+   const x=runner.getCTM().e,pad=width/2+6;
+   chart.scrollLeft=Math.max(x+pad-chart.clientWidth,Math.min(x-pad,chart.scrollLeft));
+   if(motion?.playState==='running')requestAnimationFrame(follow);
+  }
+  follow();
+ }
 }
 function externalRender(s,g,animate){
  if(g.mode>=2)return renderMergePlan(s,g,animate);
@@ -7657,21 +7771,25 @@ function externalRender(s,g,animate){
  const strip=(label,items)=>'<div class="extLine"><span>'+label+'</span><div tabindex="0" class="prScroll">'+items+'</div></div>';
  const groups=s.groups.map((ids,i)=>{
   const cur=s.cursors?.[i],active=merge?(i===s.focus||i===s.other):i===s.k-1&&!done;
-  const items=ids.map((x,j)=>chip(x,merge?j<cur?'past':j===cur?(i===s.other?'prWarm':'prHot'):'':i===s.k-1&&j===ids.length-1&&!done?'prHot':'prOk'));
+  const items=ids.map((x,j)=>chip(x,merge?j<cur?'past':j===cur?(s.tag==='lkeep'?(i===s.other?'prWarm':'prOk'):'prHot'):'':i===s.k-1&&j===ids.length-1&&!done?'prHot':'prOk'));
   return '<div class="extRun '+(active?'active':'')+'"><span>R'+i+'</span><div class="prScroll" tabindex="0">'+(items.join('')||'等待写入')+'</div></div>';
  }).join('');
  const runList='<div class="extRuns" tabindex="0">'+groups+'</div>';
  const body=$('prBody');
- $('prSummary').innerHTML='<strong>'+(merge?s.k+' 路归并':'生成初始归并段')+'</strong>'+
-  (merge?prStat('关键字比较',s.matches):prStat('冻结',s.frozen.filter(Boolean).length))+prStat('已输出',s.used+' / '+g.n);
+ const outputCount=prStat('已输出',s.used+' / '+g.n);
+ $('prSummary').innerHTML=merge?'<strong>'+s.k+' 路归并</strong>'+
+  '<span class="legend contestLegend"><span><i></i>比较</span><span><i></i>败者留位</span><span><i></i>胜者上移</span></span>'+
+  '<span class="contestCounts">'+prStat('关键字比较',s.matches)+outputCount+'</span>':
+  '<strong>生成初始归并段</strong>'+prStat('冻结',s.frozen.filter(Boolean).length)+outputCount;
  if(merge){
+  const previous=animate&&body.querySelector('.contestGraph');
+  const left=previous?previous.scrollLeft:0,top=previous?previous.scrollTop:0;
   body.innerHTML='<div class="extSplit">'+runList+externalTree(s,g)+'</div>'+
    strip('输出',s.out.map(i=>chip(i,'prOk')).join('')||'等待胜者');
   const chart=body.querySelector('.extGraph');
-  const target=chart.querySelector('[data-t="'+(s.at>0?s.at:s.focus>=0&&s.focus<s.k?s.focus+s.k:0)+'"]');
-  const a=chart.getBoundingClientRect(),b=target.getBoundingClientRect();
-  if(b.left<a.left||b.right>a.right)chart.scrollLeft+=(b.left+b.right-a.left-a.right)/2;
-  if(b.top<a.top||b.bottom>a.bottom)chart.scrollTop+=(b.top+b.bottom-a.top-a.bottom)/2;
+  g.chartWidth=body.clientWidth;
+  chart.scrollLeft=left;chart.scrollTop=top;
+  showLoserContest(chart,s,g,animate);
   const output=body.querySelector('.extLine .prScroll');
   if(!done)output.scrollLeft=output.scrollWidth;
  }else{
@@ -7689,7 +7807,7 @@ function externalRender(s,g,animate){
  const list=body.querySelector('.extRuns'),current=list.querySelector('.active');
  if(current)list.scrollTop=current.offsetTop-(list.clientHeight-current.offsetHeight)/2;
  for(const row of list.querySelectorAll('.prScroll'))prFollow(row,'.prHot,.prWarm');
- if(animate){
+ if(animate&&(!merge||s.tag==='lemit'||s.tag==='lnext')){
   // 连线在结点底下延伸到中心。只淡入值，保持背景不透明。
   const hit=body.querySelector(s.tag==='lemit'?'.extLine b:last-child':merge?'g.hot .loserValue':'.extSlot.focus b');
   hit?.animate([{opacity:.35},{opacity:1}],{duration:240});
@@ -7705,7 +7823,7 @@ practiceSpecs.external={
   try{n=externalInput(raw).length}catch{}
   return [Array.from({length:Math.max(n,m)},()=>prInt(90)+10).join(', '),size];
  },
- explain:'输入 2–64 个整数，工作区大小 m 为 2–8，不能超过输入长度。这里用数组模拟外存读写，工作区大小仅约束生成归并段的阶段。<br><br>置换选择每次取可用记录中的最小值。新读入的值若小于刚输出的值，就冻结到下一段。段号从 R0 开始。<br><br>切到败者树归并时，自动使用同一输入和工作区生成的全部 k 段，模拟缓冲区足够的一趟 k 路归并。叶子是各段的当前记录，内部结点保留败者的段号，胜者继续上行。−∞ 仅用于建树，+∞ 表示空段。比较次数只计两个有效记录的比赛。同值按原下标决定先后，悬停可查看原下标。<br><br>最佳归并树先通过置换选择生成初始归并段，再以各段的记录数作为叶子权值。点击表格中的段或树上的叶子可相互定位，悬停在记录上可查看它在输入中的位置。给定归并路数 f，先补零权虚段，直到（叶子数 − 1）能被（f − 1）整除。每轮合并权值最小的 f 个根。带权路径长度 WPL 是所有合并长度之和。<br><br>多趟归并按相邻顺序分组，每组最多 f 段。落单段直接沿用。只统计归并过程，每合并一条记录计一次读、一次写，不计生成初始段的代价、磁盘块和寻道时间。',
+ explain:'输入 2–64 个整数，工作区大小 m 为 2–8，不能超过输入长度。这里用数组模拟外存读写，工作区大小仅约束生成归并段的阶段。<br><br>置换选择每次取可用记录中的最小值。新读入的值若小于刚输出的值，就冻结到下一段。段号从 R0 开始。<br><br>切到败者树归并时，自动使用同一输入和工作区生成的全部 k 段，模拟缓冲区足够的一趟 k 路归并。叶子是各段的当前记录，内部结点保留败者的段号。蓝色标出正在比较的记录，橙色标出留位的败者，绿色胜者沿连线上移，再与上一层比较。点击步骤记录中的「调整」可以重播本次比较结果。−∞ 仅用于建树，+∞ 表示空段。比较次数只计两个有效记录的比赛。同值按原下标决定先后，悬停可查看原下标。<br><br>最佳归并树先通过置换选择生成初始归并段，再以各段的记录数作为叶子权值。点击表格中的段或树上的叶子可相互定位，悬停在记录上可查看它在输入中的位置。给定归并路数 f，先补零权虚段，直到（叶子数 − 1）能被（f − 1）整除。每轮合并权值最小的 f 个根。带权路径长度 WPL 是所有合并长度之和。<br><br>多趟归并按相邻顺序分组，每组最多 f 段。落单段直接沿用。只统计归并过程，每合并一条记录计一次读、一次写，不计生成初始段的代价、磁盘块和寻道时间。',
  build:buildExternal,render:externalRender
 };
 function externalProgram(){
