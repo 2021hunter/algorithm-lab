@@ -47,6 +47,7 @@
 | [graph-preview.png](../graph-preview.png) | 多个遍历起点与生成森林 |
 | [建树预览](../red-black-preview.png) / [查找预览](../rb-lookup-preview.png) / [删除预览](../rb-delete-preview.png) | 红黑树双红冲突、空叶、查找路径与删除修复 |
 | [storage-preview.png](../storage-preview.png) | 孩子兄弟表示法的视觉对照图 |
+| [侧栏分组预览](../sidebar-preview.png) | 收起排序和查找分组，展开树与图，标记当前实验所在分组 |
 | [sort-preview.png](../sort-preview.png) / [tree-preview.png](../tree-preview.png) / [rebuild-preview.png](../rebuild-preview.png) / [tree-width-preview.png](../tree-width-preview.png) / [preview.png](../preview.png) | 排序菜单、层序遍历、三序互推、大树宽度与独立分页画面的视觉对照图 |
 | [scripts/check_spec.py](../scripts/check_spec.py) | 本地检查入口和可选原生编译测试 |
 

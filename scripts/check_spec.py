@@ -71,6 +71,7 @@ class Markup(HTMLParser):
         self.languages = set()
         self.selects = {}
         self.inputs = {}
+        self.nav_groups = {}
 
     def handle_starttag(self, tag, attrs):
         fields = dict(attrs)
@@ -83,6 +84,8 @@ class Markup(HTMLParser):
             self.languages.add(fields["data-lang"])
         if tag == "input" and "id" in fields:
             self.inputs[fields["id"]] = fields
+        if tag == "button" and "group-title" in fields.get("class", "").split():
+            self.nav_groups[fields.get("aria-controls")] = fields.get("aria-expanded")
         if tag == "select":
             self.selects[fields.get("id")] = fields.get("aria-label")
 
@@ -123,7 +126,9 @@ def check_page():
     markup = Markup()
     markup.feed(page)
     markup.close()
-    for control in ("algoNav", "editor", "plot", "narration", "play", "prev", "next",
+    groups = ("algoNav", "searchNav", "treeNav")
+    require(markup.nav_groups == dict.fromkeys(groups, "true"), "check sidebar disclosure controls")
+    for control in (*groups, "editor", "plot", "narration", "play", "prev", "next",
                     "records", "source", "watch", "copy", "download", "gamePage", "slots"):
         require(markup.ids.count(control) == 1, f"missing or duplicate #{control}")
     for control in ("direction", "roundSelect", "speed", "treeSpeed", "mode"):

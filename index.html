@@ -28,6 +28,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 #sidebar button:hover{background:#ededee}
 .navgroup{margin-bottom:23px}
 .group-title{font-size:12px;font-weight:500;color:#86878b;margin:0 0 9px 12px}
+button.group-title{width:100%;height:34px;justify-content:space-between;margin:0 0 4px;padding:0 12px;color:#707177}
+button.group-title:hover{color:var(--text)}
+button.group-title .ico{width:15px;height:15px;transition:transform .16s ease}
+button.group-title[aria-expanded="false"] .ico{transform:rotate(-90deg)}
+.navgroup:has(>nav){margin-bottom:13px}
+.navgroup:has(>nav[hidden]){margin-bottom:4px}
+.navgroup:has(>nav[hidden] .active) .group-title span{color:var(--text);font-weight:600}
+.navgroup:has(>nav[hidden] .active) .group-title span:after{content:"";display:inline-block;vertical-align:middle;margin-left:8px;width:5px;height:5px;border-radius:50%;background:currentColor}
+.navgroup:has(>nav)+.navgroup:has(>#pageLink){margin-top:8px}
+@media(prefers-reduced-motion:reduce){button.group-title .ico{transition:none}}
 .navitem{justify-content:flex-start;gap:12px;width:100%;height:41px;margin-bottom:3px;padding:0 12px;color:#44454b}
 .navitem .ico{width:19px;height:19px}
 .navitem.active{font-weight:600;background:#eaeaec;color:#191a1d}
@@ -188,6 +198,7 @@ dialog::backdrop{background:#171a2344;backdrop-filter:blur(3px)}
  #workspace{margin-left:0}
  #sidebar{display:none;width:236px;padding:0 12px 15px}
  .open #sidebar{display:flex}
+ button.group-title{height:42px}
  .open #shade{display:block;position:fixed;inset:0;background:#15171d4d;z-index:3}
  #mobileHead{display:flex;height:50px;border-bottom:1px solid #eeeeef;padding:0 18px;gap:9px;font-weight:600}
  #mobileChoose{display:flex}
@@ -1001,8 +1012,8 @@ select+svg{transition:transform .16s ease,color .16s ease}
 <div id="shade"></div>
 <aside id="sidebar">
  <div class="logo"><span class="mark"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 19V12M11 21V6M17 18V9M23 15V5" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></span>算法实验室<button class="plain" id="collapse" title="收起侧栏" aria-label="收起侧栏"><i data-ico="panel"></i></button></div>
- <div class="navgroup"><div class="group-title">排序算法</div><nav id="algoNav" aria-label="排序算法"></nav></div>
- <div class="navgroup"><div class="group-title">查找算法</div><nav id="searchNav" aria-label="查找算法">
+ <div class="navgroup"><button type="button" class="group-title" aria-expanded="true" aria-controls="algoNav"><span>排序算法</span><i data-ico="down"></i></button><nav id="algoNav" aria-label="排序算法"></nav></div>
+ <div class="navgroup"><button type="button" class="group-title" aria-expanded="true" aria-controls="searchNav"><span>查找算法</span><i data-ico="down"></i></button><nav id="searchNav" aria-label="查找算法">
   <button class="navitem" id="linearLink" data-search="linear"><i data-ico="linear"></i>顺序查找</button>
   <button class="navitem" id="blockLink" data-search="block"><i data-ico="block"></i>分块查找</button>
   <button class="navitem" id="binaryLink" data-search="binary"><i data-ico="binary"></i>折半查找</button>
@@ -1013,7 +1024,7 @@ select+svg{transition:transform .16s ease,color .16s ease}
   <button class="navitem" id="bplusLink"><i data-ico="bplus"></i>B+ 树</button>
   <button class="navitem" id="hashLink" data-search="hash"><i data-ico="hash"></i>散列表</button>
  </nav></div>
- <div class="navgroup"><div class="group-title">树与图</div><nav id="treeNav" aria-label="树与图"><button class="navitem" id="treeLink"><i data-ico="tree"></i>二叉树遍历</button><button class="navitem" id="storageLink"><i data-ico="array"></i>树的存储</button><button class="navitem" id="graphLink"><i data-ico="graph"></i>图遍历</button><button class="navitem" id="mstLink"><i data-ico="mst"></i>最小生成树</button><button class="navitem" id="pathLink"><i data-ico="paths"></i>最短路径</button></nav></div>
+ <div class="navgroup"><button type="button" class="group-title" aria-expanded="true" aria-controls="treeNav"><span>树与图</span><i data-ico="down"></i></button><nav id="treeNav" aria-label="树与图"><button class="navitem" id="treeLink"><i data-ico="tree"></i>二叉树遍历</button><button class="navitem" id="storageLink"><i data-ico="array"></i>树的存储</button><button class="navitem" id="graphLink"><i data-ico="graph"></i>图遍历</button><button class="navitem" id="mstLink"><i data-ico="mst"></i>最小生成树</button><button class="navitem" id="pathLink"><i data-ico="paths"></i>最短路径</button></nav></div>
  <div class="navgroup"><div class="group-title">操作系统</div><button class="navitem" id="pageLink"><i data-ico="cpu"></i>分页挑战</button></div>
  <button id="help" class="navitem"><i data-ico="keys"></i>快捷键 <kbd>?</kbd></button>
 </aside>
@@ -2455,6 +2466,23 @@ $('random').onclick=()=>{
  input=Array.from({length:n},randomNumber);prepare()
 };
 $('algoNav').innerHTML=Object.entries(algorithms).map(([id,meta])=>`<button class="navitem" data-algo="${id}">${icon(id)}${meta[0]}</button>`).join('');
+// 只切换分组的可见性，保留当前实验、输入和回放位置。
+for(const button of document.querySelectorAll('#sidebar button.group-title')){
+ const nav=$(button.getAttribute('aria-controls'));
+ const key='algorithm-lab.collapsed.'+nav.id;
+ function setExpanded(expanded){
+  nav.hidden=!expanded;
+  button.setAttribute('aria-expanded',String(expanded));
+ }
+ try{setExpanded(localStorage.getItem(key)!=='1')}catch{/* 离线文件可能禁止本地存储 */}
+ button.onclick=()=>{
+  setExpanded(nav.hidden);
+  try{
+   if(nav.hidden)localStorage.setItem(key,'1');
+   else localStorage.removeItem(key);
+  }catch{/* 本次仍可切换 */}
+ };
+}
 function closeMenu(){document.body.classList.remove('open')}
 function toggleMenu(){
  if(small.matches)document.body.classList.toggle('open');
@@ -2549,6 +2577,13 @@ $('download').onclick=()=>{
 document.addEventListener('keydown',e=>{
  if(e.metaKey||e.ctrlKey||e.altKey||$('modal').open)return;
  if(e.key==='Escape'){closeMenu();return}
+ if(e.target.matches('#sidebar button.group-title')){
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+   e.preventDefault();
+   if((e.key==='ArrowRight')!==(e.target.getAttribute('aria-expanded')==='true'))e.target.click();
+  }
+  return;
+ }
  if(inGame||e.target.closest('input,textarea,select'))return;
  if(e.key==='?'){$('help').click();return}
  if(e.code==='Space'&&e.target.tagName==='BUTTON'&&e.target.closest('#sidebar,.langSwitch,.treeSwitch,#treeExplain,#treeEditor,#storageEditor,#searchEditor,#rbEditor,#graphEditor,#mstEditor,#pathEditor,#pathTable,#pathRounds,.roundHead,#graphRootLinks,#rbOps,#rebuildForm,#rebuildTools,#rebuildPlot,#treeWidthBar,.panelhead'))return;
