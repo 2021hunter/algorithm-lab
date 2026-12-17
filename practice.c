@@ -418,7 +418,104 @@ int UnionFind(int n, int m, int mode, Row op,
 }
 // @end
 
+// @core replacement
+// 槽和归并段中存储原下标，同值时先输出先读入的记录。
+int Replacement(Row A, int n, int m, Row slot,
+                Row frozen, Row runs, Row cut) {
+  int k = 1, used = 0, next = m;
+  cut[0] = 0;
+  for (int i = 0; i < m; ++i) {
+    slot[i] = i;
+    frozen[i] = 0;
+  }
+  STEP(rfill,m,k,0,0);
+  while (used < n) {
+    int w = -1;
+    for (int i = 0; i < m; ++i) {
+      if (slot[i] < 0 || frozen[i]) continue;
+      int x = slot[i];
+      if (w < 0 || A[x] < A[slot[w]] ||
+          (A[x] == A[slot[w]] && x < slot[w]))
+        w = i;
+    }
+    if (w < 0) {
+      cut[k++] = used;
+      for (int i = 0; i < m; ++i) frozen[i] = 0;
+      STEP(rnew,k,used,next,0);
+      continue;
+    }
+    int x = slot[w];
+    STEP(rchoose,w,x,used,k);
+    runs[used++] = x;
+    STEP(rout,w,x,used,k);
+    if (next < n) {
+      slot[w] = next++;
+      frozen[w] = A[slot[w]] < A[x];
+      STEP(rload,w,slot[w],x,next);
+    } else {
+      slot[w] = -1;
+      STEP(rempty,w,used,k,0);
+    }
+  }
+  cut[k] = used;
+  STEP(rdone,k,used,0,0);
+  return k;
+}
+// @end
+
+// @core loserTree
+// 内结点保存败者的段号，ls[0] 单独保存胜者。
+void Adjust(Row A, Row head, Row ls, int k, int s) {
+  for (int t = (s + k) / 2; t > 0; t /= 2) {
+    int x = head[s], y = head[ls[t]];
+    STEP(lmatch,t,s,ls[t],k);
+    if (A[x] > A[y] || (A[x] == A[y] && x > y)) {
+      int tmp = s;
+      s = ls[t];
+      ls[t] = tmp;
+    }
+    STEP(lkeep,t,s,ls[t],k);
+  }
+  ls[0] = s;
+  STEP(lwin,s,head[s],k,0);
+}
+
+// 第 i 段占 runs[cut[i]..cut[i+1])，head 存原下标。
+int MergeRuns(Row A, int n, Row runs, Row cut,
+               int k, Row pos, Row head, Row ls, Row out) {
+  A[n] = 1000000;      // +∞，段已空
+  A[n+1] = -1000000;   // −∞，仅用于建树
+  head[k] = n + 1;
+  for (int i = 0; i < k; ++i) {
+    pos[i] = cut[i];
+    head[i] = runs[pos[i]];
+    ls[i] = k;
+  }
+  STEP(linit,k,n,0,0);
+  for (int i = k - 1; i >= 0; --i)
+    Adjust(A, head, ls, k, i);
+  for (int j = 0; j < n; ++j) {
+    int s = ls[0];
+    out[j] = head[s];
+    STEP(lemit,s,j,out[j],k);
+    ++pos[s];
+    head[s] = pos[s] < cut[s+1] ? runs[pos[s]] : n;
+    STEP(lnext,s,head[s],j,k);
+    if (j + 1 < n) Adjust(A, head, ls, k, s);
+  }
+  STEP(ldone,k,n,0,0);
+  return n;
+}
+// @end
+
 int run(int id, int n, int m, int mode) {
+  if (id == 6 && n >= 2 && n <= 64 && m >= 2 && m <= 8 && m <= n && (mode == 0 || mode == 1)) {
+    for (int i = 0; i < n; ++i)
+      if (r[0][i] < -999999 || r[0][i] > 999999) return -1;
+    int k = Replacement(r[0], n, m, r[1], r[2], r[3], r[4]);
+    if (mode) MergeRuns(r[0], n, r[3], r[4], k, r[5], r[6], r[7], r[8]);
+    return k;
+  }
   if (id == 5 && n >= 1 && n <= 16 && m >= 1 && m <= 64 && mode >= 0 && mode <= 2) {
     for (int i = 0; i < m; ++i)
       if (r[0][i] < 0 || r[0][i] > 2 || r[1][i] < 0 || r[1][i] >= n ||
@@ -530,7 +627,50 @@ static void checkUnionFind(void) {
   clearRows();
 }
 
+static void checkExternal(void) {
+  // 核对段边界、单调性、记录不丢失、相等元素的顺序。
+  for (int test = 0; test < 6565; ++test) {
+    int n = test < 6561 ? 8 : 64;
+    int mask = test;
+    for (int i = 0; i < n; ++i) {
+      r[0][i] = n == 8 ? mask % 3 - 1 :
+        test == 6561 ? n - i : test == 6562 ? i :
+        test == 6563 ? 7 : i % 2 ? 999999 : -999999;
+      mask /= 3;
+    }
+    for (int m = 2; m <= 8; ++m) {
+      int k = run(6,n,m,1), seen[64] = {0};
+      assert(k >= 1 && k <= (n+m-1)/m);
+      if (test == 6561) assert(k == (n+m-1)/m);
+      if (test == 6562 || test == 6563) assert(k == 1);
+      assert(r[4][0] == 0 && r[4][k] == n);
+      for (int i = 0; i < k; ++i) {
+        assert(r[4][i] < r[4][i+1]);
+        for (int j = r[4][i]; j < r[4][i+1]; ++j) {
+          int x = r[3][j];
+          assert(x >= 0 && x < n && !seen[x]++);
+          if (j > r[4][i]) assert(r[0][r[3][j-1]] <= r[0][x]);
+        }
+      }
+      for (int j = 0; j < n; ++j) {
+        int x = r[8][j];
+        assert(x >= 0 && x < n && seen[x]-- == 1);
+        if (j) {
+          int y = r[8][j-1];
+          assert(r[0][y] < r[0][x] || (r[0][y] == r[0][x] && y < x));
+        }
+      }
+    }
+  }
+  clearRows();
+  assert(run(6,2,3,0) == -1);
+  r[0][0] = 1000000;
+  assert(run(6,2,2,1) == -1);
+  clearRows();
+}
+
 int main(void) {
+  checkExternal();
   checkUnionFind();
   checkThreads();
   int weights[] = {0,5,9,12,13,16,45};
@@ -605,7 +745,7 @@ int main(void) {
     }
     assert(run(3,5,0,0)==best && r[7][0]==paths);
   }
-  puts("OK: huff, kmp, topo, critical, threaded, unionFind");
+  puts("OK: huff, kmp, topo, critical, threaded, unionFind, replacement and loser tree");
   return 0;
 }
 #endif
