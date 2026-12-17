@@ -113,12 +113,23 @@ h1{font-size:27px;letter-spacing:-.6px}
  #quickRanges span{gap:4px}
  #quickRanges span:before{width:11px}
 }
+#insertionRanges{display:flex;flex-wrap:wrap;gap:5px 18px;margin-top:12px;font-size:13px;color:#606875}
+#insertionRanges span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+#insertionRanges span:before{content:"";width:13px;height:11px;border-radius:3px;background:#f7f8fa;border:1px solid #cdd3dd}
+#insertionRanges span:first-child:before{background:#eaf8f2;border-color:#8dd7bb}
+#insertionRanges b{font:600 1em var(--mono)}
+#adjustedBounds{color:#137b5b}
+#plot.insertion{background:#f7f8fa;border-radius:9px}
+#plot.insertion:before{content:"";position:absolute;inset:0 auto 0 0;width:var(--adjustedWidth);background:#eaf8f2;border-radius:9px 0 0 9px;border-right:2px dashed #60b597;box-sizing:border-box;pointer-events:none}
+#plot.insertion.allAdjusted:before{border-radius:9px;border-right:0}
 #insertionGuide{display:flex;align-items:center;gap:5px 18px;flex-wrap:wrap;font-size:13px;color:#676e79;margin:12px 0 0}
 #insertionGuide span{white-space:nowrap}
 #insertionGuide b,.col.inGroup small{color:#245fc6;font-weight:600;background:#e9f1ff;border-radius:5px;padding:2px 5px;font-family:var(--mono)}
 .col.inGroup small{top:calc(100% + 4px);padding:2px 3px}
 .col.inGroup:not(.hot,.move,.empty) .bar{background:#bed5fc}
 @media(max-width:600px){
+ #insertionRanges{font-size:11px;gap:4px 12px;margin-top:9px}
+ #insertionRanges span{gap:4px}
  #insertionGuide{font-size:12px;gap:6px 10px}
  #insertionGuide b{padding:1px 3px}
 }
@@ -1198,6 +1209,10 @@ select+svg{transition:transform .16s ease,color .16s ease}
   <div id="quickRanges" hidden>
    <span>本轮范围 <b id="partitionBounds"></b></span>
    <span>当前扫描 <b id="scanBounds"></b></span>
+  </div>
+  <div id="insertionRanges" hidden>
+   <span>已调整 <b id="adjustedBounds"></b></span>
+   <span>未调整 <b id="pendingBounds"></b></span>
   </div>
   <div id="insertionGuide" hidden></div>
   <div id="heapPane" hidden>
@@ -2480,6 +2495,28 @@ function measure(){
  $('plot').style.setProperty('--numsize',font+'px');
  $('plot').style.setProperty('--minplot',Math.ceil(space*n+gap*(n-1)+16)+'px')
 }
+function insertionRanges(s,plot){
+ const direct=algo==='insertionSort';
+ $('insertionRanges').hidden=!direct;
+ plot.classList.toggle('insertion',direct);
+ if(!direct){
+  plot.classList.remove('allAdjusted');
+  return;
+ }
+ // 分界以已完成的轮次为准。无需移动时，首次比较即结束本轮。
+ const skipped=s.tag==='ic'&&steps[pos+1]?.tag!=='it';
+ const n=input.length;
+ const count=s.tag==='complete'?n:s.vars.i-(s.tag==='iw'||skipped?0:1);
+ $('adjustedBounds').textContent='[1, '+count+']';
+ $('pendingBounds').textContent=count===n?'—':'['+(count+1)+', '+n+']';
+ plot.classList.toggle('allAdjusted',count===n);
+ let width='100%';
+ if(count<n){
+  const left=plot.children[count-1],right=plot.children[count];
+  width=(left.offsetLeft+left.offsetWidth+right.offsetLeft)/2+'px';
+ }
+ plot.style.setProperty('--adjustedWidth',width);
+}
 function insertionGuide(s){
  const guide=$('insertionGuide'),binary=algo==='binaryInsertionSort';
  guide.hidden=!binary&&algo!=='shellSort';
@@ -2654,6 +2691,7 @@ function renderPlot(s,snap,old){
    node.title=`A[${i+baseOf(algo)}] = ${s.hole===i?'暂时空出':value}`+(i===candidate?'（'+$('candidateLabel').textContent+'）':'');
  }
  quickRanges(s,plot);
+ insertionRanges(s,plot);
  const showTail=heap&&['take','hs'].includes(s.tag);
  const focusIndex=showTail?s.heapSize-1:heap&&s.tag==='shrink'?s.heapSize:s.tag==='qf'?low:s.focus[0];
  if(v.scrollWidth>v.clientWidth&&focusIndex!==undefined){
