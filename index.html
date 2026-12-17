@@ -96,6 +96,25 @@ h1{font-size:27px;letter-spacing:-.6px}
 .legend i{width:9px;height:9px;border-radius:3px;background:var(--blue)}
 .legend span:nth-child(2) i{background:var(--orange)}
 .legend span:nth-child(3) i{background:var(--green)}
+#quickRanges{display:flex;flex-wrap:wrap;gap:5px 20px;align-items:center;margin-top:12px;color:#606875;font-size:13px}
+#quickRanges span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+#quickRanges b{font:600 13px var(--mono);color:#2b5fae}
+#quickRanges span:before{content:"";width:15px;height:11px;border-radius:3px;border:1px solid #aecbf6;background:#f0f6ff}
+#quickRanges span+span:before{height:5px;border:2px solid var(--blue);border-top:0;border-radius:0 0 3px 3px;background:none}
+#plot.quick{padding-bottom:34px;background:linear-gradient(#e5e8ee,#e5e8ee) left bottom 33px/100% 1px no-repeat}
+#plot.quick:after{display:none}
+#plot.quickRound:before{content:"";position:absolute;inset:0 auto 1px var(--roundLeft);width:var(--roundWidth);background:#f0f6ff;border:1px solid #bed5fa;box-sizing:border-box;border-radius:9px;pointer-events:none}
+#plot.quickScan:after{display:block;left:var(--scanLeft);right:auto;bottom:3px;width:var(--scanWidth);box-sizing:border-box;height:6px;background:none;border:2px solid var(--blue);border-top:none;border-radius:0 0 4px 4px}
+#plot.quick .outside:not(.done) .bar{background:#edf0f5}
+#plot.quick .outside:not(.done) b{color:#818897}
+#plot.quick .scanning small{color:#225fc1;font-weight:600}
+#plot.quick .scanning:not(.hot,.move,.empty,.done) .bar{background:#b5cff9}
+@media(max-width:520px){
+ #quickRanges{gap:4px 12px;margin-top:9px;font-size:11px}
+ #quickRanges b{font-size:11px}
+ #quickRanges span{gap:4px}
+ #quickRanges span:before{width:11px}
+}
 #insertionGuide{display:flex;align-items:center;gap:5px 18px;flex-wrap:wrap;font-size:13px;color:#676e79;margin:12px 0 0}
 #insertionGuide span{white-space:nowrap}
 #insertionGuide b,.col.inGroup small{color:#245fc6;font-weight:600;background:#e9f1ff;border-radius:5px;padding:2px 5px;font-family:var(--mono)}
@@ -1186,6 +1205,10 @@ select+svg{transition:transform .16s ease,color .16s ease}
   <div class="topline"><div class="metrics"><span>比较 <b id="countCmp"></b></span><span>写入 <b id="countWrites"></b></span><span id="quickPivot" hidden><span id="pivotLabel">暂存首元素</span> <b id="pivotValue"></b></span></div>
    <div class="legend"><span><i></i>比较中</span><span><i></i>交换 / 写入</span><span><i></i>已就位</span></div>
   </div>
+  <div id="quickRanges" hidden>
+   <span>本轮范围 <b id="partitionBounds"></b></span>
+   <span>当前扫描 <b id="scanBounds"></b></span>
+  </div>
   <div id="insertionGuide" hidden></div>
   <div id="heapPane" hidden>
    <div id="heapMeta"><span id="heapPhase"></span><span>待排 <b id="heapSize"></b></span><span id="heapOrder"></span><span id="heapHeld">暂存 A[0]<b id="heapTemp"></b></span></div>
@@ -2150,7 +2173,7 @@ function parseValues(raw) {
 }
 const algorithms={
  bubbleSort:['冒泡排序','Bubble Sort','O(n²)','O(1)',true,'相邻元素逆序时交换。每趟开始将 flag 置为 false，发生交换就改为 true。若整趟都没有交换，序列已有序，立即结束。','O(n²)','O(n)'],
- quickSort:['快速排序','Quick Sort','O(n log n)','O(log n) 平均',false,'取区间首元素为枢轴 pivot。先从右侧找小于枢轴的数填入左侧空位，再从左侧找大于枢轴的数填入右侧空位。指针相遇时放回枢轴，递归处理左右两段。最坏情况下递归栈需要 O(n) 空间。','O(n²)','O(n log n)'],
+ quickSort:['快速排序','Quick Sort','O(n log n)','O(log n) 平均',false,'浅蓝框标出本轮划分的完整区间，蓝色括线标出 low 到 high 的当前扫描范围，均包含两端。取区间首元素为枢轴 pivot。先从右侧找小于枢轴的数填入左侧空位，再从左侧找大于枢轴的数填入右侧空位。指针相遇时放回枢轴，递归处理左右两段。最坏情况下递归栈需要 O(n) 空间。','O(n²)','O(n log n)'],
  selectionSort:['简单选择排序','Selection Sort','O(n²)','O(1)',false,'以未排序区间首项为候选，依次查找更小的元素。扫描结束后，将最小项与区间首项交换。','O(n²)','O(n²)'],
  insertionSort:['直接插入排序','Insertion Sort','O(n²)','O(1)',true,'从 A[2] 开始，将每个新元素插入左侧有序区。若它比前一项小，先把它存到 A[0] 作为哨兵。向左扫描时，即使读到 A[0]，比较也会自然停止。','O(n²)','O(n)'],
  binaryInsertionSort:['折半插入排序','Binary Insertion Sort','O(n²)','O(1)',true,'先将 A[i] 暂存到 A[0]，再在左侧有序区折半查找。等于中点时继续向右，确保相等元素顺序不变。找到插入点后，将较大的元素从右向左依次后移。折半查找减少了比较次数，元素移动仍可能需要平方级时间。','O(n²)','O(n log n)'],
@@ -2560,6 +2583,34 @@ function drawHeap(s,snap){
   stage.scrollLeft=target.x-stage.clientWidth/2;
 }
 
+// 本轮边界取自 Partition 的第一步，扫描边界跟随每一步的 low、high。
+function quickRanges(s,plot){
+ const quick=algo==='quickSort',active=quick&&s.vars.pivot!==undefined;
+ const scanning=active&&s.tag!=='qf';
+ $('quickRanges').hidden=!quick;
+ plot.classList.toggle('quick',quick);
+ plot.classList.toggle('quickRound',active);
+ plot.classList.toggle('quickScan',scanning);
+ if(!quick)return;
+ const start=steps[rounds[s.round-1].start].vars;
+ const bounds=({low,high})=>'['+low+', '+high+']';
+ $('partitionBounds').textContent=active?bounds(start):'—';
+ $('scanBounds').textContent=scanning?bounds(s.vars):'—';
+ if(!active)return;
+ // 使用柱列的实际位置，兼容短数组的等间距分布与长数组横向滚动。
+ function mark(name,{low,high},padding){
+  const first=plot.children[low],last=plot.children[high];
+  plot.style.setProperty('--'+name+'Left',first.offsetLeft-padding+'px');
+  plot.style.setProperty('--'+name+'Width',last.offsetLeft+last.offsetWidth-first.offsetLeft+2*padding+'px');
+ }
+ mark('round',start,Math.min(7,Math.floor(parseFloat(getComputedStyle(plot).columnGap)/2)));
+ if(scanning)mark('scan',s.vars,0);
+ for(let i=0;i<input.length;i++){
+  const column=plot.children[i];
+  if(i<start.low||i>start.high)column.classList.add('outside');
+  else if(scanning&&i>=s.vars.low&&i<=s.vars.high)column.classList.add('scanning');
+ }
+}
 function renderPlot(s,snap,old){
  clearHeapMotion();
  const heap=algo==='heapSort';
@@ -2580,8 +2631,9 @@ function renderPlot(s,snap,old){
    node.querySelector('b').textContent=s.hole===i?'空':value;
    node.title=`A[${i+baseOf(algo)}] = ${s.hole===i?'暂时空出':value}`;
  }
+ quickRanges(s,plot);
  const showTail=heap&&['take','hs'].includes(s.tag);
- const focusIndex=showTail?s.heapSize-1:heap&&s.tag==='shrink'?s.heapSize:s.focus[0];
+ const focusIndex=showTail?s.heapSize-1:heap&&s.tag==='shrink'?s.heapSize:s.tag==='qf'?low:s.focus[0];
  if(v.scrollWidth>v.clientWidth&&focusIndex!==undefined){
   const focus=plot.children[focusIndex], rect=focus.getBoundingClientRect(),view=v.getBoundingClientRect();
   if(rect.left<view.left||rect.right>view.right)v.scrollLeft+=rect.left-view.left-v.clientWidth/3;
