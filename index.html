@@ -122,6 +122,20 @@ h1{font-size:27px;letter-spacing:-.6px}
 #plot.insertion{background:#f7f8fa;border-radius:9px}
 #plot.insertion:before{content:"";position:absolute;inset:0 auto 0 0;width:var(--adjustedWidth);background:#eaf8f2;border-radius:9px 0 0 9px;border-right:2px dashed #60b597;box-sizing:border-box;pointer-events:none}
 #plot.insertion.allAdjusted:before{border-radius:9px;border-right:0}
+.binaryRange:before{content:"";position:absolute;box-sizing:border-box;pointer-events:none;border:2px solid #568cf0;border-radius:10px;background:#eaf2ff}
+#plot.binaryRange{padding-top:33px;padding-bottom:28px}
+#plot.binaryRange:before{inset:0 auto 0 var(--rangeLeft);width:var(--rangeWidth)}
+#plot.binaryRange:after{bottom:27px}
+#plot.binaryRange .col:not(.inWindow,.empty,.move) .bar{background:#e9edf4}
+#plot.binaryRange .col:not(.inWindow,.empty,.move) b{color:#737d8f}
+#plot.binaryRange .inWindow:not(.hot,.move,.empty) .bar{background:#a8c9ff}
+#plot.binaryRange .inWindow small{top:calc(100% + 4px);color:#2059b7;font-weight:600;padding:2px 3px}
+#plot.binaryRange .anchor small{background:#2465d6;color:white;border-radius:4px}
+#plot.movingRange:before{border-color:#ef9e42;background:#fff4e4}
+#plot.movingRange .inWindow:not(.move,.empty) .bar{background:#facb91}
+#plot.movingRange .inWindow small{color:#a95307}
+#plot.movingRange .anchor small{background:#bd5c09;color:white}
+#insertionGuide .movingBounds b{background:#ffebd2;color:#a95307}
 #insertionGuide{display:flex;align-items:center;gap:5px 18px;flex-wrap:wrap;font-size:13px;color:#676e79;margin:12px 0 0}
 #insertionGuide span{white-space:nowrap}
 #insertionGuide b,.col.inGroup small{color:#245fc6;font-weight:600;background:#e9f1ff;border-radius:5px;padding:2px 5px;font-family:var(--mono)}
@@ -132,6 +146,9 @@ h1{font-size:27px;letter-spacing:-.6px}
  #insertionRanges span{gap:4px}
  #insertionGuide{font-size:12px;gap:6px 10px}
  #insertionGuide b{padding:1px 3px}
+}
+@media(max-width:400px){
+ #insertionGuide.binary{min-height:42px;align-content:center}
 }
 #viewport{overflow:auto hidden;margin:12px 0 17px;scrollbar-width:thin;scrollbar-color:#d4d5d8 transparent}
 #plot{height:clamp(175px,25vh,270px);display:flex;justify-content:space-around;position:relative;gap:clamp(6px,1.2vw,20px);padding:26px 8px 25px;min-width:var(--minplot);font-variant-numeric:tabular-nums}
@@ -884,6 +901,13 @@ select+svg{transition:transform .16s ease,color .16s ease}
 #searchPlot .legend{gap:12px}
 #searchArray{overflow-x:auto;scrollbar-width:thin;min-height:clamp(168px,23vh,244px);display:grid;align-items:center;padding:12px 1px}
 #searchCells{display:flex;gap:10px;min-width:max-content;justify-content:center}
+#searchCells.binary{padding:8px 3px}
+.searchGroup.binaryRange{position:relative}
+.searchGroup.binaryRange:before{grid-column:var(--first)/var(--after);inset:-7px -3px}
+.searchGroup.binaryRange .searchCell{position:relative}
+.searchGroup.binaryRange .searchCell:not(.excluded) span{color:#245fc6;font-weight:600}
+.searchGroup.binaryRange .searchCell:not(.excluded,.current,.edge) strong{background:white;border-color:#b4cffb}
+.searchGroup.binaryRange .current em{color:#154fae}
 .searchGroup{display:grid;gap:5px;grid-template-columns:repeat(var(--count),minmax(44px,1fr));flex:var(--count);max-width:calc(var(--count)*78px)}
 .searchIndex{grid-column:1/-1;color:#5d6778;background:#f5f7fa;border:1px solid var(--line);font-size:12px;height:48px;display:grid;place-content:center;text-align:center;border-radius:9px;line-height:18px}
 .searchIndex b{font:600 13px var(--mono);white-space:nowrap}
@@ -2517,18 +2541,48 @@ function insertionRanges(s,plot){
  }
  plot.style.setProperty('--adjustedWidth',width);
 }
-function insertionGuide(s){
+// 折半定位后，空位左侧还有 [low, hole] 需要右移。hole 是从 0 开始的内部下标。
+function binaryInsertionRange(s){
+ if(algo!=='binaryInsertionSort'||s.tag==='complete')return null;
+ const {low=1,high=s.vars.i-1,mid}=s.vars;
+ if(s.tag==='save'||s.tag==='bisect')return {low,high,anchor:mid};
+ return {low,high:Math.max(low,s.hole),anchor:low,moving:true};
+}
+// 能放下整个区间时只滚动到边框可见；过宽时仍跟随当前比较或写入项。
+function revealRange(box,cells,low,high,pad){
+ const left=cells[low-1].getBoundingClientRect().left-pad;
+ const right=cells[high-1].getBoundingClientRect().right+pad;
+ const view=box.getBoundingClientRect();
+ if(right-left>view.width)return false;
+ if(left<view.left)box.scrollLeft+=Math.floor(left-view.left);
+ else if(right>view.right)box.scrollLeft+=Math.ceil(right-view.right);
+ return true;
+}
+function markInsertionRange(plot,band){
+ plot.classList.toggle('binaryRange',!!band);
+ plot.classList.toggle('movingRange',!!band?.moving);
+ if(!band)return;
+ const first=plot.children[band.low-1],last=plot.children[band.high-1];
+ const pad=Math.min(8,parseFloat(getComputedStyle(plot).columnGap)/2);
+ plot.style.setProperty('--rangeLeft',first.offsetLeft-pad+'px');
+ plot.style.setProperty('--rangeWidth',last.offsetLeft+last.offsetWidth-first.offsetLeft+2*pad+'px');
+ return pad;
+}
+function insertionGuide(s,band){
  const guide=$('insertionGuide'),binary=algo==='binaryInsertionSort';
+ guide.classList.toggle('binary',binary);
  guide.hidden=!binary&&algo!=='shellSort';
  if(guide.hidden)return;
- const {i,low,high,mid,dk}=s.vars;
+ const {i,dk}=s.vars;
  if(s.type==='完成'){
   guide.innerHTML='<b>排序完成</b><span>'+input.length+' 个元素已按升序排列</span>';
  }else if(binary){
-  const locating=low===undefined||low<=high;
-  guide.innerHTML='<span>待插入 <b>'+s.vars['A[0]']+'</b></span>'+
-   (locating?'<span>查找区间 <b>['+(low??1)+', '+(high??i-1)+']</b></span>'+(mid?'<span>中点 <b>'+mid+'</b></span>':''):
-    '<span>插入位置 <b>'+low+'</b></span>')+
+  const {low,high,anchor,moving}=band;
+  const bounds='<b>['+low+', '+high+']</b>';
+  guide.innerHTML='<span>'+(s.tag==='place'?'已插入':'待插入')+' <b>'+s.vars['A[0]']+'</b></span>'+
+   (moving?'<span class="movingBounds">插入位置 <b>'+low+'</b></span>'+
+     (s.hole>=low?'<span class="movingBounds">待右移 '+bounds+'</span>':''):
+    '<span>查找区间 '+bounds+'</span>'+(anchor?'<span>中点 <b>'+anchor+'</b></span>':''))+
    (s.hole>=0?'<span>空位 <b>'+ (s.hole+1)+'</b></span>':'');
  }else{
   const gaps=rounds.map(r=>steps[r.start].vars.dk);
@@ -2674,16 +2728,20 @@ function renderPlot(s,snap,old){
  const paths=heap&&!snap&&Math.abs(old-pos)===1&&!rbReduce.matches?heapTransfers(steps[Math.max(pos,old)],old>pos):[];
  const plot=$('plot'),v=$('viewport');
  const min=Math.min(0,...input),max=Math.max(...input),range=max-min;
- insertionGuide(s);
- const {i:current,dk,low,high}=s.vars;
+ const band=binaryInsertionRange(s);
+ insertionGuide(s,band);
+ const {i:current,dk,low}=s.vars;
  const candidate=candidateIndex(s);
  if(Object.hasOwn(pickedMax,algo))$('candidateValue').textContent=candidate===null?'—':s.values[candidate];
  plot.classList.toggle('instant',snap);
  for(let i=0;i<input.length;i++){
    const node=plot.children[i],value=s.values[i];
    node.className='col '+(i===candidate?'candidate':s.focus.includes(i)?theme(s.type):s.settled.includes(i)?'done':'');
-   if(algo==='binaryInsertionSort'&&current&&low!==undefined&&high!==undefined&&low<=high)
-     node.classList.toggle('inGroup',i+1>=low&&i+1<=high);
+   if(band){
+    node.classList.toggle('inWindow',i+1>=band.low&&i+1<=band.high);
+    node.classList.toggle('anchor',i+1===band.anchor);
+    if(band.moving)node.classList.replace('hot','move');
+   }
    if(algo==='shellSort'&&current)node.classList.toggle('inGroup',(i+1-current)%dk===0);
    node.firstChild.style.height=(range?9+91*(value-min)/range:45)+'%';
    node.classList.toggle('empty',s.hole===i);
@@ -2692,9 +2750,11 @@ function renderPlot(s,snap,old){
  }
  quickRanges(s,plot);
  insertionRanges(s,plot);
+ const pad=markInsertionRange(plot,band);
  const showTail=heap&&['take','hs'].includes(s.tag);
  const focusIndex=showTail?s.heapSize-1:heap&&s.tag==='shrink'?s.heapSize:s.tag==='qf'?low:s.focus[0];
  if(v.scrollWidth>v.clientWidth&&focusIndex!==undefined){
+  if(band&&revealRange(v,plot.children,Math.min(band.low,focusIndex+1),Math.max(band.high,focusIndex+1),pad))return;
   const focus=plot.children[focusIndex], rect=focus.getBoundingClientRect(),view=v.getBoundingClientRect();
   if(rect.left<view.left||rect.right>view.right)v.scrollLeft+=rect.left-view.left-v.clientWidth/3;
  }
@@ -5346,16 +5406,19 @@ function renderSearch(s,source){
   drawRB(s,source==='seek',source==='record');
  }else{
   const groups=blocks.length?blocks:[{lo:linear?0:1,hi:values.length}];
+  const range=binary&&s.lo<=s.hi&&s.hit===undefined;
+  $('searchCells').classList.toggle('binary',binary);
   $('searchCells').innerHTML=groups.map(({lo,hi,max},j)=>{
    const picked=blocks.length&&s.block===j;
-   let html='<div class="searchGroup" style="--count:'+(hi-lo+1)+'">';
+   const bounds=range?';--first:'+s.lo+';--after:'+(s.hi+1):'';
+   let html='<div class="searchGroup'+(range?' binaryRange':'')+'" style="--count:'+(hi-lo+1)+bounds+'">';
    if(blocks.length){
     const state=picked?(s.tag==='INDEX'?'current':'edge'):j<s.block||s.tag!=='INDEX'?'excluded':'';
     html+='<div class="searchIndex '+state+'" title="下标 '+lo+' 至 '+hi+'">块 '+(j+1)+'<b>≤'+max+'</b></div>';
    }
    for(let i=lo;i<=hi;i++){
-    const active=i===s.idx,edge=binary&&(i===s.lo||i===s.hi)&&s.lo<=s.hi;
-    const state=active?(s.hit?'hit':'current'):!i||edge?'edge':i<s.lo||i>s.hi?'excluded':'';
+    const active=i===s.idx,edge=range&&(i===s.lo||i===s.hi);
+    const state=active?(s.hit?'hit':'current'):!i||edge?'edge':i<s.lo||i>s.hi||(binary&&s.hit)?'excluded':'';
     let mark=active?(s.hit?'命中':binary?'mid':'i'):!i?'哨兵':edge?(s.lo===s.hi?'L=H':i===s.lo?'low':'high'):'';
     if(!i&&active)mark='哨兵';
     html+='<div class="searchCell '+state+(i?'':' sentinel')+'"><em>'+mark+'</em><strong>'+(i?values[i-1]:key)+'</strong><span>'+i+'</span></div>';
@@ -5364,12 +5427,13 @@ function renderSearch(s,source){
   }).join('');
   const box=$('searchArray');
   const focus=box.querySelector('.current,.hit')||(linear?box.querySelector('.searchCell:last-child'):box.querySelector('.edge'));
-  if(focus){
+  const fits=range&&revealRange(box,box.querySelector('.searchGroup').children,s.lo,s.hi,3);
+  if(focus&&!fits){
    const a=focus.getBoundingClientRect(),b=box.getBoundingClientRect();
    if(a.left<b.left||a.right>b.right||source==='seek'||!tPos){
     box.scrollLeft+=a.left-b.left+(a.width>b.width?0:(a.width-b.width)/2);
    }
-  }else if(!tPos)box.scrollLeft=0;
+  }else if(!focus&&!tPos)box.scrollLeft=0;
   if(binary)summary+='　low = '+s.lo+'　high = '+s.hi+(s.idx>0?'　mid = '+s.idx:'');
   if(linear){title='扫描方向';summary='从右向左　A['+values.length+'] → A[1]　·　A[0] 为哨兵'}
   if(blocks.length){
