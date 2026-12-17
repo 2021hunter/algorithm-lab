@@ -15,6 +15,7 @@ from build_hash_table import hash_table_views
 from build_insertions import sources as insertion_sources
 from build_heap_sort import sources as heap_sources
 from build_graph import graph_views
+from build_practice import sources as practice_sources
 from build_mst import mst_views, path_views
 from build_multiway import multiway_views
 from build_search import search_views
@@ -127,7 +128,23 @@ def check_page():
     markup = Markup()
     markup.feed(page)
     markup.close()
-    groups = ("algoNav", "searchNav", "treeNav")
+    cpp, views = practice_sources()
+    require(cpp == (ROOT / "practice.cpp").read_text(), "rebuild practice.cpp")
+    embedded = json.loads(re.search(r"^const practiceCodes=(.+);$", page, re.M)[1])
+    binary = json.loads(re.search(r"^const practiceBinary=(.+);$", page, re.M)[1])
+    require(base64.b64decode(binary, validate=True).startswith(b"\0asm\1\0\0\0"), "practice module header")
+    require(embedded == views and set(views) == {"huffman", "bf", "kmp", "topo", "topoDFS", "critical"},
+            "rebuild using scripts/build_practice.py")
+    for key, view in views.items():
+        for lang in ("code", "cpp"):
+            source = view[lang].splitlines()
+            require(not any(t in view[lang] for t in ("STEP(", "#include", "main(")), key)
+            require(all(0 < v <= len(source) and source[v-1].strip() not in ("", "}", "{")
+                        for v in view["lines"].values()), f"{key}/{lang} invalid line mapping")
+    for key in ("huffman", "kmp", "topo", "critical"):
+        require(markup.ids.count(key + "Link") == 1, f"check {key} link")
+    print("OK: practice WebAssembly header and six paired tutorial views")
+    groups = ("algoNav", "searchNav", "treeNav", "stringNav")
     require(markup.nav_groups == dict.fromkeys(groups, "true"), "check sidebar disclosure controls")
     for control in (*groups, "editor", "plot", "narration", "play", "prev", "next",
                     "records", "source", "watch", "copy", "download", "gamePage", "slots"):
@@ -500,6 +517,8 @@ def check_native(engines):
                                 "-pedantic", str(program), "-o", str(out)], check=True)
                 return subprocess.check_output([str(out)], text=True, timeout=5).splitlines()
 
+            for row in run(ROOT / f"practice.{lang}"):
+                print(standard, row)
             for row in run(ROOT / f"hash_table.{lang}"):
                 print(standard, row)
             for row in run(ROOT / f"multiway.{lang}"):

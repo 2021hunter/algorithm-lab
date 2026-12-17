@@ -1,0 +1,379 @@
+// Offline algorithm lessons. Build with scripts/build_practice.py.
+typedef int Row[256];
+typedef Row Table[16];
+static Table r;
+#ifdef __wasm__
+extern void report(const char *, int, int, int, int, int);
+#define STEP(tag,a,b,c,d) report(#tag,__LINE__,a,b,c,d)
+#else
+#define STEP(tag,a,b,c,d) ((void)0)
+#endif
+
+int *address(void) { return &r[0][0]; }
+
+// @core huffman
+int Huffman(int n, Row w, Row parent, Row left, Row right,
+            Row code, Row len) {
+  int wpl = 0;
+  for (int i = 1; i <= 2*n-1; ++i) parent[i] = 0;
+  STEP(forest,n,0,0,0);
+  for (int k = n+1; k <= 2*n-1; ++k) {
+    int a = 0, b = 0;
+    for (int i = 1; i < k; ++i) {
+      if (parent[i]) continue;
+      if (!a || w[i] < w[a]) { b = a; a = i; }
+      else if (!b || w[i] < w[b]) b = i;
+    }
+    STEP(pick,k,a,b,wpl);
+    left[k] = a; right[k] = b;
+    parent[a] = parent[b] = k;
+    w[k] = w[a] + w[b];
+    wpl += w[k];
+    STEP(merge,k,a,b,wpl);
+  }
+  for (int i = 1; i <= n; ++i) {
+    code[i] = len[i] = 0;
+    for (int j = i; parent[j]; j = parent[j]) {
+      int bit = (right[parent[j]] == j);
+      code[i] |= bit << len[i];
+      ++len[i];
+      STEP(bit,i,j,parent[j],bit);
+    }
+  }
+  STEP(hdone,wpl,0,0,0);
+  return wpl;
+}
+
+int Encode(const Row text, int m, const Row code,
+           const Row len, Row bits) {
+  int size = 0;
+  for (int i = 0; i < m; ++i) {
+    int c = text[i];
+    for (int j = len[c]-1; j >= 0; --j)
+      bits[size++] = (code[c] >> j) & 1;
+    STEP(encode,i,c,size,0);
+  }
+  return size;
+}
+
+int Decode(int root, const Row left, const Row right,
+           const Row bits, int size, Row text) {
+  int p = root, m = 0;
+  for (int i = 0; i < size; ++i) {
+    p = bits[i] ? right[p] : left[p];
+    STEP(descend,i,p,m,bits[i]);
+    if (!left[p]) {
+      text[m++] = p;
+      STEP(letter,i,p,m,0);
+      p = root;
+    }
+  }
+  return p == root ? m : -1;
+}
+// @end
+
+// @core kmp
+void GetNext(const Row T, int m, Row next) {
+  int i = 1, j = 0;
+  next[1] = 0;
+  STEP(first,i,j,0,0);
+  while (i < m) {
+    if (j == 0 || T[i] == T[j]) {
+      ++i; ++j;
+      next[i] = j;
+      STEP(prefix,i,j,0,0);
+    } else {
+      int old = j;
+      j = next[old];
+      STEP(retry,i,old,j,0);
+    }
+  }
+}
+
+void GetNextval(const Row T, int m, const Row next, Row nextval) {
+  nextval[1] = 0;
+  STEP(opt,1,0,0,0);
+  for (int i = 2; i <= m; ++i) {
+    int j = next[i];
+    nextval[i] = T[i] == T[j] ? nextval[j] : j;
+    STEP(opt,i,j,nextval[i],0);
+  }
+}
+
+int IndexKMP(const Row S, int n, const Row T, int m, const Row jump) {
+  int i = 1, j = 1;
+  while (i <= n && j <= m) {
+    if (j == 0 || S[i] == T[j]) {
+      STEP(equal,i,j,0,0);
+      ++i; ++j;
+    } else {
+      STEP(miss,i,j,jump[j],0);
+      j = jump[j];
+      STEP(shift,i,j,0,0);
+    }
+  }
+  STEP(result,i,j,j>m ? i-m : 0,0);
+  return j > m ? i-m : 0;
+}
+// @end
+
+// @core bf
+int IndexBF(const Row S, int n, const Row T, int m) {
+  int i = 1, j = 1;
+  while (i <= n && j <= m) {
+    if (S[i] == T[j]) {
+      STEP(equal,i,j,0,0);
+      ++i; ++j;
+    } else {
+      STEP(miss,i,j,i-j+2,0);
+      i = i-j+2;
+      j = 1;
+      STEP(shift,i,j,0,0);
+    }
+  }
+  STEP(result,i,j,j>m ? i-m : 0,0);
+  return j > m ? i-m : 0;
+}
+// @end
+
+// @core topo
+int TopoSort(const Row edge, int n, int reverse,
+             Row degree, Row queue, Row order) {
+  int head = 0, tail = 0, count = 0;
+  for (int v = 0; v < n; ++v) {
+    degree[v] = 0;
+    for (int u = 0; u < n; ++u)
+      degree[v] += reverse ? edge[v*n+u] : edge[u*n+v];
+    if (!degree[v]) queue[tail++] = v;
+  }
+  STEP(ready,head,tail,0,0);
+  while (head < tail) {
+    int u = queue[head++];
+    order[count++] = u;
+    STEP(output,u,head,tail,count);
+    for (int v = 0; v < n; ++v) {
+      if (!(reverse ? edge[v*n+u] : edge[u*n+v])) continue;
+      --degree[v];
+      STEP(reduce,u,v,head,tail);
+      if (degree[v] == 0) {
+        queue[tail++] = v;
+        STEP(enqueue,u,v,head,tail);
+      }
+    }
+  }
+  STEP(sorted,count,n,0,0);
+  return count == n;
+}
+// @end
+
+// @core topoDFS
+int Visit(const Row edge, int n, int u, Row color, Row order, Row state) {
+  color[u] = 1;
+  STEP(enter,u,0,0,0);
+  for (int v = 0; v < n; ++v) {
+    if (!edge[u*n+v]) continue;
+    if (color[v] == 1) {
+      STEP(backEdge,u,v,0,0);
+      return 0;
+    }
+    if (!color[v] && !Visit(edge,n,v,color,order,state)) return 0;
+  }
+  color[u] = 2;
+  order[--state[0]] = u;
+  STEP(exitDFS,u,state[0],0,0);
+  return 1;
+}
+
+int TopoDFS(const Row edge, int n, Row color, Row order) {
+  Row state;
+  state[0] = n;
+  for (int u = 0; u < n; ++u) color[u] = 0;
+  STEP(dfsInit,n,0,0,0);
+  for (int u = 0; u < n; ++u)
+    if (!color[u] && !Visit(edge,n,u,color,order,state)) return 0;
+  STEP(sorted,n,n,0,0);
+  return 1;
+}
+// @end
+
+// @core critical
+int CriticalPath(const Row w, int n, Row ve, Row vl,
+                 Row order, Row slack, Row degree) {
+  int count = 0, tail = 0, duration = 0;
+  for (int v = 0; v < n; ++v) {
+    ve[v] = degree[v] = 0;
+    for (int u = 0; u < n; ++u)
+      if (w[u*n+v] >= 0) ++degree[v];
+    if (!degree[v]) order[tail++] = v;
+  }
+  STEP(earlyInit,tail,0,0,0);
+  while (count < tail) {
+    int u = order[count++];
+    STEP(earlyVertex,u,count,0,0);
+    for (int v = 0; v < n; ++v) {
+      int cost = w[u*n+v];
+      if (cost < 0) continue;
+      int candidate = ve[u] + cost;
+      if (ve[v] < candidate) ve[v] = candidate;
+      STEP(early,u,v,candidate,0);
+      if (--degree[v] == 0) order[tail++] = v;
+    }
+    if (duration < ve[u]) duration = ve[u];
+  }
+  if (count != n) {
+    STEP(cycle,count,0,0,0);
+    return -1;
+  }
+  for (int i = 0; i < n; ++i) vl[i] = duration;
+  STEP(lateInit,duration,0,0,0);
+  for (int i = n-1; i >= 0; --i) {
+    int u = order[i];
+    for (int v = 0; v < n; ++v) {
+      int cost = w[u*n+v];
+      if (cost < 0) continue;
+      int candidate = vl[v] - cost;
+      if (vl[u] > candidate) vl[u] = candidate;
+      STEP(late,u,v,candidate,0);
+    }
+  }
+  for (int u = 0; u < n; ++u) {
+    for (int v = 0; v < n; ++v) {
+      if (w[u*n+v] < 0) continue;
+      int e = ve[u], l = vl[v] - w[u*n+v];
+      slack[u*n+v] = l - e;
+      STEP(activity,u,v,e,l);
+    }
+  }
+  STEP(finished,duration,0,0,0);
+  return duration;
+}
+// @end
+
+// Enumerate critical routes, including ties across several sources and sinks.
+static void routes(int n, int u, int depth) {
+  r[6][depth] = u;
+  int sink = 1;
+  for (int v=0;v<n;v++) if (r[0][u*n+v]>=0) {
+    sink = 0;
+    if (r[4][u*n+v]==0) routes(n,v,depth+1);
+  }
+  if (sink && depth>0) {
+    STEP(route,depth+1,0,0,0);
+    ++r[7][0];
+  }
+}
+
+int run(int id, int n, int m, int mode) {
+  (void)mode;
+  if (id == 0 && n >= 2 && n <= 12 && m >= 0 && m <= 20) {
+    int cost = Huffman(n,r[0],r[1],r[2],r[3],r[4],r[5]);
+    int size = Encode(r[6],m,r[4],r[5],r[7]);
+    Decode(2*n-1,r[2],r[3],r[7],size,r[8]);
+    return cost;
+  }
+  if (id == 1 && n >= 1 && n <= 64 && m >= 1 && m <= 24) {
+    if (mode == 0) return IndexBF(r[0],n,r[1],m);
+    GetNext(r[1],m,r[2]);
+    if (mode == 2) GetNextval(r[1],m,r[2],r[3]);
+    return IndexKMP(r[0],n,r[1],m,r[mode+1]);
+  }
+  if (id == 2 && n >= 1 && n <= 12) {
+    if (mode == 1) return TopoDFS(r[0],n,r[1],r[3]);
+    return TopoSort(r[0],n,mode==2,r[1],r[2],r[3]);
+  }
+  if (id == 3 && n >= 1 && n <= 12) {
+    int cost = CriticalPath(r[0],n,r[1],r[2],r[3],r[4],r[5]);
+    r[7][0]=0;
+    if(cost>=0) for(int u=0;u<n;u++){
+      int source=1;
+      for(int v=0;v<n;v++) if(r[0][v*n+u]>=0) source=0;
+      if(source) routes(n,u,0);
+    }
+    return cost;
+  }
+  return -1;
+}
+
+#ifndef __wasm__
+#include <assert.h>
+#include <stdio.h>
+static void clearRows(void) {
+  for(int i=0;i<16;++i) for(int j=0;j<256;++j) r[i][j]=0;
+}
+int main(void) {
+  int weights[] = {0,5,9,12,13,16,45};
+  for (int i=1;i<=6;i++) r[0][i]=weights[i];
+  for (int i=0;i<6;i++) r[6][i]=i+1;
+  assert(run(0,6,6,0)==224);
+  for (int i=0;i<6;i++) assert(r[8][i]==i+1);
+  clearRows();
+  for (int i=1;i<=12;i++) r[0][i]=1;
+  for (int i=0;i<20;i++) r[6][i]=i%12+1;
+  assert(run(0,12,20,0)==44);
+  for (int i=0;i<20;i++) assert(r[8][i]==i%12+1);
+  clearRows();
+  for(int i=1;i<=5;i++) r[1][i]=" ABABC"[i];
+  for(int i=1;i<=9;i++) r[0][i]=" ABABABCAB"[i];
+  for(int mode=0;mode<=2;mode++) assert(run(1,9,5,mode)==3);
+  assert(r[2][5]==3 && r[3][3]==0 && r[3][4]==1);
+  for (int n=1;n<=7;n++) for (int m=1;m<=5;m++)
+    for (int s=0;s<(1<<n);s++) for (int t=0;t<(1<<m);t++) {
+      for(int i=1;i<=n;i++) r[0][i]=(s>>(i-1))&1;
+      for(int j=1;j<=m;j++) r[1][j]=(t>>(j-1))&1;
+      int expected=run(1,n,m,0);
+      assert(run(1,n,m,1)==expected && run(1,n,m,2)==expected);
+    }
+  clearRows();
+  for (int mask=0;mask<4096;mask++) {
+    int bit=0;
+    for(int u=0;u<4;u++) for(int v=0;v<4;v++)
+      if(u!=v) r[0][4*u+v]=(mask>>bit++)&1;
+    int ok=run(2,4,0,0);
+    for (int mode=0;mode<3;mode++) {
+      assert(run(2,4,0,mode)==ok);
+      if(!ok) continue;
+      int pos[4]={0};
+      for(int i=0;i<4;i++) pos[r[3][i]]=i;
+      for(int u=0;u<4;u++) for(int v=0;v<4;v++) if(r[0][4*u+v])
+        assert(mode==2 ? pos[u]>pos[v] : pos[u]<pos[v]);
+    }
+  }
+  clearRows();
+  for(int i=0;i<256;i++) r[0][i]=-1;
+  r[0][1]=3; r[0][2]=2; r[0][7]=4; r[0][11]=5;
+  assert(run(3,4,0,0)==7 && r[7][0]==2);
+  r[0][11]=3;
+  assert(run(3,4,0,0)==7 && r[7][0]==1 && r[4][11]==2);
+  r[0][12]=1;
+  assert(run(3,4,0,0)==-1 && r[7][0]==0);
+  for(int mask=0;mask<1024;mask++){
+    for(int i=0;i<25;i++) r[0][i]=-1;
+    int bit=0;
+    for(int u=0;u<5;u++) for(int v=u+1;v<5;v++){
+      if(mask&(1<<bit)) r[0][u*5+v]=(bit+mask)%7;
+      ++bit;
+    }
+    int best=0,paths=0;
+    for(int set=1;set<32;set++){
+      int first=-1,last=-1,sum=0,ok=1;
+      for(int i=0;i<5;i++) if(set&(1<<i)){
+        if(first<0) first=i;
+        if(last>=0){
+          int w=r[0][last*5+i];
+          if(w<0) ok=0;
+          sum+=w;
+        }
+        last=i;
+      }
+      for(int i=0;i<5;i++)
+        if(r[0][i*5+first]>=0 || r[0][last*5+i]>=0) ok=0;
+      if(!ok || first==last) continue;
+      if(sum>best){ best=sum;paths=0; }
+      if(sum==best) ++paths;
+    }
+    assert(run(3,5,0,0)==best && r[7][0]==paths);
+  }
+  puts("OK: huff, kmp, topo, critical");
+  return 0;
+}
+#endif

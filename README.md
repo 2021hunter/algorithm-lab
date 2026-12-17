@@ -8,7 +8,16 @@
 
 下载仓库并解压，用 Chrome 打开 [index.html](index.html)。也可以单独下载这个 HTML 文件。页面内嵌排序、查找、树和图实验所需的 WebAssembly 模块，无需启动服务或安装编译器。
 
-排序、查找、树与图的「参考代码」右上角都可以切换 C 和 C++。放大代码后也能切换，当前步骤和高亮保持同步。树与图的两种语言共用同一组演示步骤，复制时只取所选语言的核心函数。完整的 [树与图 C++17 示例](tree-graph-algorithms.cpp) 可单独编译运行。
+排序、查找、串、树与图的「参考代码」右上角都可以切换 C 和 C++。放大代码后也能切换，当前步骤和高亮保持同步。树与图的两种语言共用同一组演示步骤，复制时只取所选语言的核心函数。完整的 [树与图 C++17 示例](tree-graph-algorithms.cpp) 可单独编译运行。
+
+## 编码、串匹配与有向图
+
+- [哈夫曼树与编码](https://2021hunter.github.io/algorithm-lab/#huffman) 每轮合并两棵树，累计 WPL，逐个字符编码再解码。
+- [串的模式匹配](https://2021hunter.github.io/algorithm-lab/#kmp) 比较 BF、KMP 和改进 KMP，逐项计算 next 和 nextval。
+- [拓扑排序](https://2021hunter.github.io/algorithm-lab/#topo) 在同一张图上比较入度法、DFS、逆拓扑，观察多个起点与有环输入。
+- [关键路径](https://2021hunter.github.io/algorithm-lab/#critical) 正向计算 ve，逆向计算 vl，核对每项活动的余量与多条关键路径。
+
+详见[示例、预览与输入说明](docs/practice.md)。可单独下载 [C 源码](practice.c) 和 [C++ 源码](practice.cpp)。
 
 ## 排序演示
 
