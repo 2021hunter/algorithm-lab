@@ -877,7 +877,49 @@ int ListOps(LinkNode *pool, int used, const Row op,
 }
 // @end
 
+// @core sharedStack
+// s = 0 为左栈，s = 1 为右栈。op 为 1 入栈、2 出栈、3 读栈顶。
+int SharedStack(int m, const Row side, const Row op, const Row value,
+                int n, Row data, Row top, Row taken) {
+  top[0] = -1;
+  top[1] = m;
+  for (int i = 0; i < n; ++i) {
+    int s = side[i];
+    int step = s == 0 ? 1 : -1;
+    STEP(ssBegin,i,top[0],top[1],0);
+    if (op[i] == 1) {
+      if (top[0] + 1 == top[1]) {
+        STEP(ssFull,i,top[0],top[1],0);
+        continue;
+      }
+      top[s] += step;
+      STEP(ssMove,i,top[0],top[1],value[i]);
+      data[top[s]] = value[i];
+      STEP(ssWrite,i,top[0],top[1],value[i]);
+    } else {
+      if (top[s] == (s == 0 ? -1 : m)) {
+        STEP(ssEmpty,i,top[0],top[1],0);
+        continue;
+      }
+      taken[i] = data[top[s]];
+      STEP(ssRead,i,top[0],top[1],taken[i]);
+      if (op[i] == 2) {
+        top[s] -= step;
+        STEP(ssPop,i,top[0],top[1],taken[i]);
+      }
+    }
+  }
+  STEP(ssDone,n,top[0],top[1],0);
+  return top[1] - top[0] - 1;
+}
+// @end
+
 int run(int id, int n, int m, int mode) {
+  if (id == 12 && n >= 1 && n <= 64 && m >= 1 && m <= 12) {
+    for (int i=0; i<n; ++i)
+      if (r[0][i]<0 || r[0][i]>1 || r[1][i]<1 || r[1][i]>3) return -1;
+    return SharedStack(m,r[0],r[1],r[2],n,r[3],r[4],r[5]);
+  }
   if (id == 11 && n >= 1 && n <= 64 && m >= 0 && m <= 16) {
     LinkNode pool[81];
     for (int i=0; i<=m; ++i) {
@@ -1236,7 +1278,46 @@ static void checkExpressionTree(void) {
   clearRows();
 }
 
+static void checkSharedStack(void) {
+  clearRows();
+  // Compare all length-five sequences of six operations with two plain stacks.
+  for (int m=1; m<=12; ++m) for (int mask=0; mask<7776; ++mask) {
+    int stacks[2][12], size[2]={0,0}, expected[5]={0}, code=mask;
+    for (int i=0; i<5; ++i) {
+      int s=code%2, op=code/2%3+1;
+      code/=6;
+      r[0][i]=s; r[1][i]=op; r[2][i]=i*3-5;
+      r[5][i]=0;
+      if (op==1) {
+        if (size[0]+size[1]<m) stacks[s][size[s]++]=r[2][i];
+      } else if (size[s]) {
+        expected[i]=stacks[s][size[s]-1];
+        if (op==2) --size[s];
+      }
+    }
+    assert(run(12,5,m,0)==m-size[0]-size[1]);
+    assert(r[4][0]==size[0]-1 && r[4][1]==m-size[1]);
+    for (int i=0;i<5;++i) assert(r[5][i]==expected[i]);
+    for (int s=0;s<2;++s) for (int j=0;j<size[s];++j)
+      assert(r[3][s?m-j-1:j]==stacks[s][j]);
+  }
+  for (int s=0;s<2;++s) {
+    for (int i=0;i<64;++i) {
+      r[0][i]=s;
+      r[1][i]=1;
+      r[2][i]=i;
+    }
+    r[1][62]=2;
+    r[0][63]=1-s;
+    assert(run(12,64,12,0)==0 && r[5][62]==11);
+    assert(r[3][s?0:11]==63);
+  }
+  assert(run(12,1,0,0)==-1 && run(12,1,13,0)==-1);
+  clearRows();
+}
+
 int main(void) {
+  checkSharedStack();
   checkExpressionTree();
   check_linkedList();
   check_queue();
@@ -1318,7 +1399,7 @@ int main(void) {
     }
     assert(run(3,5,0,0)==best && r[7][0]==paths);
   }
-  puts("OK: linkedList, queue, evaluate, brackets, postfix, huff, kmp, topo, critical, threaded, unionFind, replacement, loser tree, optimal merge and multi-pass");
+  puts("OK: shared stack, linkedList, queue, evaluate, brackets, postfix, huff, kmp, topo, critical, threaded, unionFind, replacement, loser tree, optimal merge and multi-pass");
   return 0;
 }
 #endif

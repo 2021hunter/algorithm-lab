@@ -12,6 +12,7 @@
 
 ## 线性结构
 
+- [共享栈](https://2021hunter.github.io/algorithm-lab/#sharedStack) 左栈向右、右栈向左增长，共用一块数组。观察栈满时一个栈出栈，另一个栈复用刚释放的空位。
 - [单链表操作](https://2021hunter.github.io/algorithm-lab/#linkedList) 按位插删、按值查找、按位取值和反转，观察指针如何改接。
 - [循环队列](https://2021hunter.github.io/algorithm-lab/#queue) 可修改数组长度，演示入队、出队、读队头、判空、判满和回绕。
 - [后缀表达式求值](https://2021hunter.github.io/algorithm-lab/#evaluate) 输入 `12 3 4 + * 5 -`，观察两个操作数如何出栈，最后得到 79。

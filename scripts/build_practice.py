@@ -39,7 +39,7 @@ def views(source):
                     offset = 1
                 if tag in {"eshort", "ezero", "eoverflow", "eend"}:
                     offset = 1
-                if tag in {"qbegin", "qend"}:
+                if tag in {"qbegin", "qend", "ssBegin", "ssDone"}:
                     offset = 1
                 if tag in {"nreverse", "nmiss", "nend"}:
                     offset = 1
