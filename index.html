@@ -1313,11 +1313,17 @@ select+svg{transition:transform .16s ease,color .16s ease}
 }
 #practiceEditor #fanField{flex:0 0 auto}
 #practiceEditor #fanField input{width:56px}
-.planForest .pick rect{fill:#e7f1ff;stroke:#3478f6;stroke-width:2}
+.planForest .pick rect{fill:#fff2df;stroke:#ed9235;stroke-width:2}
+.planForest .pick text{fill:#9b4c09}
+.planForest .won text{fill:#096f52}
+.planForest .links{stroke-linejoin:round;stroke-linecap:round}
 .planForest .dummy rect{stroke-dasharray:4 3}
-.planForest path.recent{stroke:#24ab83;stroke-width:2}
+.planForest .recent path{stroke:#24ab83;stroke-width:2}
 .planForest text.value{font-size:14px}
-.planForest+.prBand{justify-content:center;margin-bottom:12px;flex-wrap:wrap}
+.planMath{display:flex;justify-content:center;align-items:center;gap:4px 24px;flex-wrap:wrap;margin:8px 0 12px}
+.planMath .prBand{margin:0;justify-content:center}
+.planMath .prBand:last-child b{color:#087655}
+@media(max-width:620px){.planMath{flex-direction:column}.planMath .prBand{font-size:12px}}
 .passLists{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:12px}
 .passLists.finished{display:block}
 .passLists>div{min-width:0}
@@ -1338,7 +1344,7 @@ select+svg{transition:transform .16s ease,color .16s ease}
 @media(max-width:420px){
  #practiceEditor #fanField input{width:52px}
  #practicePlot:has(.planForest,.passLists) #prSummary strong{flex-basis:100%}
- .planForest+.prBand b{font-size:11px;letter-spacing:0}
+ .planMath .prBand b{font-size:11px;letter-spacing:0}
  .planCompare strong{width:100%}
  #practiceEditor:has(#fanField:not([hidden])) #prRandom{flex-basis:55%}
 }
@@ -4200,7 +4206,10 @@ function treeGo(index,source){
  const s=tSteps[tPos];
  if(tPos===tSteps.length-1)treeStop();
  const lesson=activeLesson();
- const animate=Math.abs(tPos-lesson.pos)===1&&!source&&!rbReduce.matches;
+ const replayMerge=source==='record'&&isPractice()&&lesson.spec.key==='external'&&lesson.mode===2&&
+  (s.tag==='ojoin'||s.tag==='opad')&&!rbReduce.matches;
+ if(replayMerge)$('prBody').innerHTML=optimalForest(tSteps[tPos-1],lesson);
+ const animate=replayMerge||(Math.abs(tPos-lesson.pos)===1&&!source&&!rbReduce.matches);
  lesson.pos=tPos;
  if(isPractice())lesson.spec.render(s,lesson,animate);
  else if(isSearch())renderSearch(s,source);
@@ -7050,7 +7059,7 @@ const runName=(pass,j)=>(pass?String.fromCharCode(64+pass):'R')+j;
 function buildMergePlan(values,m,mode,fan){
  const n=values.length,optimal=mode===2,inputs={0:values,9:[fan]};
  let total=0,cost=0,k=0;
- let nodes=[],picked=[],roots=[],current=-1,merged=-1;
+ let nodes=[],picked=[],roots=[],sums=[],current=-1,merged=-1;
  let sources=[],dest=[],lo=-1,hi=-1,win=-1,tails=[];
  const read=(row,count,start=0)=>Array.from(row.subarray(start,start+count));
  function treeStep(tag,[a,b,c,d],r){
@@ -7074,7 +7083,7 @@ function buildMergePlan(values,m,mode,fan){
    type='选取';label=nodes[a].name+' · '+nodes[a].w;
    why='选择剩余根中最小的权值 '+nodes[a].w+'，同权时先取编号小的结点。本轮已选 '+picked.length+' / '+fan+'。';
   }else if(tag==='ojoin'){
-   cost=c;merged=current=a;
+   cost=c;merged=current=a;sums=[...sums,b];
    const name='M'+total;
    nodes=[...nodes,{name,w:b,children:picked,level:1+Math.max(...picked.map(i=>nodes[i].level))}];
    roots=[...roots.filter(i=>r[6][i]===-1),a];
@@ -7085,7 +7094,7 @@ function buildMergePlan(values,m,mode,fan){
    why='叶子权值乘以深度再求和，等于各次合并长度之和。共读 '+b+' 条、写 '+b+' 条。';
    picked=[];
   }
-  return {type,label,why,vars,round,roots,nodes,picked,merged,current,cost,turn:total};
+  return {type,label,why,vars,round,roots,nodes,picked,merged,current,cost,sums,turn:total};
  }
  function passStep(tag,[a,b,c,d],r){
   let type,label,why,vars={},round;
@@ -7137,36 +7146,99 @@ function buildMergePlan(values,m,mode,fan){
  // 两个视图使用同一输入和路数，完成前不展示另一方案的最终代价。
  const other=optimal?3:2;
  const alternate=practiceRun(externalViews[other],6,n,m,other,inputs,()=>null).result;
- return {...view,n,m,valuesIn:values,fan,total,alternate,levels:optimal?nodes.at(-1).level:0,
+ const rootOrder=optimal?[...view.steps.filter(s=>s.tag==='opick').map(s=>s.current),roots[0]]:[];
+ return {...view,n,m,valuesIn:values,fan,total,alternate,rootOrder,leaves:nodes.length-sums.length,levels:optimal?nodes.at(-1).level:0,
   cost:optimal?'叶权 = 段长 · WPL = 归并长度之和':'顺序比较段首 · 单趟 O(n × 路数)'};
 }
+// 根的顺序直接取自 C 模块的选取事件，权值相同也与代码中的编号顺序一致。
 function optimalForest(s,g){
- const compact=$('prBody').clientWidth<580,dx=compact?54:82,dy=compact?64:76;
- const {nodes,roots,picked,current}=s,paths=[],boxes=[];
+ const available=$('prBody').clientWidth,compact=available<580;
+ const {nodes,roots,picked}=s,terms=[];
+ const dx=Math.max(52,Math.min(compact?66:88,Math.floor((available-4)/g.leaves))),dy=compact?64:76;
  const levels=Math.max(...roots.map(i=>nodes[i].level));
- const height=66+Math.min(Math.max(1,g.levels),Math.max(2,levels))*dy;
- const terms=[];
- let leaf=0;
+ const height=66+Math.max(1,g.levels)*dy;
+ // 预留虚段和上层空间。加入虚段时只平移原有段，避免改变画布中心。
+ const top=33+(Math.min(2,g.levels)-Math.min(2,levels))*dy/2;
+ let leaf=(g.leaves-nodes.filter(n=>!n.children.length).length)/2;
  function place(i,depth){
   const node=nodes[i],children=node.children.map(j=>place(j,depth+1));
   if(!children.length&&!node.dummy)terms[i]=node.w+'×'+depth;
   const x=children.length?(children[0].x+children.at(-1).x)/2:(leaf+++.5)*dx;
-  const y=(height-levels*dy)/2+depth*dy;
-  for(const p of children){
-   const mid=y+dy/2;
-   paths.push('<path class="'+(i===s.merged?'recent':'')+'" d="M'+x+' '+y+' V'+mid+' H'+p.x+' V'+p.y+'"/>');
-  }
+  const y=top+depth*dy;
+  const edges=children.map(p=>'<path pathLength="1" d="M'+x+' '+(y+22)+' V'+(y+dy/2)+' H'+p.x+' V'+(p.y-22)+'"/>').join('');
   const state=picked.includes(i)?'pick':node.children.length?'won':'';
-  boxes.push('<g data-node="'+i+'" class="'+state+(node.dummy?' dummy':'')+'" transform="translate('+x+' '+y+')">'+
-   '<rect x="-23" y="-22" width="46" height="44" rx="8"/><text y="-6">'+node.name+'</text><text class="value" y="11">'+node.w+'</text></g>');
-  return {x,y};
+  const box='<g data-node="'+i+'" class="'+state+(node.dummy?' dummy':'')+'" transform="translate('+x+' '+y+')">'+
+   '<g><rect x="-23" y="-22" width="46" height="44" rx="8"/><text y="-6">'+node.name+'</text><text class="value" y="11">'+node.w+'</text></g></g>';
+  const html='<g data-branch="'+i+'"><g class="links'+(i===s.merged?' recent':'')+'">'+edges+'</g>'+
+   children.map(p=>p.html).join('')+box+'</g>';
+  return {x,y,html};
  }
- roots.forEach(i=>place(i,0));
+ const trees=g.rootOrder.filter(i=>roots.includes(i)).map(i=>place(i,0).html).join('');
  const equation=picked.map(i=>nodes[i].w);
- const summary=equation.length?equation.join(' + ')+' = '+(s.tag==='ojoin'?nodes[current].w:s.vars.sum):
-  s.tag==='odone'?(terms.length<=8?terms.join(' + '):'各段长度 × 对应深度之和')+' = '+s.cost:'每次选取 '+g.fan+' 个最小权值，虚段权值为 0';
- return '<div class="prScroll extGraph planForest" tabindex="0"><svg role="img" aria-label="最佳归并树，叶子显示归并段长度" width="'+leaf*dx+'" height="'+height+'">'+paths.join('')+boxes.join('')+'</svg></div>'+
-  prBand(equation.length?'本轮合计':s.tag==='odone'?'WPL':'归并规则',summary);
+ const summary=equation.length===1?String(equation[0]):equation.length?equation.join(' + ')+' = '+(s.tag==='ojoin'?nodes[s.current].w:s.vars.sum):
+  s.tag==='odone'?(terms.length<=8?terms.join(' + '):'各段长度 × 对应深度之和')+' = '+s.cost:'根按权值从小到大排列，同权时编号小的在前';
+ const sums=s.sums.length>6?[s.cost-s.sums.at(-1),s.sums.at(-1)]:s.sums;
+ const cumulative=sums.length?(sums.length===1?'0 + ':'')+sums.join(' + ')+' = '+s.cost:'0';
+ return '<div class="prScroll extGraph planForest" tabindex="0"><svg role="img" aria-label="最佳归并树，叶子显示归并段长度" width="'+g.leaves*dx+'" height="'+height+'">'+trees+'</svg></div>'+
+  '<div class="planMath">'+prBand(equation.length?'本轮合计':s.tag==='odone'?'叶权 × 深度':'排列规则',summary)+
+  prBand('累计 WPL',cumulative)+'</div>';
+}
+
+// 捕获正在播放的中间位置，快速前进或回退时从屏幕上的实际位置衔接。
+function forestPositions(chart){
+ const points=new Map();
+ for(const node of chart.querySelectorAll('[data-node]')){
+  const {e:x,f:y}=node.getCTM();
+  points.set(+node.dataset.node,{x,y});
+ }
+ return points;
+}
+function moveForest(chart,s,from){
+ const svg=chart.querySelector('svg'),to=forestPositions(chart);
+ const speed=Number($('treeSpeed').value),duration=Math.min(1500,820/speed);
+ const join=s.tag==='ojoin',children=join?s.nodes[s.current].children:[];
+ const travel=(x,y)=>'translate('+x+'px,'+y+'px)';
+ const easing='cubic-bezier(.35,0,.2,1)';
+ const options={duration,easing:'linear'};
+ // 已合并的树可能也要从上方经过。按两棵树的高度分配空间，避免叶子穿过新根。
+ const displaced=join?s.roots.filter(i=>i!==s.current&&from.get(i)?.x>to.get(i).x):[];
+ const stepY=join?to.get(children[0]).y-to.get(s.current).y:0;
+ const overHeight=Math.max(0,...displaced.map(i=>s.nodes[i].level*stepY));
+ const lowerY=join?Math.min(90+overHeight,svg.height.baseVal.value-29-s.nodes[s.current].level*stepY):0;
+ const focus=svg.querySelector('[data-node="'+s.current+'"]');
+ // 合并时，连续选中的根在新父结点下仍保持相对位置，整组共用一条移动轨迹。
+ for(const branch of svg.children){
+  const i=+branch.dataset.branch,forming=join&&i===s.current&&!from.has(i);
+  const anchor=forming?children[0]:i;
+  const start=from.get(anchor),finish=to.get(anchor);
+  if(!start){
+   branch.animate([{opacity:0,transform:travel(0,-12)},{opacity:1,transform:travel(0,0)}],{duration:duration*.58,easing});
+   continue;
+  }
+  const dx=start.x-finish.x,dy=start.y-finish.y;
+  const first={transform:travel(dx,dy),easing},last={transform:travel(0,0)};
+  if(forming){
+   // 先留出父结点位置，再展开连线。新树与其他根分上下两条轨迹归位。
+   const lane=dx?lowerY-to.get(i).y:0;
+   branch.animate([first,{offset:.4,transform:travel(dx,lane),easing},
+    {offset:.86,transform:travel(0,lane),easing},last],options);
+   focus.firstElementChild.animate([{opacity:0,transform:'translateY(20px) scale(.7)'},{opacity:1,transform:'translateY(0) scale(1)'}],
+    {duration:duration*.32,delay:duration*.06,fill:'backwards',easing});
+   for(const path of branch.querySelectorAll(':scope > .links path')){
+    path.animate([{strokeDasharray:'1',strokeDashoffset:1},{strokeDasharray:'1',strokeDashoffset:0}],
+     {duration:duration*.32,delay:duration*.18,fill:'backwards',easing});
+   }
+  }else if(join&&dx){
+   const lane=32-finish.y;
+   const scale=Math.min(1,(lowerY-60)/(s.nodes[i].level*stepY+22));
+   branch.style.transformOrigin=finish.x+'px '+finish.y+'px';
+   branch.animate([first,{offset:.34,transform:travel(dx,lane)+' scale('+scale+')',easing},
+    {offset:.84,transform:travel(0,lane)+' scale('+scale+')',easing},last],options);
+  }else if(dx||dy)branch.animate([first,last],{duration:duration*.68,easing});
+ }
+ if(focus&&s.tag==='opick'){
+  focus.firstElementChild.animate([{transform:'translateY(0)'},{transform:'translateY(-6px)'},{transform:'translateY(0)'}],{duration:duration*.48,easing:'ease-in-out'});
+ }
 }
 function passLists(s,g){
  const done=s.tag==='pdone',input=done?[]:s.sources;
@@ -7192,16 +7264,28 @@ function renderMergePlan(s,g,animate){
  $('prSummary').innerHTML='<strong>'+title+' · '+g.fan+' 路</strong>'+(optimal?prStat('WPL',s.cost):'')+prStat('已读',s.cost)+prStat('已写',s.cost)+prStat('总读写',s.cost*2);
  const best=2*(optimal?s.cost:g.alternate),regular=2*(optimal?g.alternate:s.cost);
  const comparison=done?'<div class="planCompare">'+prStat('最佳归并树',best)+prStat('多趟归并',regular)+'<strong>'+(best===regular?'读写量相同':'最佳方案少读写 '+(regular-best)+' 条')+'</strong></div>':'';
+ const previous=optimal&&animate&&body.querySelector('.planForest');
+ const from=previous&&forestPositions(previous);
+ const scrollX=previous?previous.scrollLeft:0;
  body.innerHTML=(optimal?optimalForest(s,g):passLists(s,g))+comparison;
  let focus;
  if(optimal){
   const chart=body.querySelector('.planForest');
+  g.chartWidth=body.clientWidth;
+  chart.scrollLeft=scrollX;
+  if(from)moveForest(chart,s,from);
   focus=chart.querySelector('[data-node="'+s.current+'"]');
-  if(focus){
-   const rect=focus.getBoundingClientRect(),box=chart.getBoundingClientRect();
-   if(rect.left<box.left||rect.right>box.right)chart.scrollLeft+=(rect.left+rect.right-box.left-box.right)/2;
-   if(rect.bottom>box.bottom)chart.scrollTop+=(rect.top+rect.bottom-box.top-box.bottom)/2;
-  }else chart.scrollTop=0;
+  if(focus&&chart.scrollWidth>chart.clientWidth){
+   const motion=focus.closest('[data-branch]').getAnimations()[0];
+   function follow(){
+    if(!chart.isConnected||$('treeLab').hidden)return;
+    const x=focus.getCTM().e;
+    if(x-26<chart.scrollLeft||x+26>chart.scrollLeft+chart.clientWidth)chart.scrollLeft=x-chart.clientWidth/2;
+    if(motion?.playState==='running')requestAnimationFrame(follow);
+   }
+   follow();
+  }
+  return;
  }else{
   for(const list of body.querySelectorAll('.extRuns')){
    const row=list.querySelector('.winner')||list.querySelector('.active');
@@ -8202,6 +8286,8 @@ function initTree(){
  new ResizeObserver(()=>{
   if($('treeLab').hidden)return;
   // 树图自身的高度变化也会触发观察器。只有可用宽度或视口高度改变才重排红黑树。
+  // 合并说明换行会改变卡片高度，避免因此中断正在移动的子树。
+  if(isPractice()&&practiceLesson?.chartWidth===$('prBody').clientWidth)return;
   if(isRB()&&multiMode()&&multiView?.base===$('multiSvg').parentElement.clientWidth)return;
   if((isRB()||isSearch()&&searchLesson.tree)&&rbView?.stageWidth===$(isRB()?'rbSvg':'searchSvg').parentElement.clientWidth&&rbView.viewportHeight===innerHeight)return;
   if(tSteps.length)treeGo(tPos);
