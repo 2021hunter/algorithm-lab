@@ -154,10 +154,11 @@ def check_page():
             require(not any(t in view[lang] for t in ("STEP(", "#include", "main(")), key)
             require(all(0 < v <= len(source) and source[v-1].strip() not in ("", "}", "{")
                         for v in view["lines"].values()), f"{key}/{lang} invalid line mapping")
-    for key in ("huffman", "kmp", "topo", "critical", "threaded", "unionFind", "external"):
+    for key in ("huffman", "kmp", "topo", "critical", "threaded", "unionFind",
+                "external", "loserTree", "optimalMerge", "multiPass"):
         require(markup.ids.count(key + "Link") == 1, f"check {key} link")
     print("OK: practice WebAssembly header and twelve paired tutorial views")
-    groups = ("algoNav", "searchNav", "treeNav", "stringNav")
+    groups = ("algoNav", "externalNav", "searchNav", "treeNav", "stringNav")
     require(markup.nav_groups == dict.fromkeys(groups, "true"), "check sidebar disclosure controls")
     for control in (*groups, "pickModes", "pickMax", "pickMin", "candidateLegend", "insertionSentinel", "sentinelValue",
                     "insertionGuide", "insertionRanges", "adjustedBounds", "pendingBounds", "editor", "plot", "narration", "play", "prev", "next",
