@@ -140,9 +140,7 @@ h1{font-size:27px;letter-spacing:-.6px}
 #insertionGuide span{white-space:nowrap}
 #insertionGuide b{color:#245fc6;font-weight:600;background:#e9f1ff;border-radius:5px;padding:2px 5px;font-family:var(--mono)}
 .col.shellGroup small{top:calc(100% + 4px);min-width:1.5em;padding:2px;text-align:center;border-radius:5px;font-weight:600;color:oklch(40% .12 var(--groupHue));background:oklch(93% .05 var(--groupHue))}
-.col.shellGroup:not(.hot,.move,.empty) .bar{background:oklch(84% .09 var(--groupHue))}
-.col.shellGroup.inGroup:not(.hot,.move,.empty) .bar{background:oklch(73% .13 var(--groupHue))}
-.col.inGroup small,#insertionGuide .activeGroup{color:white;background:oklch(46% .14 var(--groupHue))}
+.col.inGroup small{color:white;background:oklch(46% .14 var(--groupHue))}
 @media(max-width:600px){
  #insertionRanges{font-size:11px;gap:4px 12px;margin-top:9px}
  #insertionRanges span{gap:4px}
@@ -2591,7 +2589,7 @@ function insertionGuide(s,band,group){
  }else{
   const gaps=rounds.map(r=>steps[r.start].vars.dk);
   guide.innerHTML='<span>增量 '+gaps.map(d=>d===dk?'<b>'+d+'</b>':d).join(' → ')+'</span>'+
-   (group!==null?'<span>第 <b class="activeGroup" style="--groupHue:'+shellHue(group)+'">'+(group+1)+'</b> / '+dk+' 组</span>':
+   (group!==null?'<span>第 <b>'+(group+1)+'</b> / '+dk+' 组</span>':
     '<span>共 <b>'+dk+'</b> 组</span><span>同色下标为一组</span>')+
    (s.hole>=0?'<span>暂存 <b>'+s.vars['A[0]']+'</b></span>':'');
  }
@@ -2756,7 +2754,7 @@ function renderPlot(s,snap,old){
     const group=i%dk;
     node.classList.add('shellGroup');
     node.classList.toggle('inGroup',group===activeGroup);
-    node.style.setProperty('--groupHue',shellHue(group));
+    node.querySelector('small').style.setProperty('--groupHue',shellHue(group));
     node.title+='（第 '+(group+1)+' 组）';
    }
  }
