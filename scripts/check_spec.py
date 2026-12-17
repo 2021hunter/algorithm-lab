@@ -148,7 +148,8 @@ def check_page():
     print("OK: practice WebAssembly header and six paired tutorial views")
     groups = ("algoNav", "searchNav", "treeNav", "stringNav")
     require(markup.nav_groups == dict.fromkeys(groups, "true"), "check sidebar disclosure controls")
-    for control in (*groups, "pickModes", "pickMax", "pickMin", "candidateLegend", "editor", "plot", "narration", "play", "prev", "next",
+    for control in (*groups, "pickModes", "pickMax", "pickMin", "candidateLegend", "insertionSentinel", "sentinelValue",
+                    "editor", "plot", "narration", "play", "prev", "next",
                     "records", "source", "watch", "copy", "download", "gamePage", "slots"):
         require(markup.ids.count(control) == 1, f"missing or duplicate #{control}")
     for control in ("roundSelect", "speed", "treeSpeed", "mode"):

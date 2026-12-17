@@ -77,10 +77,10 @@ h1{font-size:27px;letter-spacing:-.6px}
 .topline{justify-content:space-between;gap:8px}
 .metrics{gap:15px;font-size:13px;color:#70727a;font-variant-numeric:tabular-nums}
 .metrics b{font-size:15px;color:#24262a;font-weight:600;margin-left:4px}
-#quickPivot{white-space:nowrap}
-#pivotValue{padding:2px 7px;border-radius:5px;color:#245fc6;background:#e9f1ff;font-family:var(--mono)}
-#quickPivot.placed #pivotValue{color:#107655;background:#e2f7ef}
-#sortLab .topline:has(#quickPivot:not([hidden])),#sortLab .metrics{flex-wrap:wrap}
+.sortTemp{white-space:nowrap}
+.sortTemp b{padding:2px 7px;border-radius:5px;color:#245fc6;background:#e9f1ff;font-family:var(--mono)}
+.sortTemp.placed b{color:#107655;background:#e2f7ef}
+#sortLab .topline:has(.sortTemp:not([hidden])),#sortLab .metrics{flex-wrap:wrap}
 .metrics span+span:before{content:"";display:inline-block;vertical-align:middle;height:12px;background:#e7e8eb;width:1px;margin-right:15px}
 .legend{gap:17px;font-size:12px;color:#6e7076}
 .legend span{gap:6px}
@@ -1191,7 +1191,8 @@ select+svg{transition:transform .16s ease,color .16s ease}
  </form>
  <div id="warning" role="alert" hidden></div>
  <section class="card visual">
-  <div class="topline"><div class="metrics"><span>比较 <b id="countCmp"></b></span><span>写入 <b id="countWrites"></b></span><span id="quickPivot" hidden><span id="pivotLabel">暂存首元素</span> <b id="pivotValue"></b></span></div>
+  <div class="topline"><div class="metrics"><span>比较 <b id="countCmp"></b></span><span>写入 <b id="countWrites"></b></span><span id="quickPivot" class="sortTemp" hidden><span id="pivotLabel">暂存首元素</span> <b id="pivotValue"></b></span>
+    <span id="insertionSentinel" class="sortTemp" hidden><span aria-hidden="true">💂</span> 哨兵 A[0] <b id="sentinelValue"></b></span></div>
    <div class="legend"><span><i></i>比较中</span><span><i></i>交换 / 写入</span><span><i></i>已就位</span><span id="candidateLegend" hidden><i></i><span id="candidateLabel">当前最小</span> <b id="candidateValue"></b></span></div>
   </div>
   <div id="quickRanges" hidden>
@@ -2689,6 +2690,12 @@ function go(index,instant=false){
  if(pos===steps.length-1)stop();
  renderPlot(s,instant||Math.abs(old-pos)>1||+$('speed').value>4,old);
  $('countCmp').textContent=s.comparisons;$('countWrites').textContent=s.writes;
+ const sentinel=$('insertionSentinel');
+ sentinel.hidden=algo!=='insertionSort';
+ if(!sentinel.hidden){
+  $('sentinelValue').textContent=s.vars['A[0]']??'—';
+  sentinel.classList.toggle('placed',s.tag==='iw');
+ }
  const pivot=$('quickPivot');
  pivot.hidden=algo!=='quickSort';
  if(!pivot.hidden){
