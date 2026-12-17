@@ -4,7 +4,7 @@
 
 [打开算法实验室](https://2021hunter.github.io/algorithm-lab/) · [二叉树遍历](https://2021hunter.github.io/algorithm-lab/#tree) · [三序互推练习](https://2021hunter.github.io/algorithm-lab/#rebuild) · [树的存储](https://2021hunter.github.io/algorithm-lab/#storage) · [红黑树](https://2021hunter.github.io/algorithm-lab/#rbtree) · [图遍历](https://2021hunter.github.io/algorithm-lab/#graph) · [最小生成树](https://2021hunter.github.io/algorithm-lab/#mst) · [最短路径](https://2021hunter.github.io/algorithm-lab/#paths)
 
-在线版在侧栏的 GitHub Star 下方显示全站累计访问次数（PV）。从启用统计起，打开或刷新网页计一次。切换算法和回放步骤不会重复计数。离线版不发起统计请求。计数由 [Hits](https://hits.sh/privacy/) 提供，详见[统计口径](docs/implementation.md#访问统计)。
+在线版在「快捷键」弹窗底部显示全站累计访问次数（PV）。从启用统计起，打开或刷新网页计一次。切换算法和回放步骤不会重复计数。离线版不发起统计请求。计数由 [Hits](https://hits.sh/privacy/) 提供，详见[统计口径](docs/implementation.md#访问统计)。
 
 ## 快速开始
 

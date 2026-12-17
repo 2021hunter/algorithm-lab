@@ -149,6 +149,7 @@ def check_page():
             and markup.star.get("target") == "_blank"
             and "noopener" in markup.star.get("rel", "").split(), "check GitHub Star link")
     require(markup.ids.count("siteVisits") == markup.ids.count("visitCount") == 1
+            and 'id="siteVisits"' in page.partition('<dialog id="modal">')[2].partition('</dialog>')[0]
             and page.count("https://hits.sh/2021hunter.github.io/algorithm-lab.svg?") == 1
             and "location.origin==='https://2021hunter.github.io'" in page
             and "badge.referrerPolicy='no-referrer'" in page, "check optional Pages visit counter")

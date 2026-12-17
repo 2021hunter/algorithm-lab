@@ -31,10 +31,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 #githubStar:hover{background:#f1f2f4;border-color:#d2d5da}
 #githubStar:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 #githubStar:is(:hover,:focus-visible) .ico:first-child{fill:#ffdb78;stroke:#995f0b}
-#siteVisits{display:flex;align-items:center;gap:9px;flex:none;margin:-4px 0 10px;padding:0 12px;height:24px;color:var(--sub);font-size:13px;white-space:nowrap}
-#siteVisits .ico{width:17px;height:17px}
-#visitCount{margin-left:auto;min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
-#visitCount img{display:block;height:20px;max-width:100%;border-radius:6px}
 .navgroup{margin-bottom:23px}
 .group-title{font-size:12px;font-weight:500;color:#86878b;margin:0 0 9px 12px}
 button.group-title{width:100%;height:34px;justify-content:space-between;margin:0 0 4px;padding:0 12px;color:#707177}
@@ -234,6 +230,10 @@ dialog{width:min(460px,92vw);max-height:90vh;border:none;border-radius:18px;padd
 dialog::backdrop{background:#171a2344;backdrop-filter:blur(3px)}
 .dialoghead,.infoRow{justify-content:space-between}
 .dialoghead h2{font-size:19px}
+#siteVisits{display:flex;align-items:center;gap:9px;border-top:1px solid var(--line);padding-top:14px;color:var(--sub);font-size:13px;white-space:nowrap}
+#siteVisits .ico{width:17px;height:17px}
+#visitCount{margin-left:auto;min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
+#visitCount img{display:block;height:20px;max-width:100%;border-radius:6px}
 #dialogBody{color:#50545c;line-height:1.75}
 .infoRow{display:flex;align-items:center;gap:10px;border-bottom:1px solid #ededf0;padding:9px 0}
 .infoRow:last-child{border:none}
@@ -1750,9 +1750,6 @@ button.planRow{border-radius:0;min-height:40px;padding:6px 0;color:#374356;font:
 <aside id="sidebar">
  <div class="logo"><span class="mark"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 19V12M11 21V6M17 18V9M23 15V5" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></span>算法实验室<button class="plain" id="collapse" title="收起侧栏" aria-label="收起侧栏"><i data-ico="panel"></i></button></div>
  <a id="githubStar" href="https://github.com/2021hunter/algorithm-lab" target="_blank" rel="noopener noreferrer" title="在新标签页打开 GitHub 仓库"><i data-ico="star"></i>GitHub Star<i data-ico="outbound"></i></a>
- <div id="siteVisits" hidden title="全站累计浏览量，打开或刷新计一次，切换算法不重复计数">
-  <i data-ico="visits"></i>累计访问<span id="visitCount">—</span>
- </div>
  <div class="navgroup"><button type="button" class="group-title" aria-expanded="true" aria-controls="algoNav"><span>排序算法</span><i data-ico="down"></i></button><nav id="algoNav" aria-label="排序算法"></nav></div>
  <div class="navgroup"><button type="button" class="group-title" aria-expanded="true" aria-controls="externalNav"><span>外部排序</span><i data-ico="down"></i></button><nav id="externalNav" aria-label="外部排序">
   <button class="navitem" id="externalLink" data-practice="external"><i data-ico="replacement"></i>置换选择</button>
@@ -2256,7 +2253,12 @@ button.planRow{border-radius:0;min-height:40px;padding:6px 0;color:#374356;font:
 
  <section id="paging" hidden><iframe title="PAGE SHIFT 分页挑战" id="game"></iframe></section>
 </div>
-<dialog id="modal"><div class="dialoghead"><h2 id="dialogTitle"></h2><button id="dismiss" aria-label="关闭" class="plain"><i data-ico="x"></i></button></div><div id="dialogBody"></div></dialog>
+<dialog id="modal"><div class="dialoghead"><h2 id="dialogTitle"></h2><button id="dismiss" aria-label="关闭" class="plain"><i data-ico="x"></i></button></div>
+ <div id="dialogBody"></div>
+ <div id="siteVisits" hidden title="全站累计浏览量，打开或刷新计一次，切换算法不重复计数">
+  <i data-ico="visits"></i>累计访问<span id="visitCount">—</span>
+ </div>
+</dialog>
 <div id="toast" role="status" hidden></div>
 <template id="gamePage"><style>
 *{box-sizing:border-box}
@@ -4167,7 +4169,10 @@ function displayLargeCode(){
  const box=document.querySelector('.largeCode');
  reveal(box,box.querySelector('.active'))
 };
+const countVisits=location.origin==='https://2021hunter.github.io' &&
+   ['/algorithm-lab/','/algorithm-lab/index.html'].includes(location.pathname);
 function dialog(title,html){
+ $('siteVisits').hidden=!countVisits||title!=='快捷键';
  stop();treeStop();$('dialogTitle').textContent=title;
  $('dialogBody').innerHTML=html;$('modal').showModal()
 }
@@ -9958,9 +9963,7 @@ function openTree(linkId){
 for(const link of lessonLinks)link.onclick=()=>openTree(link.id);
 
 // 每份正式站文档只请求一次计数图片，所有算法共用固定地址。
-if(location.origin==='https://2021hunter.github.io' &&
-   ['/algorithm-lab/','/algorithm-lab/index.html'].includes(location.pathname)){
- $('siteVisits').hidden=false;
+if(countVisits){
  function countPageView(){
   const badge=new Image();
   badge.alt='全站累计浏览量（PV）';
