@@ -1313,6 +1313,33 @@ select+svg{transition:transform .16s ease,color .16s ease}
 }
 #practiceEditor #fanField{flex:0 0 auto}
 #practiceEditor #fanField input{width:56px}
+.planSplit{grid-template-columns:minmax(0,42fr) minmax(0,58fr);gap:24px;padding:5px 0 12px}
+.planSource{min-width:0}
+.planSource .extTitle{margin:0 0 8px}
+.planSource .extTitle button{font-size:12px;font-weight:500;color:#2865bd;padding:4px 6px;gap:4px}
+.planList{max-height:254px;border:1px solid #e5e8ee;border-radius:10px;position:relative}
+.planRow{display:grid;width:100%;grid-template-columns:46px minmax(0,1fr) 78px;gap:6px;align-items:center;text-align:center}
+.planLabels{position:sticky;top:0;background:#f6f7f9;color:#606a7a;font-size:12px;padding:7px 0}
+.planLabels span:nth-child(2){text-align:left}
+button.planRow{border-radius:0;min-height:40px;padding:6px 0;color:#374356;font:500 13px var(--mono);border-top:1px solid #eef0f3}
+.planRow:focus-visible{outline-offset:-2px}
+.planRow .runValues{display:flex;gap:4px 7px;flex-wrap:wrap;text-align:left;white-space:normal;overflow-wrap:anywhere}
+.runValues span{padding:2px 3px}
+.planRow strong{justify-self:center;min-width:28px;border-radius:5px;background:#edf1f7;padding:3px 5px}
+.planRow.picked,.planRow.picked strong{color:#9b4c09;background:#fff4e5}
+.planRow.picked strong{background:#ffe2bb}
+.planRow.linked,.planRow.linked:enabled:hover{color:#1759b8;background:#eef5ff}
+.planRow.linked strong{background:#dceaff}
+.planForest .linked rect{fill:#e8f1ff;stroke:#3478f6;stroke-width:2}
+.planForest .linked text{fill:#1759b8}
+.planForest .runLeaf{cursor:pointer}
+@media(max-width:740px){
+ .planSplit{grid-template-columns:minmax(0,1fr);gap:6px;padding-bottom:2px}
+ .planList{max-height:170px}
+ .planRow{grid-template-columns:36px minmax(0,1fr) 72px;gap:3px}
+ button.planRow{min-height:34px;font-size:12px;padding:4px 0}
+ .planRow .runValues{gap:2px 4px}
+}
 .planForest .pick rect{fill:#fff2df;stroke:#ed9235;stroke-width:2}
 .planForest .pick text{fill:#9b4c09}
 .planForest .won text{fill:#096f52}
@@ -3888,7 +3915,7 @@ document.addEventListener('keydown',e=>{
  }
  if(inGame||e.target.closest('input,textarea,select'))return;
  if(e.key==='?'){$('help').click();return}
- if(e.code==='Space'&&e.target.tagName==='BUTTON'&&e.target.closest('#sidebar,.langSwitch,.treeSwitch,#treeExplain,#practiceEditor,#treeEditor,#storageEditor,#searchEditor,#rbEditor,#graphEditor,#mstEditor,#pathEditor,#pathTable,#pathRounds,.roundHead,#graphRootLinks,#rbOps,#rebuildForm,#rebuildTools,#rebuildPlot,#treeWidthBar,.panelhead'))return;
+ if(e.code==='Space'&&e.target.tagName==='BUTTON'&&e.target.closest('#sidebar,.langSwitch,.treeSwitch,#treeExplain,.planSource,#practiceEditor,#treeEditor,#storageEditor,#searchEditor,#rbEditor,#graphEditor,#mstEditor,#pathEditor,#pathTable,#pathRounds,.roundHead,#graphRootLinks,#rbOps,#rebuildForm,#rebuildTools,#rebuildPlot,#treeWidthBar,.panelhead'))return;
  if(!$('treeLab').hidden){
   if($('treeLesson').hidden)return;
   if(e.target.closest('.treeStage.pan,#searchArray,#prBody .prScroll')&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
@@ -6769,6 +6796,13 @@ function applyPractice(random=false,mode=practiceLesson.mode){
 $('practiceEditor').onsubmit=e=>{e.preventDefault();applyPractice()};
 $('practiceEditor').oninput=e=>{
  treeStop();$('practiceWarning').hidden=true;
+ if(practiceLesson.spec.key==='external'&&practiceLesson.mode===2){
+  const [raw,size]=practiceLesson.values;
+  if($('prInput').value.trim()!==raw||$('prExtra').value.trim()!==size||Number($('mergeFan').value)!==practiceLesson.fan){
+   $('practiceWarning').textContent='输入尚未应用，当前归并段和树仍使用上次的数据。';
+   $('practiceWarning').hidden=false;
+  }
+ }
  if(practiceLesson.spec.key==='threaded'&&e.target===$('prInput')){
   try{$('prExtra').value=parseTree(e.target.value).filter(Boolean).length}catch{/* 提交时提示输入错误 */}
  }
@@ -7066,9 +7100,9 @@ function buildMergePlan(values,m,mode,fan){
   let type,label,why,vars={},round;
   if(tag==='oinit'){
    k=a;roots=Array.from({length:k},(_,i)=>i);
-   nodes=roots.map(i=>({name:'R'+i,w:r[5][i],children:[],level:0}));
+   nodes=roots.map(i=>({name:'R'+i,w:r[5][i],ids:read(r[3],r[5][i],r[4][i]),children:[],level:0}));
    type='准备';label=k+' 个初始段';vars={k,fan};round={name:'初始化',label:'确定叶子权值'};
-   why='将每段的记录数作为权值。'+(k===1?'仅有一段，无需归并。':'每次归并 '+fan+' 段，段数减少 '+(fan-1)+'，叶子数减一应能被 '+(fan-1)+' 整除。');
+   why='置换选择用 '+m+' 个工作区槽位，把 '+n+' 条记录分成 '+k+' 个有序段。'+(k===1?'只有一段，无需归并。':'叶子权值就是每段的记录数，例如 R0 有 '+nodes[0].w+' 条。');
   }else if(tag==='opad'){
    current=a-1;roots=[...roots,current];
    nodes=[...nodes,{name:'虚段',w:0,children:[],level:0,dummy:true}];
@@ -7081,7 +7115,7 @@ function buildMergePlan(values,m,mode,fan){
    }
    picked=[...picked,a];current=a;vars={x:a,'weight[x]':nodes[a].w,sum:d};
    type='选取';label=nodes[a].name+' · '+nodes[a].w;
-   why='选择剩余根中最小的权值 '+nodes[a].w+'，同权时先取编号小的结点。本轮已选 '+picked.length+' / '+fan+'。';
+   why=(nodes[a].dummy?'虚段不含记录，权值为 0。':nodes[a].name+' 含 '+nodes[a].w+' 条记录，是剩余根中权值最小的一个。同权时先取编号小的根。')+'本轮已选 '+picked.length+' / '+fan+'。';
   }else if(tag==='ojoin'){
    cost=c;merged=current=a;sums=[...sums,b];
    const name='M'+total;
@@ -7147,12 +7181,52 @@ function buildMergePlan(values,m,mode,fan){
  const other=optimal?3:2;
  const alternate=practiceRun(externalViews[other],6,n,m,other,inputs,()=>null).result;
  const rootOrder=optimal?[...view.steps.filter(s=>s.tag==='opick').map(s=>s.current),roots[0]]:[];
- return {...view,n,m,valuesIn:values,fan,total,alternate,rootOrder,leaves:nodes.length-sums.length,levels:optimal?nodes.at(-1).level:0,
+ return {...view,n,m,valuesIn:values,fan,total,alternate,rootOrder,runCount:k,leaves:nodes.length-sums.length,levels:optimal?nodes.at(-1).level:0,
   cost:optimal?'叶权 = 段长 · WPL = 归并长度之和':'顺序比较段首 · 单趟 O(n × 路数)'};
+}
+// 直接展示置换选择写入 runs 的原下标，重复值也能追溯到各自的输入位置。
+function planSource(s,g){
+ const rows=s.nodes.slice(0,g.runCount).map((node,i)=>{
+  const values=node.ids.map(id=>'<span title="输入第 '+(id+1)+' 项">'+g.valuesIn[id]+'</span>').join('');
+  return '<button class="planRow'+(s.picked.includes(i)?' picked':'')+'" data-run="'+i+'" aria-label="定位 '+node.name+'，段长 '+node.w+'，记录 '+node.ids.map(id=>g.valuesIn[id]).join('、')+'">'+
+   '<b>'+node.name+'</b><span class="runValues">'+values+'</span><strong>'+node.w+'</strong></button>';
+ }).join('');
+ return '<div class="planSource"><div class="extTitle">初始归并段 · '+g.n+' 条记录<button id="planReplacement">查看置换选择 →</button></div>'+
+  '<div class="planList prScroll"><div class="planRow planLabels"><span>段号</span><span>有序记录</span><span>段长（权值）</span></div>'+rows+'</div></div>';
+}
+function bindPlanSource(body,chart,s){
+ $('planReplacement').onclick=()=>$('externalLink').click();
+ const list=body.querySelector('.planList');
+ function revealRun(row){
+  const header=list.firstElementChild.offsetHeight;
+  if(row.offsetTop<list.scrollTop+header||row.offsetTop+row.offsetHeight>list.scrollTop+list.clientHeight)
+   list.scrollTop=row.offsetTop-(list.clientHeight+header-row.offsetHeight)/2;
+ }
+ for(const row of list.querySelectorAll('[data-run]')){
+  const leaf=chart.querySelector('[data-node="'+row.dataset.run+'"]');
+  leaf.classList.add('runLeaf');
+  const highlight=active=>{
+   row.classList.toggle('linked',active);leaf.classList.toggle('linked',active);
+  };
+  for(const el of [row,leaf]){
+   el.onmouseenter=()=>highlight(true);
+   el.onmouseleave=()=>highlight(false);
+  }
+  row.onfocus=()=>highlight(true);
+  row.onblur=()=>highlight(false);
+  row.onclick=()=>{
+   const {e:x,f:y}=leaf.getCTM();
+   chart.scrollLeft=x-chart.clientWidth/2;chart.scrollTop=y-chart.clientHeight/2;
+   highlight(true);
+  };
+  leaf.onclick=()=>{revealRun(row);row.focus({preventScroll:true});highlight(true)};
+  if(+row.dataset.run===s.current)revealRun(row);
+ }
 }
 // 根的顺序直接取自 C 模块的选取事件，权值相同也与代码中的编号顺序一致。
 function optimalForest(s,g){
- const available=$('prBody').clientWidth,compact=available<580;
+ const width=$('prBody').clientWidth;
+ const available=matchMedia('(max-width:740px)').matches?width:(width-24)*.58,compact=width<580;
  const {nodes,roots,picked}=s,terms=[];
  const dx=Math.max(52,Math.min(compact?66:88,Math.floor((available-4)/g.leaves))),dy=compact?64:76;
  const levels=Math.max(...roots.map(i=>nodes[i].level));
@@ -7179,7 +7253,7 @@ function optimalForest(s,g){
   s.tag==='odone'?(terms.length<=8?terms.join(' + '):'各段长度 × 对应深度之和')+' = '+s.cost:'根按权值从小到大排列，同权时编号小的在前';
  const sums=s.sums.length>6?[s.cost-s.sums.at(-1),s.sums.at(-1)]:s.sums;
  const cumulative=sums.length?(sums.length===1?'0 + ':'')+sums.join(' + ')+' = '+s.cost:'0';
- return '<div class="prScroll extGraph planForest" tabindex="0"><svg role="img" aria-label="最佳归并树，叶子显示归并段长度" width="'+g.leaves*dx+'" height="'+height+'">'+trees+'</svg></div>'+
+ return '<div class="extSplit planSplit">'+planSource(s,g)+'<div class="prScroll extGraph planForest" tabindex="0"><svg role="img" aria-label="最佳归并树，叶子显示归并段长度" width="'+g.leaves*dx+'" height="'+height+'">'+trees+'</svg></div></div>'+
   '<div class="planMath">'+prBand(equation.length?'本轮合计':s.tag==='odone'?'叶权 × 深度':'排列规则',summary)+
   prBand('累计 WPL',cumulative)+'</div>';
 }
@@ -7272,6 +7346,7 @@ function renderMergePlan(s,g,animate){
  if(optimal){
   const chart=body.querySelector('.planForest');
   g.chartWidth=body.clientWidth;
+  bindPlanSource(body,chart,s);
   chart.scrollLeft=scrollX;
   if(from)moveForest(chart,s,from);
   focus=chart.querySelector('[data-node="'+s.current+'"]');
@@ -7457,7 +7532,7 @@ practiceSpecs.external={
   try{n=externalInput(raw).length}catch{}
   return [Array.from({length:Math.max(n,m)},()=>prInt(90)+10).join(', '),size];
  },
- explain:'输入 2–64 个整数，工作区大小 m 为 2–8，不能超过输入长度。这里用数组模拟外存读写，工作区大小仅约束生成归并段的阶段。<br><br>置换选择每次取可用记录中的最小值。新读入的值若小于刚输出的值，就冻结到下一段。段号从 R0 开始。<br><br>切到败者树归并时，自动使用同一输入和工作区生成的全部 k 段，模拟缓冲区足够的一趟 k 路归并。叶子是各段的当前记录，内部结点保留败者的段号，胜者继续上行。−∞ 仅用于建树，+∞ 表示空段。比较次数只计两个有效记录的比赛。同值按原下标决定先后，悬停可查看原下标。<br><br>最佳归并树以段长为权值。给定归并路数 f，先补零权虚段，直到（叶子数 − 1）能被（f − 1）整除。每轮合并权值最小的 f 个根。带权路径长度 WPL 是所有合并长度之和。<br><br>多趟归并按相邻顺序分组，每组最多 f 段。落单段直接沿用。只统计归并过程，每合并一条记录计一次读、一次写，不计生成初始段的代价、磁盘块和寻道时间。',
+ explain:'输入 2–64 个整数，工作区大小 m 为 2–8，不能超过输入长度。这里用数组模拟外存读写，工作区大小仅约束生成归并段的阶段。<br><br>置换选择每次取可用记录中的最小值。新读入的值若小于刚输出的值，就冻结到下一段。段号从 R0 开始。<br><br>切到败者树归并时，自动使用同一输入和工作区生成的全部 k 段，模拟缓冲区足够的一趟 k 路归并。叶子是各段的当前记录，内部结点保留败者的段号，胜者继续上行。−∞ 仅用于建树，+∞ 表示空段。比较次数只计两个有效记录的比赛。同值按原下标决定先后，悬停可查看原下标。<br><br>最佳归并树先通过置换选择生成初始归并段，再以各段的记录数作为叶子权值。点击表格中的段或树上的叶子可相互定位，悬停在记录上可查看它在输入中的位置。给定归并路数 f，先补零权虚段，直到（叶子数 − 1）能被（f − 1）整除。每轮合并权值最小的 f 个根。带权路径长度 WPL 是所有合并长度之和。<br><br>多趟归并按相邻顺序分组，每组最多 f 段。落单段直接沿用。只统计归并过程，每合并一条记录计一次读、一次写，不计生成初始段的代价、磁盘块和寻道时间。',
  build:buildExternal,render:externalRender
 };
 function externalProgram(){

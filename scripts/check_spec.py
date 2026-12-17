@@ -159,7 +159,8 @@ def check_page():
         require(markup.ids.count(key + "Link") == 1, f"check {key} link")
     print("OK: practice WebAssembly header and fourteen paired tutorial views")
     for marker in ("function moveForest(", "function forestPositions(", ".planForest .pick rect",
-                   "累计 WPL", "function optimalForest(", "if(replayMerge)", "strokeDashoffset"):
+                   "累计 WPL", "function optimalForest(", "if(replayMerge)", "strokeDashoffset",
+                   "function planSource(", "function bindPlanSource(", "段长（权值）", "planReplacement"):
         require(marker in page, f"missing optimal merge animation marker {marker}")
     groups = ("algoNav", "externalNav", "searchNav", "treeNav", "stackNav", "stringNav")
     require(markup.nav_groups == dict.fromkeys(groups, "true"), "check sidebar disclosure controls")
