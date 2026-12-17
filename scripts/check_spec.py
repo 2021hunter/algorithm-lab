@@ -160,7 +160,8 @@ def check_page():
     require(base64.b64decode(binary, validate=True).startswith(b"\0asm\1\0\0\0"), "practice module header")
     require(embedded == views and set(views) == {"huffman", "bf", "kmp", "topo", "topoDFS", "critical", "threaded", "unionFind", "replacement", "loserTree", "optimalMerge", "multiPass", "evaluate", "queue", "sharedStack", "linkedList", "brackets", "postfix", "seqList", "chainList", "cursorList",
             "array2D", "packedMatrix", "triples", "crossList", "fastTranspose",
-            "linkedStack", "linkedQueue", "deque", "stackOrder"},
+            "linkedStack", "linkedQueue", "deque", "stackOrder",
+            "iterPre", "iterIn", "iterPost", "toBinary", "toForest"},
             "rebuild using scripts/build_practice.py")
     for key, view in views.items():
         for lang in ("code", "cpp"):
@@ -172,7 +173,8 @@ def check_page():
                 "external", "loserTree", "optimalMerge", "multiPass", "evaluate", "queue", "sharedStack", "linkedList", "brackets", "postfix",
                 "seqList", "doubleList", "circleList", "doubleCircle", "cursorList",
                 "array2D", "symmetric", "triangle", "tridiagonal", "triples", "crossList", "fastTranspose",
-                "linkedStack", "linkedQueue", "deque", "stackOrder"):
+                "linkedStack", "linkedQueue", "deque", "stackOrder",
+                "iterativeTree", "forest", "forestWalk"):
         require(markup.ids.count(key + "Link") == 1, f"check {key} link")
     print(f"OK: practice WebAssembly header and {len(views)} paired tutorial views")
     require("function loserValue(" in page and ".extGraph path.infinity" in page

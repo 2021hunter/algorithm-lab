@@ -36,6 +36,9 @@
 
 ## 树、集合、串匹配与有向图
 
+- [非递归遍历](https://2021hunter.github.io/algorithm-lab/#iterativeTree) 在先序、中序和后序间切换，观察辅助栈与最近访问的结点。
+- [树与森林转换](https://2021hunter.github.io/algorithm-lab/#forest) 从单树或多棵树生成孩子兄弟二叉树，切换方向可以逐步还原。
+- [森林遍历](https://2021hunter.github.io/algorithm-lab/#forestWalk) 并排对照森林及其二叉树的先序和中序访问过程。
 - [线索二叉树](https://2021hunter.github.io/algorithm-lab/#threaded) 选择前序、中序或后序，观察线索建立，再沿线遍历。
 - [并查集](https://2021hunter.github.io/algorithm-lab/#unionFind) 对比朴素合并、按大小合并与路径压缩，逐步检查双亲数组。
 - [哈夫曼树与编码](https://2021hunter.github.io/algorithm-lab/#huffman) 每轮合并两棵树，累计 WPL，逐个字符编码再解码。

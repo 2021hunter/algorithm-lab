@@ -1439,7 +1439,172 @@ int StackOrder(const Row input, const Row target, int n, Row stack) {
 }
 // @end
 
+// @core iterPre
+// 结点从 1 编号，0 为空指针。top 表示栈中元素个数。
+int PreOrder(int root, const Row left, const Row right, Row stack, Row out) {
+  int p = root, top = 0, count = 0;
+  while (p || top) {
+    STEP(iLoop,p,top,0,count);
+    if (p) {
+      out[count++] = p;
+      STEP(iVisit,p,top,0,count);
+      stack[top++] = p;
+      STEP(iPush,p,top,0,count);
+      STEP(iLeft,p,top,0,left[p]);
+      p = left[p];
+    } else {
+      p = stack[--top];
+      STEP(iPop,p,top,0,count);
+      STEP(iRight,p,top,0,right[p]);
+      p = right[p];
+    }
+  }
+  STEP(iEnd,0,top,0,count);
+  return count;
+}
+// @end
+
+// @core iterIn
+// 先把左侧路径压栈，回到结点时再访问。
+int InOrder(int root, const Row left, const Row right, Row stack, Row out) {
+  int p = root, top = 0, count = 0;
+  while (p || top) {
+    STEP(iLoop,p,top,0,count);
+    if (p) {
+      stack[top++] = p;
+      STEP(iPush,p,top,0,count);
+      STEP(iLeft,p,top,0,left[p]);
+      p = left[p];
+    } else {
+      p = stack[--top];
+      STEP(iPop,p,top,0,count);
+      out[count++] = p;
+      STEP(iVisit,p,top,0,count);
+      STEP(iRight,p,top,0,right[p]);
+      p = right[p];
+    }
+  }
+  STEP(iEnd,0,top,0,count);
+  return count;
+}
+// @end
+
+// @core iterPost
+// last 记录最近访问的结点。查看栈顶时先不弹出。
+int PostOrder(int root, const Row left, const Row right, Row stack, Row out) {
+  int p = root, last = 0, top = 0, count = 0;
+  while (p || top) {
+    STEP(iLoop,p,top,last,count);
+    if (p) {
+      stack[top++] = p;
+      STEP(iPush,p,top,last,count);
+      STEP(iLeft,p,top,last,left[p]);
+      p = left[p];
+    } else {
+      p = stack[top-1];
+      STEP(iPeek,p,top,last,right[p]);
+      if (right[p] && right[p] != last) {
+        STEP(iRight,p,top,last,right[p]);
+        p = right[p];
+      } else {
+        --top;
+        STEP(iPop,p,top,last,count);
+        out[count++] = p;
+        STEP(iVisit,p,top,last,count);
+        last = p;
+        STEP(iMark,p,top,last,count);
+        p = 0;
+        STEP(iBack,0,top,last,count);
+      }
+    }
+  }
+  STEP(iEnd,0,top,last,count);
+  return count;
+}
+// @end
+
+// @core toBinary
+// parent[i] < i，根的双亲为 0。tail[0] 记录上一个根。
+int ToBinary(int n, const Row parent, Row left, Row right) {
+  Row tail = {0};
+  for (int i=1; i<=n; ++i) {
+    int p = parent[i];
+    STEP(fRead,i,p,tail[p],0);
+    left[i] = right[i] = 0;
+    if (tail[p]) {
+      right[tail[p]] = i;
+      STEP(fRight,i,p,tail[p],0);
+    } else if (p) {
+      left[p] = i;
+      STEP(fLeft,i,p,p,0);
+    } else {
+      STEP(fRoot,i,p,0,0);
+      tail[0] = i;
+      continue;
+    }
+    tail[p] = i;
+    STEP(fTail,i,p,i,0);
+  }
+  STEP(fEnd,n,0,0,0);
+  return 1;
+}
+// @end
+
+// @core toForest
+// 根为 1，双亲排在孩子之前。父编号 0 表示森林中的根。
+int ToForest(int n, const Row left, const Row right, Row parent) {
+  int roots = 1;
+  parent[1] = 0;
+  STEP(bRoot,1,0,0,roots);
+  for (int p=1; p<=n; ++p) {
+    int l = left[p], r = right[p];
+    if (l) {
+      STEP(bReadL,l,p,p,roots);
+      parent[l] = p;
+      STEP(bChild,l,p,p,roots);
+    }
+    if (r) {
+      STEP(bReadR,r,parent[p],p,roots);
+      parent[r] = parent[p];
+      STEP(bSibling,r,parent[p],p,roots);
+      if (!parent[r]) {
+        ++roots;
+        STEP(bRootNext,r,0,p,roots);
+      }
+    }
+  }
+  STEP(bEnd,n,0,0,roots);
+  return roots;
+}
+// @end
+
 int run(int id, int n, int m, int mode) {
+  if (id>=25 && id<=27 && n>=1 && n<=63) {
+    if (id==25) {
+      if (!r[0][1]) return -1;
+      for (int i=1;i<=n;++i) {
+        if (i>1 && r[0][i] && !r[0][i/2]) return -1;
+        r[1][i]=2*i<=n && r[0][2*i] ? 2*i : 0;
+        r[2][i]=2*i+1<=n && r[0][2*i+1] ? 2*i+1 : 0;
+      }
+    } else if (id==26 && mode==1) {
+      int used[64]={0};
+      for (int p=1;p<=n;++p) for (int k=1;k<=2;++k) {
+        int child=r[k][p];
+        if (child && (child<=p || child>n || used[child]++)) return -1;
+      }
+      for (int i=2;i<=n;++i) if (!used[i]) return -1;
+      return ToForest(n,r[1],r[2],r[0]);
+    } else {
+      for (int i=1;i<=n;++i) if (r[0][i]<0 || r[0][i]>=i) return -1;
+      int root=ToBinary(n,r[0],r[1],r[2]);
+      if (id==26) return root;
+    }
+    if (mode==0) return PreOrder(1,r[1],r[2],r[3],r[4]);
+    if (mode==1) return InOrder(1,r[1],r[2],r[3],r[4]);
+    if (mode==2 && id==25) return PostOrder(1,r[1],r[2],r[3],r[4]);
+    return -1;
+  }
   if (id>=21 && id<=24 && n>=1 && n<=64) {
     if (id==24) return StackOrder(r[0],r[1],n,r[2]);
     for (int i=0;i<n;++i)
@@ -2058,7 +2223,74 @@ static void checkQueueLessons(void) {
   clearRows();
 }
 
+// Independent forest traversal on the parent array, in input order.
+static void forestReference(int parent, int n, int after, int *len) {
+  for (int i=1;i<=n;++i) if (r[0][i]==parent) {
+    if (!after) r[8][(*len)++]=i;
+    forestReference(i,n,after,len);
+    if (after) r[8][(*len)++]=i;
+  }
+}
+static void checkForest(int n) {
+  int roots=0;
+  for (int i=1;i<=n;++i) {
+    r[9][i]=r[0][i];
+    if (!r[0][i]) ++roots;
+  }
+  assert(run(26,n,0,0)==1);
+  for (int i=1;i<=n;++i) {
+    int first=0,sibling=0;
+    for (int j=n;j>i;--j) {
+      if (r[0][j]==i) first=j;
+      if (r[0][j]==r[0][i]) sibling=j;
+    }
+    assert(r[1][i]==first && r[2][i]==sibling);
+    r[0][i]=-1;
+  }
+  assert(run(26,n,0,1)==roots);
+  for (int i=1;i<=n;++i) assert(r[0][i]==r[9][i]);
+  for (int mode=0;mode<2;++mode) {
+    int len=0;
+    forestReference(0,n,mode,&len);
+    assert(len==n && run(27,n,0,mode)==n);
+    for (int i=0;i<n;++i) assert(r[4][i]==r[8][i]);
+  }
+}
+static void checkTreeLessons(void) {
+  clearRows();
+  for (int mask=0;mask<16384;++mask) {
+    r[0][1]=1;
+    for (int i=2;i<=15;++i) r[0][i]=r[0][i/2] && (mask & (1<<(i-2)));
+    for (int mode=0;mode<3;++mode) {
+      int len=0;
+      referenceOrder(1,mode,&len);
+      for (int j=0;j<len;++j) r[8][j]=r[2][j];
+      assert(run(25,15,0,mode)==len);
+      for (int j=0;j<len;++j) assert(r[4][j]==r[8][j]);
+    }
+  }
+  clearRows();
+  for (int code=0;code<40320;++code) {
+    int x=code;
+    for (int i=1;i<=8;++i) {r[0][i]=x%i; x/=i;}
+    checkForest(8);
+  }
+  for (int kind=0;kind<3;++kind) {
+    for (int i=1;i<=62;++i) r[0][i]=kind==0?0:kind==1?i-1:i>1;
+    checkForest(62);
+  }
+  clearRows();
+  checkForest(1);
+  assert(run(26,2,0,1)==-1);
+  r[1][1]=r[2][1]=2;
+  assert(run(26,2,0,1)==-1);
+  r[0][2]=2;
+  assert(run(26,2,0,0)==-1);
+  clearRows();
+}
+
 int main(void) {
+  checkTreeLessons();
   checkQueueLessons();
   checkMatrixLessons();
   checkTables();
@@ -2144,7 +2376,7 @@ int main(void) {
     }
     assert(run(3,5,0,0)==best && r[7][0]==paths);
   }
-  puts("OK: linked stack, linked queue, deque, stack order, matrix, tables, shared stack, linkedList, queue, evaluate, brackets, postfix, huff, kmp, topo, critical, threaded, unionFind, replacement, loser tree, optimal merge and multi-pass");
+  puts("OK: iterative trees, forest conversions and traversals, linked stack, linked queue, deque, stack order, matrix, tables, shared stack, linkedList, queue, evaluate, brackets, postfix, huff, kmp, topo, critical, threaded, unionFind, replacement, loser tree, optimal merge and multi-pass");
   return 0;
 }
 #endif

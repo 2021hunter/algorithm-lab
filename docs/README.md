@@ -10,7 +10,7 @@
 | 外部排序、线索二叉树、并查集、哈夫曼树、线性结构、数组与矩阵、串匹配、拓扑排序、关键路径 | [演示规范与样例](practice.md) | 冻结与解冻、败者树、最佳归并树、多趟归并、线索、双亲数组、顺序表扩容、链表指针与游标、地址推导、压缩存储、快速转置、链栈与链式队列、双端队列、出栈序列判断、队列回绕、共享栈空间复用、后缀求值、括号配对、运算符出栈、预处理、时间表、环、多个合法结果、双语代码与回放 |
 | 分页挑战 | [代码与交互](implementation.md)、[界面与布局](interface.md) | 预装状态、自动命中、策略、撤销和结算 |
 | 查找算法 | [查找算法](search.md)、[界面与布局](interface.md) | 哨兵、分块索引、折半区间、搜索路径、四类旋转和双语高亮 |
-| 二叉树遍历与三序互推 | [树与遍历](tree.md)、[界面与布局](interface.md) | 四种遍历序列、队列状态、随机出题、两种方向的推导回放与错误输入 |
+| 二叉树遍历、三序互推与森林 | [树与遍历](tree.md)、[界面与布局](interface.md) | 递归和非递归遍历、森林与二叉树互转、辅助栈与队列状态、随机出题、两种方向的推导回放与错误输入 |
 | 树的存储 | [树的存储](storage.md)、[界面与布局](interface.md) | 多叉树输入、双亲下标、孩子链和右兄弟指针 |
 | 散列表 | [散列表与 ASL](hash.md)、[界面与布局](interface.md) | 地址计算、开放定址、拉链、失败样本与平均查找长度 |
 | B 树与 B+ 树 | [多路查找树](multiway.md)、[界面与布局](interface.md) | 阶数、路径、分裂、借位、合并、缩根、最大值索引与叶子链 |
@@ -50,6 +50,10 @@
 | [graph-preview.png](../graph-preview.png) | 多个遍历起点与生成森林 |
 | [建树预览](../red-black-preview.png) / [查找预览](../rb-lookup-preview.png) / [删除预览](../rb-delete-preview.png) | 红黑树双红冲突、空叶、查找路径与删除修复 |
 | [storage-preview.png](../storage-preview.png) | 孩子兄弟表示法的视觉对照图 |
+| [非递归后序](../iterative-tree-preview.png) | 检查栈顶、右孩子和 last |
+| [森林转二叉树](../forest-preview.png) | 对照首孩子、兄弟和不同树的根 |
+| [还原森林](../restore-forest-preview.png) | 从根的右链还原多棵树 |
+| [森林中序](../forest-walk-preview.png) | 两种结构的访问顺序与栈快照 |
 | [链栈](../linked-stack-preview.png) | 新结点的 next 指向旧栈顶 |
 | [链式队列](../linked-queue-preview.png) | 最后一项摘下后需要复位 rear |
 | [双端队列](../deque-preview.png) | 逻辑顺序与回绕后的数组下标 |
