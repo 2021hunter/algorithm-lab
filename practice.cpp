@@ -592,7 +592,100 @@ int MultiPass(Row& A, Row& runs, Row& cut, int k, int fan,
 }
 // @end
 
+// @core brackets
+int MatchBrackets(const Row& s, int n, Row& stack) {
+  int top = -1;
+  for (int i = 0; i < n; ++i) {
+    int c = s[i];
+    STEP(bread,i,top,0,0);
+    if (c == '(' || c == '[' || c == '{') {
+      stack[++top] = i;
+      STEP(bpush,i,top,0,0);
+    } else {
+      if (top < 0) {
+        STEP(bempty,i,top,0,0);
+        return 0;
+      }
+      int j = stack[top], left = s[j];
+      int want = left == '(' ? ')' : left == '[' ? ']' : '}';
+      STEP(bcheck,i,top,j,want);
+      if (c != want) {
+        STEP(bwrong,i,top,j,want);
+        return 0;
+      }
+      --top;
+      STEP(bpop,i,top,j,want);
+    }
+  }
+  STEP(bend,n,top,0,0);
+  return top == -1;
+}
+// @end
+
+// @core postfix
+int Priority(int op) {
+  return op == '*' || op == '/' ? 2 : 1;
+}
+
+// 操作数用负数标记，-(i+1) 指向原式的第 i 项。
+int ToPostfix(const Row& a, int n, Row& stack, Row& out) {
+  int top = -1, k = 0, needValue = 1;
+  for (int i = 0; i < n; ++i) {
+    int x = a[i];
+    STEP(preadToken,i,top,k,x);
+    if (needValue != (x < 0 || x == '(')) {
+      STEP(psyntax,i,top,k,needValue);
+      return -1;
+    }
+    if (x < 0) {
+      out[k++] = x;
+      STEP(pvalue,i,top,k,x);
+      needValue = 0;
+    } else if (x == '(') {
+      stack[++top] = x;
+      STEP(popen,i,top,k,x);
+    } else if (x == ')') {
+      while (top >= 0 && stack[top] != '(') {
+        out[k++] = stack[top--];
+        STEP(pclosePop,i,top,k,out[k-1]);
+      }
+      if (top < 0) {
+        STEP(pnoOpen,i,top,k,0);
+        return -1;
+      }
+      --top;
+      STEP(pdiscard,i,top,k,0);
+    } else {
+      while (top >= 0 && stack[top] != '(' &&
+             Priority(stack[top]) >= Priority(x)) {
+        out[k++] = stack[top--];
+        STEP(poperator,i,top,k,out[k-1]);
+      }
+      stack[++top] = x;
+      STEP(ppush,i,top,k,x);
+      needValue = 1;
+    }
+  }
+  if (needValue) {
+    STEP(pmissing,n,top,k,0);
+    return -1;
+  }
+  while (top >= 0) {
+    if (stack[top] == '(') {
+      STEP(pnoClose,n,top,k,0);
+      return -1;
+    }
+    out[k++] = stack[top--];
+    STEP(pflush,n,top,k,out[k-1]);
+  }
+  STEP(pexit,n,top,k,0);
+  return k;
+}
+// @end
+
 int run(int id, int n, int m, int mode) {
+  if (id == 7 && n >= 1 && n <= 64) return MatchBrackets(r[0],n,r[1]);
+  if (id == 8 && n >= 1 && n <= 64) return ToPostfix(r[0],n,r[1],r[2]);
   if (id == 6 && n >= 2 && n <= 64 && m >= 2 && m <= 8 && m <= n && mode >= 0 && mode <= 3) {
     for (int i = 0; i < n; ++i)
       if (r[0][i] < -999999 || r[0][i] > 999999) return -1;
@@ -801,7 +894,50 @@ static void checkMergePlans(void) {
   clearRows();
 }
 
+static void checkStacks(void) {
+  const char *cases[] = {"([]{})", "([)]", "()", "}", "((", "{[()]}[]"};
+  for (int j = 0; j < 6; ++j) {
+    int n = 0;
+    while (cases[j][n]) { r[0][n] = cases[j][n]; ++n; }
+    assert(run(7,n,0,0) == (j == 0 || j == 2 || j == 5));
+  }
+  for (int i = 0; i < 64; ++i) r[0][i] = i < 32 ? '(' : ')';
+  assert(run(7,64,0,0) == 1);
+  assert(run(7,65,0,0) == -1);
+  // Compare the order of operands and operators for all binary operator pairs.
+  const char *ops = "+-*/";
+  for (int i = 0; i < 4; ++i) for (int j = 0; j < 4; ++j) {
+    r[0][0] = -1; r[0][1] = ops[i]; r[0][2] = -3;
+    r[0][3] = ops[j]; r[0][4] = -5;
+    assert(run(8,5,0,0) == 5);
+    assert(r[2][0] == -1 && r[2][1] == -3);
+    if (i < 2 && j >= 2)
+      assert(r[2][2] == -5 && r[2][3] == ops[j] && r[2][4] == ops[i]);
+    else
+      assert(r[2][2] == ops[i] && r[2][3] == -5 && r[2][4] == ops[j]);
+  }
+  const char *expr[] = {"(A+B)*C", "A*(B+C)/D", "A-", "A+B)", "(A+B", "()", "A(B)", "A**B", "AB", "-A", "((A))"};
+  const char *expected[] = {"AB+C*", "ABC+*D/", "", "", "", "", "", "", "", "", "A"};
+  for (int j = 0; j < 11; ++j) {
+    int n = 0;
+    while (expr[j][n]) {
+      int x = expr[j][n];
+      r[0][n] = x >= 'A' ? -n-1 : x;
+      ++n;
+    }
+    int k = run(8,n,0,0);
+    if (!expected[j][0]) { assert(k == -1); continue; }
+    assert(k > 0);
+    for (int i = 0; i < k; ++i) {
+      int v = r[2][i];
+      assert((v < 0 ? expr[j][-v-1] : v) == expected[j][i]);
+    }
+    assert(!expected[j][k]);
+  }
+}
+
 int main(void) {
+  checkStacks();
   checkMergePlans();
   checkExternal();
   checkUnionFind();
@@ -878,7 +1014,7 @@ int main(void) {
     }
     assert(run(3,5,0,0)==best && r[7][0]==paths);
   }
-  puts("OK: huff, kmp, topo, critical, threaded, unionFind, replacement, loser tree, optimal merge and multi-pass");
+  puts("OK: brackets, postfix, huff, kmp, topo, critical, threaded, unionFind, replacement, loser tree, optimal merge and multi-pass");
   return 0;
 }
 #endif

@@ -34,6 +34,9 @@ def views(source):
                 offset = 1 if tag in {"uclimb", "usame", "uop", "udone", "tvisit", "tleft", "tdown", "tchild", "tfollow", "tright", "tup", "tother", "tbegin", "tstart", "tdone", "result", "hdone", "miss", "cycle", "sorted", "finished"} else 0
                 if tag in {"rfill", "linit", "ldone", "odone", "pinit", "pcarry", "pmin", "pdone"}:
                     offset = 1
+                if tag in {"bempty", "bwrong", "bend", "psyntax", "pnoOpen",
+                           "pmissing", "pnoClose", "pexit"}:
+                    offset = 1
                 if tag == "lkeep":
                     offset = -4
                 if tag in {"ready", "earlyInit"}:
