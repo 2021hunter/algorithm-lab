@@ -1024,7 +1024,7 @@ select+svg{transition:transform .16s ease,color .16s ease}
 .heapNode{transform:translate(-50%,-50%);width:var(--nodeW);height:var(--nodeH);font-size:var(--nodeFont)}
 .heapNode.hot{background:var(--blue);border-color:var(--blue);color:white}
 .heapNode.move,.heapFly{background:#fff2e1;border-color:#f39a3b;color:#ae560c}
-.heapNode.done,.heapFly.done{background:#e2f7ef;border-color:#16af82;color:#107655}
+.heapNode.done{background:#e2f7ef;border-color:#16af82;color:#107655}
 .heapNode.hole{background:#fff;border-style:dashed;border-color:#8c9db4;color:#7e899a;font-weight:500}
 .heapFly{z-index:3;pointer-events:none;box-shadow:0 2px 6px #1c38571c}
 #sortLab.heap #viewport{margin:5px 0 12px}
@@ -1085,7 +1085,7 @@ select+svg{transition:transform .16s ease,color .16s ease}
   </div>
   <div id="insertionGuide" hidden></div>
   <div id="heapPane" hidden>
-   <div id="heapMeta"><span id="heapPhase"></span><span>堆大小 <b id="heapSize"></b></span><span id="heapOrder"></span><span id="heapHeld">暂存 A[0]<b id="heapTemp"></b></span></div>
+   <div id="heapMeta"><span id="heapPhase"></span><span>待排 <b id="heapSize"></b></span><span id="heapOrder"></span><span id="heapHeld">暂存 A[0]<b id="heapTemp"></b></span></div>
    <div id="heapStage" tabindex="0" aria-label="堆的完全二叉树"><div id="heapTree" role="img"></div></div>
   </div>
   <div id="viewport" tabindex="0" aria-label="数组可视化，数字下方为从零开始的下标"><div id="plot"></div></div>
@@ -2208,7 +2208,7 @@ function trace(id,input,language){
       swap(1,i,'堆顶 '+a[i-1]+' 已换到 A['+i+']，原堆尾 '+a[0]+' 来到根位置。');break;
     case 'shrink':
       heapSize=i-1;settled.add(i-1);
-      note('就位',[],'A['+i+'] = '+a[i-1],i>2?'将堆尾移出堆区，后续只调整前 '+heapSize+' 项。':'堆中只剩一个元素，无需再下沉。');break;
+      note('就位',[],'A['+i+'] = '+a[i-1],i>2?'堆尾已就位，保留在原处。后续只调整前 '+heapSize+' 项。':'只剩堆顶一项待排，无需再下沉。');break;
 
    }
  }
@@ -2369,21 +2369,21 @@ function heapTransfers(step,back){
  // 负下标指树下的数组格。后退时使用原迁移的逆路径。
  // 长数组的堆尾可能在树图的可视区域外。此时以数组中的同一格作为交换端点。
  const tail=step.tag==='hs'&&!heapPoint(i)?-i:i;
- const paths=({ht:[[k,0]],hm:[[i,k]],hw:[[0,k]],hs:[[1,tail],[tail,1]],shrink:[[i,-i]]})[step.tag]||[];
+ const paths=({ht:[[k,0]],hm:[[i,k]],hw:[[0,k]],hs:[[1,tail],[tail,1]]})[step.tag]||[];
  return paths.map(([a,b])=>{
   const source=back?b:a;
-  return {from:heapPoint(source),source,dest:back?a:b,settled:step.tag==='shrink'&&!back};
+  return {from:heapPoint(source),source,dest:back?a:b};
  });
 }
 function flyHeap(paths){
  const pane=$('heapPane'),rect=pane.getBoundingClientRect();
  for(const path of paths){
-  const {source,dest,settled}=path;
+  const {source,dest}=path;
   // 横向滚动后，暂存操作的起点就是新视口中留下的空位。
   const from=path.from||(dest===0?heapPoint(source):null),to=heapPoint(dest);
   if(!from||!to||!to.node.animate)continue;
   const token=document.createElement('span');
-  token.className='heapFly'+(settled?' done':'');
+  token.className='heapFly';
   token.setAttribute('aria-hidden','true');
   token.textContent=to.node.textContent;
   const w=Math.max(from.w,to.w),h=Math.max(from.h,to.h);
@@ -2402,29 +2402,30 @@ function flyHeap(paths){
  }
 }
 function drawHeap(s,snap){
- const tree=$('heapTree'),stage=$('heapStage'),n=input.length,len=s.heapSize;
+ const tree=$('heapTree'),stage=$('heapStage'),n=input.length;
  const complete=s.type==='完成',held=s.hole>=0;
  $('heapPhase').textContent=complete?'排序完成':s.round===1?'建堆':['take','hs','shrink'].includes(s.tag)?'取出堆顶':'向下调整';
- $('heapSize').textContent=len;
+ $('heapSize').textContent=n-s.settled.length;
  $('heapOrder').textContent=heapMin?'降序':'升序';
  $('heapTemp').textContent=held?s.vars['A[0]']:'';
- const levels=Math.floor(Math.log2(n)),slots=2**Math.floor(Math.log2(len));
+ // 缩堆只改变参与调整的范围，树的布局始终按原数组长度计算。
+ const levels=Math.floor(Math.log2(n)),slots=2**levels;
  const mobile=stage.clientWidth<480;
  const font=mobile?12:14,h=mobile?29:36;
  const w=Math.max(h,Math.ceil(Math.max(...input.map(x=>String(x).length))*font*.62+14));
- const width=Math.max(slots*(w+(mobile?5:14)),Math.min(stage.clientWidth,2**levels*104));
+ const width=Math.max(slots*(w+(mobile?5:14)),Math.min(stage.clientWidth,slots*104));
  const pitch=mobile?46:Math.max(48,Math.min(58,215/levels)),height=levels*pitch+h+20;
  Object.assign(tree.style,{width:width+'px',height:height+'px'});
  tree.style.setProperty('--nodeW',w+'px');tree.style.setProperty('--nodeH',h+'px');tree.style.setProperty('--nodeFont',font+'px');
  const xy=[],labels=[],edges=[],nodes=[];
- for(let k=1;k<=len;k++){
+ for(let k=1;k<=n;k++){
   const depth=Math.floor(Math.log2(k)),first=2**depth;
   const x=width*(k-first+.5)/first,y=h/2+10+depth*pitch;
   xy[k]={x,y};
   const empty=k===s.hole+1,focus=s.focus.includes(k-1);
-  const state=complete?'done':empty?'hole':focus?theme(s.type):'';
+  const state=s.settled.includes(k-1)?'done':empty?'hole':focus?theme(s.type):'';
   const text=empty?'空':s.values[k-1];
-  labels.push('A['+k+'] = '+text);
+  labels.push('A['+k+'] = '+text+(state==='done'?'（已就位）':''));
   if(k>1){
    const parent=Math.floor(k/2),p=xy[parent];
    const lit=(s.tag==='hm'&&k===s.vars.i)||(['hc','hk'].includes(s.tag)&&focus);
@@ -2725,7 +2726,7 @@ $('edit').onclick=()=>{
 const row=(label,value)=>`<div class="infoRow"><span>${label}</span><b>${value}</b></div>`;
 $('explain').onclick=()=>{
  const [name,en,avg,mem,stable,why,worst,best]=algorithms[algo];
- dialog(name+' · '+en,`<p>${why}</p><p><b>轮次划分</b>　${roundRules[algo==='heapSort'?algo:variant()]}</p>${row('最好时间',best)}${row('平均时间',avg)}${row('最坏时间',worst)}${row('辅助空间',mem)}${row('稳定性',stable?'相等元素保持原顺序':'相等元素可能改变顺序')}<p>${baseOf(algo)?'数据从 A[1] 开始，A[0] 为额外的暂存单元。':'数据从 A[0] 开始。'}虚线表示暂时空出的位置。蓝色表示比较或选取，橙色表示交换或写入，绿色表示最终位置已确定。${algo==='heapSort'?'树中的 A[k] 对应数组下标 k，左右孩子下标为 2k 和 2k+1。已就位的堆尾从树中移除，保留在数组右侧。':'柱高按本组数据缩放，数值越大，柱子越高。'}</p><p>统计关键字比较和对数据区的写入。一次交换计两次写入，写入辅助数组和暂存单元不计。代码参考王道《数据结构》常见写法，ElemType 取 double 以支持小数。复制和下载会保留完整程序，包含当前输入。</p>`)
+ dialog(name+' · '+en,`<p>${why}</p><p><b>轮次划分</b>　${roundRules[algo==='heapSort'?algo:variant()]}</p>${row('最好时间',best)}${row('平均时间',avg)}${row('最坏时间',worst)}${row('辅助空间',mem)}${row('稳定性',stable?'相等元素保持原顺序':'相等元素可能改变顺序')}<p>${baseOf(algo)?'数据从 A[1] 开始，A[0] 为额外的暂存单元。':'数据从 A[0] 开始。'}虚线表示暂时空出的位置。蓝色表示比较或选取，橙色表示交换或写入，绿色表示最终位置已确定。${algo==='heapSort'?'树中的 A[k] 对应数组下标 k，左右孩子下标为 2k 和 2k+1。已就位的节点留在树上，与数组对应位置一起标绿，后续不再参与调整。':'柱高按本组数据缩放，数值越大，柱子越高。'}</p><p>统计关键字比较和对数据区的写入。一次交换计两次写入，写入辅助数组和暂存单元不计。代码参考王道《数据结构》常见写法，ElemType 取 double 以支持小数。复制和下载会保留完整程序，包含当前输入。</p>`)
 };
 $('help').onclick=()=>{
  closeMenu();
