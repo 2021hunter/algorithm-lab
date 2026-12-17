@@ -126,6 +126,8 @@ def check_sort_cases(folder, lang, engine, run):
             if key in {"radixSort", "radixMSD"}:
                 cases += [[999999, 0, -999999, -1, 100, 10, 11], [70, 701, 7, 700, 0, 7],
                               [999999] * 64, [-999999, 999999] * 32, list(range(123463, 123399, -1))]
+        if key == "radixMSD":
+            cases += [[212, 111, 202, 112, 211, 101, 102, 201], [329, 457, 657, 839, 436, 720, 355, 12, 87, 503, 46, 241]]
         template = engine["code"][key]
         prefix, body = template.split("int main(", 1)
         body = body.split("{", 1)[1].rsplit("return 0;", 1)[0]

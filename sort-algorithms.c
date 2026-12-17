@@ -236,9 +236,9 @@ void RadixSort(int A[], int n) {
 }
 
 // 最多 64 个整数，绝对值不超过 999999。
-static void SplitMSD(int A[], int B[], int next[],
-                     int lo, int hi, int place, int base) {
-  int head[10], tail[10], start[11];
+static int SplitMSD(int A[], int B[], int next[], int end[],
+                    int lo, int hi, int place, int base) {
+  int head[10], tail[10];
   // 当前区间为 [lo, hi)，同桶保持入队顺序。
   for (int d = 0; d < 10; ++d)
     head[d] = tail[d] = -1;
@@ -250,21 +250,17 @@ static void SplitMSD(int A[], int B[], int next[],
     else next[tail[d]] = i;
     tail[d] = i;
   }
-  int k = lo;
+  int k = lo, groups = 0;
   for (int d = 0; d < 10; ++d) {
-    start[d] = k;
+    if (head[d] == -1) continue;
+    int first = k;
     for (int p = head[d]; p != -1; p = next[p]) {
       A[k++] = B[p];
     }
+    end[first] = k;
+    if (place > 1 && k - first > 1) ++groups;
   }
-  start[10] = k;
-  if (place == 1) return;
-  for (int d = 0; d < 10; ++d) {
-    if (start[d + 1] - start[d] > 1) {
-      SplitMSD(A, B, next, start[d], start[d + 1],
-               place / 10, base);
-    }
-  }
+  return groups;
 }
 
 void RadixSortMSD(int A[], int n) {
@@ -276,7 +272,21 @@ void RadixSortMSD(int A[], int n) {
   }
   int place = 1;
   while ((cap - base) / place >= 10) place *= 10;
-  SplitMSD(A, B, next, 0, n, place, base);
+  // end[lo] 是分组右端点（不含）。同一数位的所有组共用一轮。
+  int end[64], groups = 1;
+  end[0] = n;
+  while (place > 0 && groups > 0) {
+    int pending = 0;
+    for (int lo = 0; lo < n; ) {
+      int hi = end[lo];  // 分桶前记住原组的边界
+      if (hi - lo > 1) {
+        pending += SplitMSD(A, B, next, end, lo, hi, place, base);
+      }
+      lo = hi;
+    }
+    groups = pending;
+    place /= 10;
+  }
 }
 
 // 最多 64 个整数，最大值与最小值之差不超过 255。

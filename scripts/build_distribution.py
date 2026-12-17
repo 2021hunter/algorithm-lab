@@ -18,8 +18,9 @@ HOOKS = {
         ("msGroup", "for (int d = 0; d < 10; ++d)", True, "lo hi place base"),
         ("msPush", "tail[d] = i;", False, "i B[i] d place"),
         ("msWrite", "A[k++] = B[p];", False, "p B[p] d k place"),
-        ("msSplit", "if (place == 1) return;", True, "lo hi place"),
-        ("msDescend", "SplitMSD(A, B, next, start[d], start[d + 1],", True, "d start[d] start[d+1] place"),
+        ("msBucket", "end[first] = k;", False, "first k place d"),
+        ("msSplit", "return groups;", True, "lo hi place groups"),
+        ("msEnd", "groups = pending;", False, "place groups"),
     ],
     "countingSort": [
         ("histogram", "for (int d = 0; d < range; ++d) C[d] = 0;", False, "lo hi range"),
@@ -39,7 +40,7 @@ def sources(lang, engine):
     headers = "#include <stdio.h>" if lang == "c" else "#include <iostream>"
     for key, name in FUNCTIONS.items():
         entry = bundle.index(f"void {name}(")
-        start = bundle.index("static void SplitMSD(") if key == "radixMSD" else entry
+        start = bundle.index("static int SplitMSD(") if key == "radixMSD" else entry
         core = bundle[start:bundle.index("\n}", entry) + 2].splitlines()
         main = ["", "int main(void) {", "  int A[] = {INPUT};",
                 "  int n = (int)(sizeof A / sizeof A[0]);", f"  {name}(A, n);",

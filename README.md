@@ -56,7 +56,7 @@
 - 简单选择排序可[选小](https://2021hunter.github.io/algorithm-lab/#selectionSort)或[选大](https://2021hunter.github.io/algorithm-lab/#selectionMax)。紫色标出当前候选项，扫描一轮后最多交换一次。两种策略最终均为升序。
 - 选择折半插入排序，观察查找区间、中点和插入位置。相等时向右查找，保持相等元素的先后次序。
 - 选择希尔排序，按下标颜色识别分组，深色下标标出当前组。默认 12 项的增量依次为 6、3、1，每个增量算一轮。
-- 基数排序可在[低位优先 LSD](https://2021hunter.github.io/algorithm-lab/#radixSort)和[高位优先 MSD](https://2021hunter.github.io/algorithm-lab/#radixMSD)之间切换。LSD 从个位开始，每轮对整个数组分配、收集。MSD 从最高位开始，同样用[十个数位桶](radix-msd-preview.png)展示分配与收集。每轮只细分当前区间，区间外的数字原位淡显。默认示例第 46 步，436 按十位进入 3 号桶，随后会排到 457 前面。
+- 基数排序可在[低位优先 LSD](https://2021hunter.github.io/algorithm-lab/#radixSort)和[高位优先 MSD](https://2021hunter.github.io/algorithm-lab/#radixMSD)之间切换。LSD 从个位开始，每轮对整个数组分配、收集。MSD 从最高位开始，同样用[十个数位桶](radix-msd-preview.png)展示分配与收集。每个数位算一轮。默认示例第 26 步按百位收集完毕，框出下一轮需处理的三组。十位轮内依次处理百位的 0、3、4 号桶。第 43 步，436 按十位进入 3 号桶，随后排到 457 前面。
 - [计数排序](https://2021hunter.github.io/algorithm-lab/#countingSort) 展示频次、累计计数、逆序放置和写回。两种算法均接受 2–64 个整数，可输入负数和重复值。计数排序要求最大值与最小值之差不超过 255。悬停查看原下标，可核对相等元素的顺序。
 - 外部排序从[置换选择](https://2021hunter.github.io/algorithm-lab/#external)生成初始归并段，切到[败者树归并](https://2021hunter.github.io/algorithm-lab/#loserTree)继续合并。还可以对照[最佳归并树](https://2021hunter.github.io/algorithm-lab/#optimalMerge)与[多趟归并](https://2021hunter.github.io/algorithm-lab/#multiPass)。默认三路示例在归并阶段分别读写 44 和 58 条记录，试着改为四路观察差异。详见[示例与限制](docs/practice.md)。
 - [二路归并排序](https://2021hunter.github.io/algorithm-lab/#mergeSort) 用一棵树展示递归过程。先向下分割，再从左右子节点取数，逐个写回父节点。试着跳到默认序列第 7 步，观察 18 从右段写入 A[0]。
