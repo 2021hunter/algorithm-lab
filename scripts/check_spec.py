@@ -154,6 +154,8 @@ def check_page():
         require(markup.ids.count(control) == 1, f"missing or duplicate #{control}")
     for control in ("roundSelect", "speed", "treeSpeed", "mode"):
         require(markup.selects.get(control), f"check accessible select #{control}")
+    for token in ("--groupHue", ".col.shellGroup", ".col.inGroup small", "#insertionGuide .activeGroup"):
+        require(token in page, f"check Shell sort group colors: {token}")
     for token in ("--blue:#3478f6", "--orange:#ef9841", "--green:#26ac82",
                   "--mint:#59f5ce", "--pink:#ff859c"):
         require(token in re.sub(r"\s+", "", page).lower(), f"review color {token}")

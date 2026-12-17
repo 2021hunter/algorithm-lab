@@ -26,7 +26,7 @@
 - 冒泡排序可[选大](https://2021hunter.github.io/algorithm-lab/#bubbleSort)或[选小](https://2021hunter.github.io/algorithm-lab/#bubbleBack)。输入 `5, 4, 3, 2, 1`，观察最大值向右、最小值向左移动。
 - 简单选择排序可[选小](https://2021hunter.github.io/algorithm-lab/#selectionSort)或[选大](https://2021hunter.github.io/algorithm-lab/#selectionMax)。紫色标出当前候选项，扫描一轮后最多交换一次。两种策略最终均为升序。
 - 选择折半插入排序，观察查找区间、中点和插入位置。相等时向右查找，保持相等元素的先后次序。
-- 选择希尔排序，观察浅蓝下标标出的同组元素。默认 12 项的增量依次为 6、3、1，每个增量算一轮。
+- 选择希尔排序，按柱体和下标颜色识别分组，深色下标标出当前组。默认 12 项的增量依次为 6、3、1，每个增量算一轮。
 - 在堆排序中切换[大根堆（升序）](https://2021hunter.github.io/algorithm-lab/#heapSort)和[小根堆（降序）](https://2021hunter.github.io/algorithm-lab/#minHeapSort)。试试输入 `1, 4, 3, 2`，观察堆顶与堆尾交换，再看孩子如何上移填补空位。
 - 按空格播放或暂停，左右方向键逐步移动。切换语言时保留当前步骤。
 - 代码区展示核心函数。复制或下载可获得带当前输入的完整程序。全部算法也可在 [C11 源码](sort-algorithms.c)和 [C++17 源码](sort-algorithms.cpp)中查看。树的遍历见 [tree-algorithms.c](tree-algorithms.c)。

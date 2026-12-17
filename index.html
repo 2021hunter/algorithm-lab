@@ -138,9 +138,11 @@ h1{font-size:27px;letter-spacing:-.6px}
 #insertionGuide .movingBounds b{background:#ffebd2;color:#a95307}
 #insertionGuide{display:flex;align-items:center;gap:5px 18px;flex-wrap:wrap;font-size:13px;color:#676e79;margin:12px 0 0}
 #insertionGuide span{white-space:nowrap}
-#insertionGuide b,.col.inGroup small{color:#245fc6;font-weight:600;background:#e9f1ff;border-radius:5px;padding:2px 5px;font-family:var(--mono)}
-.col.inGroup small{top:calc(100% + 4px);padding:2px 3px}
-.col.inGroup:not(.hot,.move,.empty) .bar{background:#bed5fc}
+#insertionGuide b{color:#245fc6;font-weight:600;background:#e9f1ff;border-radius:5px;padding:2px 5px;font-family:var(--mono)}
+.col.shellGroup small{top:calc(100% + 4px);min-width:1.5em;padding:2px;text-align:center;border-radius:5px;font-weight:600;color:oklch(40% .12 var(--groupHue));background:oklch(93% .05 var(--groupHue))}
+.col.shellGroup:not(.hot,.move,.empty) .bar{background:oklch(84% .09 var(--groupHue))}
+.col.shellGroup.inGroup:not(.hot,.move,.empty) .bar{background:oklch(73% .13 var(--groupHue))}
+.col.inGroup small,#insertionGuide .activeGroup{color:white;background:oklch(46% .14 var(--groupHue))}
 @media(max-width:600px){
  #insertionRanges{font-size:11px;gap:4px 12px;margin-top:9px}
  #insertionRanges span{gap:4px}
@@ -2218,7 +2220,7 @@ const roundRules={
  selectionMax:'选大每轮找出待排区间的最大值，放到右端，最终得到升序序列。',
  insertionSort:'每处理一个待插入元素算一轮，即使它已在合适的位置。',
  binaryInsertionSort:'每插入一个元素算一轮。区间折半、确定插入点、右移和写回都在同一轮。',
- shellSort:'同一增量的所有分组排完算一轮。浅蓝色下标标出当前组，组内按增量移动。',
+ shellSort:'同一增量的所有分组排完算一轮。同色下标属于同一组，深色下标标出当前组。组内每次移动一个增量。',
  mergeSort:'每合并一对有序子区间算一轮，之前的拆分步骤归入这一轮。',
  heapSort:'第一轮建堆。之后每取出一个堆顶并调整剩余的堆算一轮。'
 };
@@ -2568,12 +2570,14 @@ function markInsertionRange(plot,band){
  plot.style.setProperty('--rangeWidth',last.offsetLeft+last.offsetWidth-first.offsetLeft+2*pad+'px');
  return pad;
 }
-function insertionGuide(s,band){
+// 按组号用黄金角分配色相，组数增加时不重复使用一小组固定颜色。
+const shellHue=group=>(295+group*137.508)%360;
+function insertionGuide(s,band,group){
  const guide=$('insertionGuide'),binary=algo==='binaryInsertionSort';
  guide.classList.toggle('binary',binary);
  guide.hidden=!binary&&algo!=='shellSort';
  if(guide.hidden)return;
- const {i,dk}=s.vars;
+ const {dk}=s.vars;
  if(s.type==='完成'){
   guide.innerHTML='<b>排序完成</b><span>'+input.length+' 个元素已按升序排列</span>';
  }else if(binary){
@@ -2587,7 +2591,8 @@ function insertionGuide(s,band){
  }else{
   const gaps=rounds.map(r=>steps[r.start].vars.dk);
   guide.innerHTML='<span>增量 '+gaps.map(d=>d===dk?'<b>'+d+'</b>':d).join(' → ')+'</span>'+
-   '<span>'+(i?'第 <b>'+((i-1)%dk+1)+'</b> / '+dk+' 组':'共 <b>'+dk+'</b> 组')+'</span>'+
+   (group!==null?'<span>第 <b class="activeGroup" style="--groupHue:'+shellHue(group)+'">'+(group+1)+'</b> / '+dk+' 组</span>':
+    '<span>共 <b>'+dk+'</b> 组</span><span>同色下标为一组</span>')+
    (s.hole>=0?'<span>暂存 <b>'+s.vars['A[0]']+'</b></span>':'');
  }
 }
@@ -2729,8 +2734,9 @@ function renderPlot(s,snap,old){
  const plot=$('plot'),v=$('viewport');
  const min=Math.min(0,...input),max=Math.max(...input),range=max-min;
  const band=binaryInsertionRange(s);
- insertionGuide(s,band);
  const {i:current,dk,low}=s.vars;
+ const activeGroup=dk&&current?(current-1)%dk:null;
+ insertionGuide(s,band,activeGroup);
  const candidate=candidateIndex(s);
  if(Object.hasOwn(pickedMax,algo))$('candidateValue').textContent=candidate===null?'—':s.values[candidate];
  plot.classList.toggle('instant',snap);
@@ -2742,11 +2748,17 @@ function renderPlot(s,snap,old){
     node.classList.toggle('anchor',i+1===band.anchor);
     if(band.moving)node.classList.replace('hot','move');
    }
-   if(algo==='shellSort'&&current)node.classList.toggle('inGroup',(i+1-current)%dk===0);
    node.firstChild.style.height=(range?9+91*(value-min)/range:45)+'%';
    node.classList.toggle('empty',s.hole===i);
    node.querySelector('b').textContent=s.hole===i?'空':value;
    node.title=`A[${i+baseOf(algo)}] = ${s.hole===i?'暂时空出':value}`+(i===candidate?'（'+$('candidateLabel').textContent+'）':'');
+   if(algo==='shellSort'&&dk){
+    const group=i%dk;
+    node.classList.add('shellGroup');
+    node.classList.toggle('inGroup',group===activeGroup);
+    node.style.setProperty('--groupHue',shellHue(group));
+    node.title+='（第 '+(group+1)+' 组）';
+   }
  }
  quickRanges(s,plot);
  insertionRanges(s,plot);
