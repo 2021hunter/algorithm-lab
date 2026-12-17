@@ -78,6 +78,7 @@ class Markup(HTMLParser):
         self.selects = {}
         self.inputs = {}
         self.nav_groups = {}
+        self.star = {}
 
     def handle_starttag(self, tag, attrs):
         fields = dict(attrs)
@@ -88,6 +89,8 @@ class Markup(HTMLParser):
             self.ids.append(fields["id"])
         if "data-lang" in fields:
             self.languages.add(fields["data-lang"])
+        if tag == "a" and fields.get("id") == "githubStar":
+            self.star = fields
         if tag == "input" and "id" in fields:
             self.inputs[fields["id"]] = fields
         if tag == "button" and "group-title" in fields.get("class", "").split():
@@ -141,6 +144,10 @@ def check_page():
     markup = Markup()
     markup.feed(page)
     markup.close()
+    require(markup.ids.count("githubStar") == 1
+            and markup.star.get("href") == "https://github.com/2021hunter/algorithm-lab"
+            and markup.star.get("target") == "_blank"
+            and "noopener" in markup.star.get("rel", "").split(), "check GitHub Star link")
     cpp, views = practice_sources()
     require(cpp == (ROOT / "practice.cpp").read_text(), "rebuild practice.cpp")
     embedded = json.loads(re.search(r"^const practiceCodes=(.+);$", page, re.M)[1])

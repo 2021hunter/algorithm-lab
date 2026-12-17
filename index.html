@@ -21,11 +21,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .outline{height:40px;padding:0 15px;border:1px solid #dedfe2;box-shadow:0 1px 2px #00000006;font-weight:500}
 #sidebar{position:fixed;inset:0 auto 0 0;width:var(--side);padding:0 13px 18px;display:flex;flex-direction:column;background:#f8f9fa;border-right:1px solid #ebebed;z-index:4;overflow-y:auto}
 #workspace{margin-left:var(--side);min-width:0}
-.logo{padding:25px 3px 28px 8px;font-weight:650;letter-spacing:.1px;font-size:17px;gap:10px}
+.logo{padding:25px 3px 16px 8px;font-weight:650;letter-spacing:.1px;font-size:17px;gap:10px}
 .mark{width:29px;height:29px;display:grid;place-items:center;background:#171719;color:#fff;border-radius:9px}
 .mark svg{width:22px;height:22px}
 #collapse,#help kbd{margin-left:auto}
 #sidebar button:hover{background:#ededee}
+#githubStar{display:flex;align-items:center;gap:10px;flex:none;margin:0 0 13px;padding:9px 12px;border:1px solid #e1e3e7;border-radius:10px;background:#fff;color:#35373c;text-decoration:none;font-size:13px;font-weight:550}
+#githubStar .ico:last-child{margin-left:auto;width:15px;height:15px;color:#767a83}
+#githubStar:hover{background:#f1f2f4;border-color:#d2d5da}
+#githubStar:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#githubStar:is(:hover,:focus-visible) .ico:first-child{fill:#ffdb78;stroke:#995f0b}
 .navgroup{margin-bottom:23px}
 .group-title{font-size:12px;font-weight:500;color:#86878b;margin:0 0 9px 12px}
 button.group-title{width:100%;height:34px;justify-content:space-between;margin:0 0 4px;padding:0 12px;color:#707177}
@@ -1648,6 +1653,7 @@ button.planRow{border-radius:0;min-height:40px;padding:6px 0;color:#374356;font:
 <div id="shade"></div>
 <aside id="sidebar">
  <div class="logo"><span class="mark"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 19V12M11 21V6M17 18V9M23 15V5" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></span>算法实验室<button class="plain" id="collapse" title="收起侧栏" aria-label="收起侧栏"><i data-ico="panel"></i></button></div>
+ <a id="githubStar" href="https://github.com/2021hunter/algorithm-lab" target="_blank" rel="noopener noreferrer" title="在新标签页打开 GitHub 仓库"><i data-ico="star"></i>GitHub Star<i data-ico="outbound"></i></a>
  <div class="navgroup"><button type="button" class="group-title" aria-expanded="true" aria-controls="algoNav"><span>排序算法</span><i data-ico="down"></i></button><nav id="algoNav" aria-label="排序算法"></nav></div>
  <div class="navgroup"><button type="button" class="group-title" aria-expanded="true" aria-controls="externalNav"><span>外部排序</span><i data-ico="down"></i></button><nav id="externalNav" aria-label="外部排序">
   <button class="navitem" id="externalLink" data-practice="external"><i data-ico="replacement"></i>置换选择</button>
@@ -3028,6 +3034,8 @@ function trace(id,input,language){
 }
 const $ = id => document.getElementById(id);
 const icons={
+ star:'M12 2.5l2.97 6.1 6.78.96-4.91 4.76 1.16 6.72-6-3.19-6 3.19 1.16-6.72-4.91-4.76 6.78-.96z',
+ outbound:'M6 18 18 6M7 6h11v11',
  fit:'M3 5v14M21 5v14M6 12h12M9 9l-3 3 3 3M15 9l3 3-3 3',
  zoom:'M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5',panel:'M4 3.5h16a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1M9 4v16',
  bubbleSort:'M11 15.5a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0 M21 8a5 5 0 1 1-10 0 5 5 0 0 1 10 0M20 18.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0',
@@ -4080,7 +4088,7 @@ document.addEventListener('keydown',e=>{
   }
   return;
  }
- if(inGame||e.target.closest('input,textarea,select'))return;
+ if(inGame||e.target.closest('input,textarea,select,#githubStar'))return;
  if(e.key==='?'){$('help').click();return}
  if(e.code==='Space'&&e.target.tagName==='BUTTON'&&e.target.closest('#sidebar,.langSwitch,.treeSwitch,#treeExplain,.planSource,#practiceEditor,#treeEditor,#storageEditor,#searchEditor,#rbEditor,#graphEditor,#mstEditor,#pathEditor,#pathTable,#pathRounds,.roundHead,#graphRootLinks,#rbOps,#rebuildForm,#rebuildTools,#rebuildPlot,#treeWidthBar,.panelhead'))return;
  if(!$('treeLab').hidden){
