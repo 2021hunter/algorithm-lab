@@ -1052,6 +1052,39 @@ select+svg{transition:transform .16s ease,color .16s ease}
  #rbEditor.multi .sizing{gap:4px}
  #rbPlot.multi .legend{gap:4px}
 }
+/* 二路归并：子节点保留两段来源，父节点接收写回结果。 */
+#mergeMeta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin-top:10px;line-height:21px;color:#5c6472;font-size:13px}
+#mergeMeta strong{font-weight:600;color:#273548}
+#mergeBounds,#mergeRead{font:600 13px var(--mono);white-space:nowrap}
+#mergeRead{margin-left:auto;color:#245fc6}
+#mergeTree{position:relative;margin:auto}
+#mergeTree svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#c4cfdd;stroke-width:1.5}
+#mergeTree path.future{stroke:#e1e6ee;stroke-dasharray:4 4}
+#mergeTree path.active{stroke:#6499ef;stroke-width:2}
+#mergeTree path.transfer{stroke:var(--orange);stroke-width:2}
+.mergeNode{position:absolute;display:flex;transform:translateX(-50%);border:1px solid #cfd7e3;border-radius:7px;background:#f6f8fb;color:#394457;overflow:hidden}
+.mergeNode span,.mergeFly{display:grid;place-items:center;width:var(--cell);height:var(--cellH);white-space:nowrap;font:600 var(--cellFont) var(--mono)}
+.mergeNode span+span{border-left:1px solid #293d581c}
+.mergeNode.future{color:#8994a5;background:#fafbfd;border:1px dashed #dae0ea}
+.mergeNode.sorted{background:#e6f7f0;color:#137657;border-color:#9ad8c2}
+.mergeNode.active{background:white;border-color:var(--blue);box-shadow:0 0 0 2px #3478f61c}
+.mergeNode.source{border-color:#8eb6f6}
+.mergeNode .cut{border-left:2px dashed var(--blue)}
+.mergeNode .vacant{color:#aab7c8;background:#f8faff}
+.mergeNode .used{color:#929cad;background:#f2f4f7}
+.mergeNode .compare{color:white;background:var(--blue)}
+.mergeNode .origin{background:#ffebd5;color:#a24b06}
+.mergeNode .write,.mergeFly{color:white;background:#df7818}
+.mergeFly{position:absolute;border-radius:6px;z-index:2;pointer-events:none}
+#sortLab.merge .topline{flex-wrap:wrap}
+@media(max-width:600px){
+ #mergeMeta{gap:3px 8px;font-size:11px}
+ #mergeBounds,#mergeRead{font-size:11px}
+ #mergeRead{margin-left:0}
+}
+@media(max-width:450px){
+ #mergeRead{flex-basis:100%;min-height:14px}
+}
 /* 堆排序：树与下方顺序存储共用一份快照 */
 :is(#heapModes,#pickModes){margin:0 14px 0 auto}
 #heapModes button{min-width:82px}
@@ -1228,7 +1261,7 @@ select+svg{transition:transform .16s ease,color .16s ease}
  <section class="card visual">
   <div class="topline"><div class="metrics"><span>比较 <b id="countCmp"></b></span><span>写入 <b id="countWrites"></b></span><span id="quickPivot" class="sortTemp" hidden><span id="pivotLabel">暂存首元素</span> <b id="pivotValue"></b></span>
     <span id="insertionSentinel" class="sortTemp" hidden><span aria-hidden="true">💂</span> 哨兵 A[0] <b id="sentinelValue"></b></span></div>
-   <div class="legend"><span><i></i>比较中</span><span><i></i>交换 / 写入</span><span><i></i>已就位</span><span id="candidateLegend" hidden><i></i><span id="candidateLabel">当前最小</span> <b id="candidateValue"></b></span></div>
+   <div class="legend"><span><i></i>比较中</span><span><i></i><span id="writeLegend">交换 / 写入</span></span><span><i></i><span id="sortedLegend">已就位</span></span><span id="candidateLegend" hidden><i></i><span id="candidateLabel">当前最小</span> <b id="candidateValue"></b></span></div>
   </div>
   <div id="quickRanges" hidden>
    <span>本轮范围 <b id="partitionBounds"></b></span>
@@ -1243,7 +1276,10 @@ select+svg{transition:transform .16s ease,color .16s ease}
    <div id="heapMeta"><span id="heapPhase"></span><span>待排 <b id="heapSize"></b></span><span id="heapOrder"></span><span id="heapHeld">暂存 A[0]<b id="heapTemp"></b></span></div>
    <div id="heapStage" tabindex="0" aria-label="堆的完全二叉树"><div id="heapTree" role="img"></div></div>
   </div>
-  <div id="viewport" tabindex="0" aria-label="数组可视化，数字下方为从零开始的下标"><div id="plot"></div></div>
+  <div id="mergeMeta" hidden><strong id="mergePhase"></strong><span id="mergeBounds"></span><span id="mergeRead"></span></div>
+  <div id="viewport" tabindex="0" aria-label="数组可视化，数字下方为从零开始的下标">
+   <div id="plot"></div><div id="mergeTree" hidden></div>
+  </div>
   <div class="narration" id="narration" aria-live="polite"><span id="kind"></span><strong id="expression"></strong><span id="reason"></span></div>
   <div class="seek"><label class="roundPicker" title="跳到指定轮次"><span id="roundLabel"></span><select id="roundSelect" aria-label="跳到指定轮次"></select><i data-ico="down"></i></label><input id="seek" type="range" min="1" max="2" value="1" aria-label="跳转步骤"><label for="seek" id="progress"></label></div>
   <div class="controls">
@@ -2219,7 +2255,7 @@ const roundRules={
  insertionSort:'每处理一个待插入元素算一轮，即使它已在合适的位置。',
  binaryInsertionSort:'每插入一个元素算一轮。区间折半、确定插入点、右移和写回都在同一轮。',
  shellSort:'同一增量的所有分组排完算一轮。同色下标属于同一组，深色下标标出当前组。组内每次移动一个增量。',
- mergeSort:'每合并一对有序子区间算一轮，之前的拆分步骤归入这一轮。',
+ mergeSort:'从上向下分割，从下向上归并。每合并一对有序子区间算一轮，之前的拆分步骤归入这一轮。虚线表示尚未展开的分支，圆点表示等待写入的位置。',
  heapSort:'第一轮建堆。之后每取出一个堆顶并调整剩余的堆算一轮。'
 };
 const baseOf=id=>['insertionSort','binaryInsertionSort','shellSort','heapSort','minHeapSort'].includes(id)?1:0;
@@ -2725,8 +2761,131 @@ function candidateIndex(s){
   default:return null;
  }
 }
+// 只用分割与归并事件建立区间树。节点记录步骤下标，任意跳步都能还原当时的子段。
+let mergeView;
+function buildMergeView(tree,width){
+ const nodes=[],frames=[],byRange=new Map(),n=input.length;
+ let active;
+ function add(lo,hi,depth,parent){
+  const node={lo,hi,depth,parent,start:Infinity,finish:Infinity};
+  nodes.push(node);
+  byRange.set(lo+':'+hi,node);
+  return node;
+ }
+ add(0,n-1,0,null);
+ steps.forEach(({tag,vars:{low,mid,high,k}},at)=>{
+  if(tag==='md'){
+   active=byRange.get(low+':'+high);
+   active.split=at;
+   active.left=add(low,mid,active.depth+1,active);
+   active.right=add(mid+1,high,active.depth+1,active);
+  }else if(tag==='mt'){
+   active=byRange.get(low+':'+high);
+   active.start=at;
+  }else if(k===active.hi+1){
+   active.finish=at;
+  }
+  frames.push(active);
+ });
+ const mobile=width<600,font=mobile?11:14,h=mobile?26:30,pitch=mobile?48:58;
+ const digits=Math.max(...input.map(v=>String(v).length));
+ const cell=Math.max(mobile?18:34,Math.ceil(digits*font*.63)+(mobile?4:10));
+ const spacing=Math.max(cell+(mobile?4:14),Math.min(width/n,mobile?58:86));
+ const height=Math.max(...nodes.map(v=>v.depth))*pitch+h+14;
+ tree.style.cssText='width:'+spacing*n+'px;height:'+height+'px;--cell:'+cell+'px;--cellH:'+h+'px;--cellFont:'+font+'px';
+ const paths=[];
+ tree.replaceChildren();
+ for(const node of nodes){
+  const {parent,lo,hi,depth}=node;
+  node.x=spacing*(lo+hi+1)/2;
+  node.y=depth*pitch+6;
+  if(parent){
+   const y=parent.y+h+2,half=(y+node.y)/2;
+   paths.push('<path d="M'+parent.x+' '+y+' C'+parent.x+' '+half+' '+node.x+' '+half+' '+node.x+' '+node.y+'"/>');
+  }
+  const el=node.el=document.createElement('div');
+  el.className='mergeNode';
+  el.style.cssText='left:'+node.x+'px;top:'+node.y+'px';
+  el.title='下标 ['+lo+', '+hi+']';
+  for(let i=lo;i<=hi;i++)el.append(document.createElement('span'));
+  tree.append(el);
+ }
+ tree.insertAdjacentHTML('afterbegin','<svg aria-hidden="true">'+paths.join('')+'</svg>');
+ return {nodes,frames,steps,width,edges:tree.firstChild.children};
+}
+function drawMerge(s,snap,old){
+ const tree=$('mergeTree'),view=$('viewport'),width=view.clientWidth;
+ if(!width)return;
+ if(mergeView?.steps!==steps||mergeView.width!==width)mergeView=buildMergeView(tree,width);
+ const {nodes,frames,edges}=mergeView,active=frames[pos];
+ const {lo,hi,left,right}=active,{i,j,k}=s.vars;
+ const split=s.tag==='md',done=s.tag==='complete',compare=s.tag==='mc';
+ const fromLeft=s.tag==='ml'||s.tag==='mx';
+ const source=fromLeft?i-1:s.tag==='mr'||s.tag==='my'?j-1:null;
+ const writing=source!==null;
+ const range=v=>'['+v.lo+', '+v.hi+']';
+ const parts=range(left)+' + '+range(right);
+ $('mergePhase').textContent=done?'排序完成':split?'分割':'归并';
+ $('mergeBounds').textContent=done?range(active):split?range(active)+' → '+parts:parts+' → '+range(active);
+ $('mergeRead').textContent=done?'':split?'mid = '+left.hi:compare?'B['+i+'] 与 B['+j+']':writing?'B['+source+'] → A['+(k-1)+']':'复制到 B';
+ tree.querySelector('.mergeFly')?.remove();
+ tree.querySelector('.write')?.getAnimations().forEach(a=>a.cancel());
+ let origin,target;
+ nodes.forEach((node,index)=>{
+  const {parent,el,lo:a,hi:b}=node;
+  const future=parent&&pos<parent.split,sorted=!future&&(a===b||pos>=node.finish);
+  const current=node===active&&!done,child=parent===active&&!done;
+  const side=child&&!split,read=node===left?i:j;
+  const state=future?' future':sorted?' sorted':'';
+  el.className='mergeNode'+state+(current?' active':child?' source':'');
+  if(parent){
+   const edge=side&&writing&&source>=a&&source<=b?'transfer':child?'active':future?'future':'';
+   edges[index-1].setAttribute('class',edge);
+  }
+  // 上层写回会覆盖 A。已归并子段始终取自身最后一次写回的快照。
+  const values=pos>=node.finish?steps[node.finish].values:pos>=node.start?s.values:input;
+  for(let p=a;p<=b;p++){
+   const cell=el.children[p-a];
+   const vacant=current&&!split&&p>=(k??lo);
+   let mark='';
+   if(current&&split&&p===right.lo)mark='cut';
+   else if(current&&writing&&p===k-1){mark='write';target=cell}
+   else if(vacant)mark='vacant';
+   else if(side&&source===p){mark='origin';origin=cell}
+   else if(side&&compare&&p===read)mark='compare';
+   else if(side&&p<read)mark='used';
+   if(cell.className!==mark)cell.className=mark;
+   const value=vacant?'·':String(values[p]);
+   if(cell.textContent!==value)cell.textContent=value;
+   const title=(side?'B':'A')+'['+p+']'+(vacant?' 待写入':' = '+value);
+   if(cell.title!==title)cell.title=title;
+  }
+ });
+ if(tree.offsetWidth>width){
+  const box=view.getBoundingClientRect();
+  let r=(target||active.el).getBoundingClientRect();
+  if(compare){
+   const a=left.el.children[i-lo].getBoundingClientRect(),b=right.el.children[j-right.lo].getBoundingClientRect();
+   r=b.right-a.left<=width?{left:a.left,right:b.right}:active.el.children[k-lo].getBoundingClientRect();
+  }
+  if(done)view.scrollLeft+=r.left-box.left-4;
+  else if(r.left<box.left||r.right>box.right)view.scrollLeft+=(r.left+r.right-box.left-box.right)/2;
+ }
+ if(!origin||!target||snap||old+1!==pos||rbReduce.matches)return;
+ const start=origin.getBoundingClientRect(),end=target.getBoundingClientRect(),bounds=tree.getBoundingClientRect();
+ const fly=document.createElement('div');
+ fly.className='mergeFly';fly.textContent=target.textContent;fly.setAttribute('aria-hidden','true');
+ fly.style.cssText='left:'+(end.left-bounds.left)+'px;top:'+(end.top-bounds.top)+'px';
+ tree.append(fly);
+ const duration=Math.min(320,650/Number($('speed').value));
+ const motion=fly.animate([{transform:'translate('+(start.left-end.left)+'px,'+(start.top-end.top)+'px)'},{transform:'translate(0,0)'}],
+  {duration,easing:'ease-in-out'});
+ target.animate([{opacity:0},{opacity:0,offset:.8},{opacity:1}],{duration});
+ motion.onfinish=()=>fly.remove();
+}
 function renderPlot(s,snap,old){
  clearHeapMotion();
+ if(algo==='mergeSort')return drawMerge(s,snap,old);
  const heap=algo==='heapSort';
  const paths=heap&&!snap&&Math.abs(old-pos)===1&&!rbReduce.matches?heapTransfers(steps[Math.max(pos,old)],old>pos):[];
  const plot=$('plot'),v=$('viewport');
@@ -2869,6 +3028,14 @@ document.addEventListener('click',e=>{
 });
 function prepare(){
  stop();
+ const merge=algo==='mergeSort';
+ $('sortLab').classList.toggle('merge',merge);
+ $('mergeMeta').hidden=$('mergeTree').hidden=!merge;
+ $('plot').hidden=merge;
+ $('writeLegend').textContent=merge?'写入':'交换 / 写入';
+ $('sortedLegend').textContent=merge?'段内有序':'已就位';
+ if(merge)$('insertionGuide').hidden=$('quickRanges').hidden=$('insertionRanges').hidden=true;
+ else if(mergeView){mergeView=null;$('mergeTree').replaceChildren()}
  $('sortLab').classList.toggle('heap',algo==='heapSort');
  $('pickModes').hidden=$('candidateLegend').hidden=!Object.hasOwn(pickedMax,algo);
  $('pickMax').setAttribute('aria-pressed',String(!!pickedMax[algo]));
@@ -2889,8 +3056,8 @@ function prepare(){
  $('dec').disabled=input.length===2;$('inc').disabled=input.length===64;
  dirty=false;message();$('edit').hidden=false;$('apply').hidden=true;
  ({steps,rounds,code,coreLines}=trace(variant(),input,language));
- $('plot').innerHTML=input.map((_,i)=>`<div class="col"><div class="bar"><b></b></div><small>${i+baseOf(algo)}</small></div>`).join('');
- $('viewport').setAttribute('aria-label','数组可视化，数字下方为从 '+baseOf(algo)+' 开始的下标');
+ $('plot').innerHTML=merge?'':input.map((_,i)=>`<div class="col"><div class="bar"><b></b></div><small>${i+baseOf(algo)}</small></div>`).join('');
+ $('viewport').setAttribute('aria-label',merge?'二路归并树，向下分割、向上归并，下标从 0 开始':'数组可视化，数字下方为从 '+baseOf(algo)+' 开始的下标');
  $('viewport').scrollLeft=0;measure();
  $('totalSteps').textContent=`共 ${rounds.length} 轮 · ${steps.length} 步`;
  $('roundSelect').innerHTML=rounds.map((r,i)=>`<option value="${i+1}"><span>第 ${i+1} 轮</span> <span>${esc(r.label)}</span></option>`).join('');
@@ -3093,7 +3260,7 @@ document.addEventListener('keydown',e=>{
   else if(Object.hasOwn(keys,e.key)){e.preventDefault();$(keys[e.key]).click()}
   return;
  }
- if(e.target.id==='heapStage'&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+ if((e.target.id==='heapStage'||(e.target.id==='viewport'&&algo==='mergeSort'))&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
  const act={ArrowLeft:()=>jump(pos-1),ArrowRight:()=>jump(pos+1),Home:()=>jump(0),End:()=>jump(steps.length-1),' ':play}[e.key];
  if(act){e.preventDefault();act()}
 });
