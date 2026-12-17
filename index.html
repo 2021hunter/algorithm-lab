@@ -1062,15 +1062,14 @@ select+svg{transition:transform .16s ease,color .16s ease}
 .distLabel{color:#5b6370;font-size:13px;line-height:20px}
 .distLabel small{display:block;font:11px var(--mono);color:#767e8c}
 .distScroll{overflow:auto;scrollbar-width:thin;overscroll-behavior-x:contain;display:flex;gap:var(--space);padding:2px 0 4px}
-.distItem,.distBucket,.distCount{flex:1 0 var(--cell);min-width:0;text-align:center;max-width:110px;font:600 14px var(--mono);font-variant-numeric:tabular-nums}
-.distItem b,.distBucket b,.distCount b{display:flex;align-items:center;justify-content:center;white-space:nowrap;font-weight:600;height:34px;background:#f5f7fa;border:1px solid #e1e6ee;border-radius:7px;color:#333d4e}
-.distItem small,.distCount small{display:block;margin-top:4px;font:11px var(--mono);color:#87909e}
+.distItem,.distBucket{flex:1 0 var(--cell);min-width:0;text-align:center;max-width:110px;font:600 14px var(--mono);font-variant-numeric:tabular-nums}
+.distItem b,.distBucket b{display:flex;align-items:center;justify-content:center;white-space:nowrap;font-weight:600;height:34px;background:#f5f7fa;border:1px solid #e1e6ee;border-radius:7px;color:#333d4e}
+.distItem small{display:block;margin-top:4px;font:11px var(--mono);color:#87909e}
 .distItem b.blank{background:#fff;border-style:dashed;color:#acb4c1}
 .distItem mark{color:#1559d3;background:#dceaff;border-radius:3px}
 .distItem em{font-style:normal;color:#9ca5b4}
 #distAux{max-height:178px}
 #distAux.buckets{height:130px}
-#distAuxLabel.keys{display:grid;grid-template-rows:17px 34px 14px;align-items:center;gap:5px;font-size:12px}
 .distBucket{display:flex;flex-direction:column;gap:4px;position:relative;min-height:96px;padding:0 4px 5px;border-radius:8px;background:#f7f8fa;border:1px solid #e4e8ef;align-self:flex-start}
 .distBucket strong{position:sticky;top:-2px;padding:5px 0;border-bottom:1px solid #e4e8ef;background:#f7f8fa;color:#5d6572;font-size:13px;z-index:1}
 .distBucket b{height:25px;flex-shrink:0;font-size:13px;background:#fff;border-radius:5px}
@@ -1078,10 +1077,30 @@ select+svg{transition:transform .16s ease,color .16s ease}
 .distBucket.active strong{color:#135acb;background:#edf4ff;border-color:#b7d4fc}
 .distBucket.taking{background:#fff6e9;border-color:#f4b168}
 .distBucket.taking strong{color:#aa5107;background:#fff6e9;border-color:#f7d0a5}
-.distCount{display:grid;gap:5px}
-.distCount strong{color:#485264;font-size:13px}
-.distCount small{margin:0}
-.distCount.active strong,.distCount.active small{color:#185edf;font-weight:600}
+.countTables .distRow{display:block}
+.countTables .distLabel{display:none}
+.countTables .distScroll{display:block;padding:0;border:1px solid #dfe4ec;border-radius:10px;background:white;--label:94px}
+.countTables table{width:100%;table-layout:fixed;border-spacing:0;text-align:center;font:600 15px var(--mono);color:#303b4c}
+.countTables :is(td,th){padding:0;border-left:1px solid #e8ecf2}
+.countTables th{background:#f6f8fb;height:29px;font:500 12px var(--mono);color:#657186}
+.countTables tr+tr th,.countTables tbody :is(td,th){border-top:1px solid #e8ecf2}
+.countTables th:first-child{position:sticky;left:0;z-index:1;width:var(--label);border-left:0;box-shadow:1px 0 #e2e7ef;font:500 12px system-ui,sans-serif;color:#566173}
+.countTables tbody th:first-child{font-size:13px;font-weight:600;color:#323d51}
+.countTables td b{display:grid;place-items:center;height:38px;font-weight:600;white-space:nowrap}
+.countTables td b.blank{color:#b8c2d0;font-weight:400}
+.countTables th.read{color:#145ad8;background:#e6efff;font-weight:700}
+.countTables th.written{color:#a4510c;background:#fff3e2;font-weight:700}
+.countTables td b.written{box-shadow:inset 0 0 0 1px #efa551}
+.countTables #distAux thead tr:first-child th:not(:first-child){font-size:13px;font-weight:600}
+.countTables .countOp{margin-left:auto;color:#435068;font:500 13px var(--mono)}
+@media(max-width:600px){
+ #distPanel.countTables #distMeta{min-height:41px;align-content:center}
+ .countTables .distScroll{--label:67px}
+ .countTables th,.countTables th:first-child{height:25px;font-size:11px}
+ .countTables tbody th:first-child,.countTables #distAux thead tr:first-child th:not(:first-child){font-size:12px}
+ .countTables td b{height:33px;font-size:13px}
+ .countTables .countOp{margin-left:0;font-size:12px}
+}
 #distPanel b.read{color:white;background:var(--blue);border-color:var(--blue)}
 #distPanel b.read mark{background:white;color:#145ad8}
 #distPanel b.read em{color:#d9e7ff}
@@ -1095,12 +1114,10 @@ select+svg{transition:transform .16s ease,color .16s ease}
  .distLabel small{margin-left:6px}
  #distMeta,#distMeta b,#distMeta strong{font-size:12px}
  .distBucket{min-height:77px;padding:0 2px 3px}
- .distItem b,.distCount b{height:29px;font-size:12px}
+ .distItem b{height:29px;font-size:12px}
  .distBucket b{height:23px;font-size:11px}
  #distAux{max-height:136px}
  #distAux.buckets{height:122px;gap:3px}
- #distAuxLabel.keys{display:flex;gap:12px;font-size:11px}
- #distAuxLabel.keys small{margin:0}
  .distBucket{flex-basis:var(--bucket);padding-inline:1px}
  #distMeta{gap:3px 9px}
 }
@@ -3081,23 +3098,63 @@ function drawMerge(s,snap,old){
  target.animate([{opacity:0},{opacity:0,offset:.8},{opacity:1}],{duration});
  motion.onfinish=()=>fly.remove();
 }
+function drawCountingTables(s,cell){
+ const {i,d,p}=s.vars,{counts,lo,order,out}=s.dist;
+ const done=s.tag==='complete',back=s.tag==='copyBack',put=s.tag==='deposit',add=s.tag==='accumulate';
+ const read=put||s.tag==='frequency'?i:null;
+ const op=put?'A['+i+'] → C['+d+'] → B['+p+']':
+  back?'B['+i+'] → A['+i+']':add?'C['+(d-1)+'] + C['+d+'] → C['+d+']':
+  s.tag==='frequency'?'A['+i+'] → C['+d+']':'';
+ if(op)$('distMeta').insertAdjacentHTML('beforeend','<span class="countOp">'+op+'</span>');
+ function table(id,label,headers,items,focus){
+  const box=$(id);
+  const heads=headers.map(([name,value])=>'<tr><th scope="row">'+name+'</th>'+items.map(({kind},x)=>
+   '<th scope="col" class="'+kind+'">'+value(x)+'</th>').join('')+'</tr>').join('');
+  const cells=items.map(({kind,hint,value})=>'<td title="'+hint+'"><b class="'+kind+'">'+value+'</b></td>').join('');
+  box.innerHTML='<table aria-label="'+label+'" style="min-width:calc(var(--label) + '+Math.ceil(cell*items.length)+'px)"><thead>'+heads+
+   '</thead><tbody><tr><th scope="row">'+label+'</th>'+cells+'</tr></tbody></table>';
+  if(focus==null){if(!pos||done||s.tag==='prefix')box.scrollLeft=0;return}
+  // 固定行标题占据可见区域的左端。只滚动本表，避免遮住当前单元格。
+  const row=box.querySelector('tbody tr'),target=row.cells[focus+1].getBoundingClientRect();
+  const start=add&&id==='distAux'?row.cells[focus].getBoundingClientRect().left:target.left;
+  const left=row.cells[0].getBoundingClientRect().right,right=box.getBoundingClientRect().right-1;
+  if(start<left-.5||target.right>right+.5)box.scrollLeft+=(start+target.right-left-right)/2;
+ }
+ function entry(original,kind){
+  return original===null?{kind:'blank',hint:'等待写入',value:'·'}:
+   {kind,hint:'原下标 '+original,value:input[original]};
+ }
+ const indices=[['下标',x=>x]];
+ table('distIn','数组 A',indices,order.map((original,x)=>{
+  const copied=done||back&&x<=i;
+  return entry(copied?out[x]:original,copied?(back&&x===i?'written':'placed'):x===read?'read':'');
+ }),back?i:read);
+ const keys=lo===0?[['数值 = d',x=>x]]:[['数值',x=>lo+x],['下标 d',x=>x]];
+ table('distAux','计数 C[d]',keys,counts.map((value,x)=>({
+  kind:x===d?'written':add&&x===d-1?'read':'',
+  hint:'值 '+(lo+x)+'，C['+x+'] = '+value,value
+ })),d);
+ table('distOut','输出 B',indices,out.map((original,x)=>
+  entry(original,put&&x===p?'written':back&&x===i?'read':'placed')),put?p:back?i:null);
+}
 function drawDistribution(s){
  const radix=algo==='radixSort',done=s.tag==='complete',state=s.dist;
  const {i,d,p,k}=s.vars,{order,out,base,unit,place,bins,lo,counts}=state;
- const collecting=s.tag==='collect',back=s.tag==='copyBack',put=s.tag==='deposit';
+ const collecting=s.tag==='collect';
  const shifted=radix&&base<0;
  const phase=radix?(collecting?'按桶收集':'按位分配'):rounds[s.round-1].label;
  const width=Math.max(...input.map(v=>String(v).length));
  const compact=$('viewport').clientWidth<600;
- const cell=Math.max(compact?25:40,width*(compact?7.5:9)+(compact?5:14));
+ const cell=Math.max(compact?(radix?25:21):40,width*(compact?7.5:9)+(compact?5:14));
  $('distPanel').style.setProperty('--bucket',Math.max(24,width*7+7)+'px');
  $('distAux').classList.toggle('buckets',radix);
- $('distAuxLabel').classList.toggle('keys',!radix);
+ $('distPanel').classList.toggle('countTables',!radix);
  $('distPanel').style.setProperty('--cell',cell+'px');
  $('distMeta').innerHTML='<strong>'+(done?'排序完成':phase)+'</strong>'+
   (radix?'<b>'+unit+'</b><span>'+(shifted?'键 = 原值 + '+(-base):'十进制 · 低位优先')+'</span>':
    '<b>['+lo+', '+(lo+counts.length-1)+']</b><span>下标 d = 值'+(lo<0?' + '+(-lo):lo?' − '+lo:'')+'</span>')+
   '<span>'+(done||radix&&collecting||!radix&&s.round>=3?'已放置 '+out.filter(v=>v!==null).length+' / '+input.length:radix?'同桶先进先出':'共 '+counts.length+' 个计数单元')+'</span>';
+ if(!radix)return drawCountingTables(s,cell);
  // 只在行内跟随当前单元，保留页面及其余行的滚动位置。
  function show(id,html,selector){
   const row=$(id);
@@ -3109,7 +3166,7 @@ function drawDistribution(s){
   if(r.bottom>box.bottom||r.top<box.top+28)row.scrollTop+=r.top-box.top-36;
  }
  function digits(x){
-  if(!radix||shifted||done)return String(x);
+  if(shifted||done)return String(x);
   const len=String(place).length,raw=String(x),text=raw.padStart(len,'0'),at=text.length-len;
   const digit='<mark>'+text[at]+'</mark>';
   return text.slice(0,at)+(raw.length<len?'<em>'+digit+'</em>':digit)+text.slice(at+1);
@@ -3120,33 +3177,21 @@ function drawDistribution(s){
   const hint=empty?'等待写入':'原下标 '+original+(shifted?'，键 '+(input[original]-base):'');
   return '<div class="distItem" title="'+hint+'"><b class="'+(empty?'blank':kind)+'">'+text+'</b><small>'+index+'</small></div>';
  }
- const read=radix?(collecting?p:i):put||s.tag==='frequency'?i:null;
- $('distInLabel').textContent=radix?'本轮输入':'数组 A';
- show('distIn',order.map((original,x)=>{
-  const copied=!radix&&(done||back&&x<=i);
-  const kind=copied?(back&&x===i?'written':'placed'):x===read?'read':'';
-  return item(copied?out[x]:original,x,kind,true);
- }).join(''),'.read,.written');
- if(radix){
-  $('distAuxLabel').innerHTML='数位桶<small>0 – 9</small>';
-  show('distAux',bins.map((queue,bucket)=>{
-   const active=d===bucket;
-   const entries=queue.map(x=>{
-    const original=order[x],hit=active&&x===read;
-    const kind=hit?'written':out.includes(original)?'past':'';
-    return '<b class="'+kind+'" title="原下标 '+original+'">'+input[original]+'</b>';
-   }).join('');
-   return '<div class="distBucket '+(active?(collecting?'taking':'active'):'')+'"><strong>'+bucket+'</strong>'+entries+'</div>';
-  }).join(''),'.written');
- }else{
-  $('distAuxLabel').innerHTML='<span>数值</span><span>计数 C[d]</span><small>下标 d</small>';
-  show('distAux',counts.map((value,x)=>{
-   const kind=x===d?'written':s.tag==='accumulate'&&x===d-1?'read':'';
-   return '<div class="distCount '+(x===d?'active':'')+'" title="值 '+(lo+x)+'，C['+x+'] = '+value+'"><strong>'+(lo+x)+'</strong><b class="'+kind+'">'+value+'</b><small>'+x+'</small></div>';
-  }).join(''),'.written');
- }
- $('distOutLabel').textContent=radix?'收集结果':'输出 B';
- show('distOut',out.map((original,x)=>item(original,x,collecting&&x===k-1||put&&x===p?'written':back&&x===i?'read':'placed',false)).join(''),'.written,.read');
+ const read=collecting?p:i;
+ $('distInLabel').textContent='本轮输入';
+ show('distIn',order.map((original,x)=>item(original,x,x===read?'read':'',true)).join(''),'.read');
+ $('distAuxLabel').innerHTML='数位桶<small>0 – 9</small>';
+ show('distAux',bins.map((queue,bucket)=>{
+  const active=d===bucket;
+  const entries=queue.map(x=>{
+   const original=order[x],hit=active&&x===read;
+   const kind=hit?'written':out.includes(original)?'past':'';
+   return '<b class="'+kind+'" title="原下标 '+original+'">'+input[original]+'</b>';
+  }).join('');
+  return '<div class="distBucket '+(active?(collecting?'taking':'active'):'')+'"><strong>'+bucket+'</strong>'+entries+'</div>';
+ }).join(''),'.written');
+ $('distOutLabel').textContent='收集结果';
+ show('distOut',out.map((original,x)=>item(original,x,collecting&&x===k-1?'written':'placed',false)).join(''),'.written');
 }
 function renderPlot(s,snap,old){
  clearHeapMotion();
@@ -3297,6 +3342,7 @@ function prepare(){
  const merge=algo==='mergeSort',dist=isDistribution(algo);
  $('sortLab').classList.toggle('distribution',dist);
  $('distPanel').hidden=!dist;
+ $('viewport').setAttribute('aria-label',algo==='countingSort'?'计数排序表格，列标题为下标或数值':'数组可视化，数字下方为从零开始的下标');
  $('cmpLabel').textContent=dist?(algo==='radixSort'?'入桶':'计数'):'比较';
  $('readLegend').textContent=dist?'读取':'比较中';
  $('sortLab').classList.toggle('merge',merge);
