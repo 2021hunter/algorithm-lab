@@ -13,6 +13,7 @@ from pathlib import Path
 from build_cpp_views import cpp_views
 from build_hash_table import hash_table_views
 from build_insertions import sources as insertion_sources
+from build_distribution import sources as distribution_sources
 from build_heap_sort import sources as heap_sources
 from build_selection import sources as selection_sources
 from build_graph import graph_views
@@ -30,8 +31,10 @@ DOCS = ("README.md", "interface.md", "implementation.md", "verification.md", "tr
 VARIANTS = (
     "bubbleSort", "bubbleBack", "quickSort", "selectionSort",
     "insertionSort", "mergeSort", "heapSort", "binaryInsertionSort", "shellSort", "minHeapSort", "selectionMax",
+    "radixSort", "countingSort",
 )
 SAMPLE = [42, 18, 67, 35, 82, 54, 26, 73, 48, 91, 31, 60]
+INTEGER_CUSTOM = [0, -7, 41, 0, -12, 12, -7, 101, -1, 0, -100, 98]
 CUSTOM = [3.5, -1, 0, 18, 5, -1, 2, 7, 8, 4, 0, 0.000001, -999999]
 
 
@@ -110,8 +113,15 @@ def check_sort_cases(folder, lang, engine, run):
     for size in (2, 12, 13, 14, 64):
         cases.extend([list(range(size)), list(range(size, 0, -1)), [5] * size])
     # Reuse each standalone program's I/O while exercising different input sizes and distributions.
+    general = cases
     for key in ("bubbleSort", "bubbleBack", *engine["selections"]["ids"],
-                *engine["insertions"]["ids"], *engine["heaps"]["ids"]):
+                *engine["insertions"]["ids"], *engine["heaps"]["ids"], *engine["distribution"]["ids"]):
+        cases = general
+        if key in engine["distribution"]["ids"]:
+            cases = [xs for xs in general if all(isinstance(x, int) for x in xs)]
+            cases += [INTEGER_CUSTOM, [0, 0], [-1, -1], [-20, -50, -1], [0, 255, 0], [999999, 999744], [-999999, -999800]]
+            if key == "radixSort":
+                cases += [[999999, 0, -999999, -1, 100, 10, 11], [70, 701, 7, 700, 0, 7]]
         template = engine["code"][key]
         prefix, body = template.split("int main(", 1)
         body = body.split("{", 1)[1].rsplit("return 0;", 1)[0]
@@ -122,7 +132,7 @@ def check_sort_cases(folder, lang, engine, run):
         require(len(rows) == len(cases), f"{lang}/{key} missing test results")
         for xs, row in zip(cases, rows):
             require(list(map(float, row.split())) == sorted(xs, reverse=key == "minHeapSort"), f"{lang}/{key} failed {xs}")
-    print(f"OK: {lang} both bubble, selection and heap modes, binary insertion and Shell sort on {len(cases)} inputs each")
+        print(f"OK: {lang}/{key} on {len(cases)} inputs")
 
 
 def check_page():
@@ -150,6 +160,7 @@ def check_page():
     require(markup.nav_groups == dict.fromkeys(groups, "true"), "check sidebar disclosure controls")
     for control in (*groups, "pickModes", "pickMax", "pickMin", "candidateLegend", "insertionSentinel", "sentinelValue",
                     "insertionGuide", "insertionRanges", "adjustedBounds", "pendingBounds", "editor", "plot", "narration", "play", "prev", "next",
+                    "distPanel", "distMeta", "distIn", "distAux", "distOut", "cmpLabel",
                     "mergeTree", "mergeMeta", "mergePhase", "mergeBounds", "mergeRead",
                     "records", "source", "watch", "copy", "download", "gamePage", "slots"):
         require(markup.ids.count(control) == 1, f"missing or duplicate #{control}")
@@ -170,6 +181,7 @@ def check_page():
     for lang, engine in engines.items():
         wasm = base64.b64decode(engine["binary"], validate=True)
         require(wasm.startswith(b"\x00asm\x01\x00\x00\x00"), f"{lang} WebAssembly header")
+        check_sort_module(lang, engine, "distribution", distribution_sources, "build_distribution.py")
         check_sort_module(lang, engine, "insertions", insertion_sources, "build_insertions.py")
         check_sort_module(lang, engine, "selections", selection_sources, "build_selection.py")
         check_sort_module(lang, engine, "heaps", heap_sources, "build_heap_sort.py")
@@ -540,9 +552,10 @@ def check_native(engines):
                         f"{lang} incorrect sample output")
             for key, template in engines[lang]["code"].items():
                 file = Path(folder) / f"{key}.{lang}"
-                file.write_text(template.replace("INPUT", ", ".join(map(str, CUSTOM))))
+                values = INTEGER_CUSTOM if key in engines[lang]["distribution"]["ids"] else CUSTOM
+                file.write_text(template.replace("INPUT", ", ".join(map(str, values))))
                 result = run(file)
-                require(len(result) == 1 and list(map(float, result[0].split())) == sorted(CUSTOM, reverse=key == "minHeapSort"),
+                require(len(result) == 1 and list(map(float, result[0].split())) == sorted(values, reverse=key == "minHeapSort"),
                         f"{lang}/{key} incorrect custom output")
             print(f"OK: {standard} bundle and {len(VARIANTS)} standalone programs")
         tree = subprocess.run(["clang", "-std=c11", "-Wall", "-Wextra", "-Werror",

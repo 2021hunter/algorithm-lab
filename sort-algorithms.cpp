@@ -200,8 +200,84 @@ void MinHeapSort(ElemType A[], int len) {
   }
 }
 
+// 最多 64 个整数，绝对值不超过 999999。
+void RadixSort(int A[], int n) {
+  int B[64], next[64], head[10], tail[10];
+  int base = 0, cap = A[0];
+  for (int i = 0; i < n; ++i) {
+    if (A[i] < base) base = A[i];
+    if (A[i] > cap) cap = A[i];
+  }
+  // 负数整体平移，用非负键从低位到高位排序。
+  int place = 1;
+  do {
+    for (int d = 0; d < 10; ++d)
+      head[d] = tail[d] = -1;
+    for (int i = 0; i < n; ++i) {
+      B[i] = A[i];
+      int d = (B[i] - base) / place % 10;
+      next[i] = -1;
+      if (head[d] == -1) head[d] = i;
+      else next[tail[d]] = i;
+      tail[d] = i;
+    }
+    int k = 0;
+    for (int d = 0; d < 10; ++d)
+      for (int p = head[d]; p != -1; p = next[p]) {
+        A[k++] = B[p];
+      }
+    place *= 10;
+  } while ((cap - base) / place > 0);
+}
+
+// 最多 64 个整数，最大值与最小值之差不超过 255。
+void CountingSort(int A[], int n) {
+  int C[256], B[64];
+  int lo = A[0], hi = A[0];
+  for (int i = 1; i < n; ++i) {
+    if (A[i] < lo) lo = A[i];
+    if (A[i] > hi) hi = A[i];
+  }
+  int range = hi - lo + 1;
+  for (int d = 0; d < range; ++d) C[d] = 0;
+  for (int i = 0; i < n; ++i) {
+    int d = A[i] - lo;
+    ++C[d];
+  }
+  for (int d = 1; d < range; ++d) {
+    C[d] += C[d - 1];
+  }
+  // 从后往前放置，相等元素保持原有次序。
+  for (int i = n - 1; i >= 0; --i) {
+    int d = A[i] - lo;
+    int p = --C[d];
+    B[p] = A[i];
+  }
+  for (int i = 0; i < n; ++i) {
+    A[i] = B[i];
+  }
+}
+
 int main() {
   std::cout << std::setprecision(15);
+  {
+    std::cout << "RadixSort  ";
+    int A[] = {42, 18, 67, 35, 82, 54, 26, 73, 48, 91, 31, 60};
+    const int n = (int)(sizeof A / sizeof A[0]);
+    RadixSort(A, n);
+    for (int i = 0; i < n; ++i)
+      std::cout << A[i] << ' ';
+    std::cout << '\n';
+  }
+  {
+    std::cout << "CountingSort  ";
+    int A[] = {42, 18, 67, 35, 82, 54, 26, 73, 48, 91, 31, 60};
+    const int n = (int)(sizeof A / sizeof A[0]);
+    CountingSort(A, n);
+    for (int i = 0; i < n; ++i)
+      std::cout << A[i] << ' ';
+    std::cout << '\n';
+  }
   {
     std::cout << "BubbleSort  ";
     ElemType A[] = {42, 18, 67, 35, 82, 54, 26, 73, 48, 91, 31, 60};

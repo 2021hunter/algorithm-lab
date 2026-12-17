@@ -27,6 +27,7 @@
 | [AGENTS.md](../AGENTS.md) | 项目级代理入口，指向统一规则 |
 | [Agent.md](../Agent.md) | 全项目共同遵守的规则和完成条件 |
 | [index.html](../index.html) | 自包含网页，含排序、查找、二叉树、树的存储、红黑树、图遍历、内嵌模块和分页挑战 |
+| [scripts/build_distribution.py](../scripts/build_distribution.py) / [基数排序](../radix-sort-preview.png) / [计数排序](../counting-sort-preview.png) | 整数排序离线模块、十个数位桶、累计计数及稳定输出 |
 | [scripts/build_insertions.py](../scripts/build_insertions.py) | 从两种语言的汇总源码生成折半插入与希尔排序的独立程序、事件表和离线模块 |
 | [scripts/build_heap_sort.py](../scripts/build_heap_sort.py) / [堆排序预览](../heap-preview.png) | 大根堆、小根堆的程序与离线模块生成，树与数组同步回放 |
 | [折半插入预览](../binary-insertion-preview.png) / [希尔排序预览](../shell-sort-preview.png) | 查找区间、中点、增量序列和同组下标 |
