@@ -7564,7 +7564,7 @@ function externalTree(s,g){
   const prefix=t<k&&i!=null&&i!==k?'R'+i+' · ':'';
   const val=loserValue(prefix,i==null?null:g.num(head[i]));
   const state=hot?'hot':related?'warm':!t&&i!=null&&i!==k?'won':i===k||head[i]===g.n?'muted':'';
-  nodes.push('<g data-t="'+t+'" class="'+state+'" transform="translate('+x+' '+y+')"><rect x="'+(-width/2)+'" y="-22" rx="8" width="'+width+'" height="44"/><text y="-6">'+role+'</text>'+val+'</g>');
+  nodes.push('<g data-t="'+t+'" class="'+state+'" transform="translate('+x+' '+y+')"><rect x="'+(-width/2)+'" y="-22" rx="8" width="'+width+'" height="44"/><text y="-6">'+role+'</text><g class="loserValue">'+val+'</g></g>');
  }
  return '<div class="prScroll extGraph" tabindex="0"><svg role="img" aria-label="败者树，叶子是当前段首，内部结点记录败者。−∞ 表示建树哨兵，+∞ 表示归并段已耗尽。" width="'+(span*k)+'" height="'+(56+depth*step)+'">'+links.join('')+nodes.join('')+'</svg></div>';
 }
@@ -7608,7 +7608,8 @@ function externalRender(s,g,animate){
  if(current)list.scrollTop=current.offsetTop-(list.clientHeight-current.offsetHeight)/2;
  for(const row of list.querySelectorAll('.prScroll'))prFollow(row,'.prHot,.prWarm');
  if(animate){
-  const hit=body.querySelector(s.tag==='lemit'?'.extLine b:last-child':merge?'g.hot rect':'.extSlot.focus b');
+  // 连线在结点底下延伸到中心。只淡入值，保持背景不透明。
+  const hit=body.querySelector(s.tag==='lemit'?'.extLine b:last-child':merge?'g.hot .loserValue':'.extSlot.focus b');
   hit?.animate([{opacity:.35},{opacity:1}],{duration:240});
  }
 }

@@ -160,6 +160,8 @@ def check_page():
     print(f"OK: practice WebAssembly header and {len(views)} paired tutorial views")
     require("function loserValue(" in page and ".extGraph path.infinity" in page
             and "i===n?'+∞':i===n+1?'−∞'" in page, "check signed loser tree sentinels")
+    require('class="loserValue"' in page and "g.hot .loserValue" in page and "g.hot rect'" not in page,
+            "loser tree animation must leave node backgrounds opaque")
     for marker in ("function moveForest(", "function forestPositions(", ".planForest .pick rect",
                    "累计 WPL", "function optimalForest(", "if(replayMerge)", "strokeDashoffset",
                    "function planSource(", "function bindPlanSource(", "段长（权值）", "planReplacement"):
