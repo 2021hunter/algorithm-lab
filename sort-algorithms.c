@@ -235,6 +235,50 @@ void RadixSort(int A[], int n) {
   } while ((cap - base) / place > 0);
 }
 
+// 最多 64 个整数，绝对值不超过 999999。
+static void SplitMSD(int A[], int B[], int next[],
+                     int lo, int hi, int place, int base) {
+  int head[10], tail[10], start[11];
+  // 当前区间为 [lo, hi)，同桶保持入队顺序。
+  for (int d = 0; d < 10; ++d)
+    head[d] = tail[d] = -1;
+  for (int i = lo; i < hi; ++i) {
+    B[i] = A[i];
+    int d = (B[i] - base) / place % 10;
+    next[i] = -1;
+    if (head[d] == -1) head[d] = i;
+    else next[tail[d]] = i;
+    tail[d] = i;
+  }
+  int k = lo;
+  for (int d = 0; d < 10; ++d) {
+    start[d] = k;
+    for (int p = head[d]; p != -1; p = next[p]) {
+      A[k++] = B[p];
+    }
+  }
+  start[10] = k;
+  if (place == 1) return;
+  for (int d = 0; d < 10; ++d) {
+    if (start[d + 1] - start[d] > 1) {
+      SplitMSD(A, B, next, start[d], start[d + 1],
+               place / 10, base);
+    }
+  }
+}
+
+void RadixSortMSD(int A[], int n) {
+  if (n < 2) return;
+  int B[64], next[64], base = 0, cap = A[0];
+  for (int i = 0; i < n; ++i) {
+    if (A[i] < base) base = A[i];
+    if (A[i] > cap) cap = A[i];
+  }
+  int place = 1;
+  while ((cap - base) / place >= 10) place *= 10;
+  SplitMSD(A, B, next, 0, n, place, base);
+}
+
 // 最多 64 个整数，最大值与最小值之差不超过 255。
 void CountingSort(int A[], int n) {
   int C[256], B[64];
@@ -269,6 +313,15 @@ int main(void) {
     int A[] = {42, 18, 67, 35, 82, 54, 26, 73, 48, 91, 31, 60};
     const int n = (int)(sizeof A / sizeof A[0]);
     RadixSort(A, n);
+    for (int i = 0; i < n; ++i)
+      printf("%d ", A[i]);
+    putchar('\n');
+  }
+  {
+    printf("RadixSortMSD  ");
+    int A[] = {42, 18, 67, 35, 82, 54, 26, 73, 48, 91, 31, 60};
+    const int n = (int)(sizeof A / sizeof A[0]);
+    RadixSortMSD(A, n);
     for (int i = 0; i < n; ++i)
       printf("%d ", A[i]);
     putchar('\n');

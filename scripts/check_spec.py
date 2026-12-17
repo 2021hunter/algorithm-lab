@@ -31,7 +31,7 @@ DOCS = ("README.md", "interface.md", "implementation.md", "verification.md", "tr
 VARIANTS = (
     "bubbleSort", "bubbleBack", "quickSort", "selectionSort",
     "insertionSort", "mergeSort", "heapSort", "binaryInsertionSort", "shellSort", "minHeapSort", "selectionMax",
-    "radixSort", "countingSort",
+    "radixSort", "countingSort", "radixMSD",
 )
 SAMPLE = [42, 18, 67, 35, 82, 54, 26, 73, 48, 91, 31, 60]
 INTEGER_CUSTOM = [0, -7, 41, 0, -12, 12, -7, 101, -1, 0, -100, 98]
@@ -120,8 +120,9 @@ def check_sort_cases(folder, lang, engine, run):
         if key in engine["distribution"]["ids"]:
             cases = [xs for xs in general if all(isinstance(x, int) for x in xs)]
             cases += [INTEGER_CUSTOM, [0, 0], [-1, -1], [-20, -50, -1], [0, 255, 0], [999999, 999744], [-999999, -999800]]
-            if key == "radixSort":
-                cases += [[999999, 0, -999999, -1, 100, 10, 11], [70, 701, 7, 700, 0, 7]]
+            if key in {"radixSort", "radixMSD"}:
+                cases += [[999999, 0, -999999, -1, 100, 10, 11], [70, 701, 7, 700, 0, 7],
+                              [999999] * 64, [-999999, 999999] * 32, list(range(123463, 123399, -1))]
         template = engine["code"][key]
         prefix, body = template.split("int main(", 1)
         body = body.split("{", 1)[1].rsplit("return 0;", 1)[0]
@@ -160,7 +161,7 @@ def check_page():
     require(markup.nav_groups == dict.fromkeys(groups, "true"), "check sidebar disclosure controls")
     for control in (*groups, "pickModes", "pickMax", "pickMin", "candidateLegend", "insertionSentinel", "sentinelValue",
                     "insertionGuide", "insertionRanges", "adjustedBounds", "pendingBounds", "editor", "plot", "narration", "play", "prev", "next",
-                    "distPanel", "distMeta", "distIn", "distAux", "distOut", "cmpLabel",
+                    "radixModes", "radixLSD", "radixMSD", "msdChart", "distPanel", "distMeta", "distIn", "distAux", "distOut", "cmpLabel",
                     "mergeTree", "mergeMeta", "mergePhase", "mergeBounds", "mergeRead",
                     "records", "source", "watch", "copy", "download", "gamePage", "slots"):
         require(markup.ids.count(control) == 1, f"missing or duplicate #{control}")

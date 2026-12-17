@@ -6,13 +6,20 @@ import re
 from build_insertions import compile_module
 
 ROOT = Path(__file__).resolve().parents[1]
-FUNCTIONS = {"radixSort": "RadixSort", "countingSort": "CountingSort"}
+FUNCTIONS = {"radixSort": "RadixSort", "countingSort": "CountingSort", "radixMSD": "RadixSortMSD"}
 # (event, exact statement, report before statement, visible variables)
 HOOKS = {
     "radixSort": [
         ("digit", "head[d] = tail[d] = -1;", False, "place base"),
         ("enqueue", "tail[d] = i;", False, "place base i B[i] d"),
         ("collect", "A[k++] = B[p];", False, "place d p B[p] k"),
+    ],
+    "radixMSD": [
+        ("msGroup", "for (int d = 0; d < 10; ++d)", True, "lo hi place base"),
+        ("msPush", "tail[d] = i;", False, "i B[i] d place"),
+        ("msWrite", "A[k++] = B[p];", False, "p B[p] d k place"),
+        ("msSplit", "if (place == 1) return;", True, "lo hi place"),
+        ("msDescend", "SplitMSD(A, B, next, start[d], start[d + 1],", True, "d start[d] start[d+1] place"),
     ],
     "countingSort": [
         ("histogram", "for (int d = 0; d < range; ++d) C[d] = 0;", False, "lo hi range"),
@@ -31,8 +38,9 @@ def sources(lang, engine):
     programs, events, functions = {}, [], []
     headers = "#include <stdio.h>" if lang == "c" else "#include <iostream>"
     for key, name in FUNCTIONS.items():
-        start = bundle.index(f"void {name}(")
-        core = bundle[start:bundle.index("\n}", start) + 2].splitlines()
+        entry = bundle.index(f"void {name}(")
+        start = bundle.index("static void SplitMSD(") if key == "radixMSD" else entry
+        core = bundle[start:bundle.index("\n}", entry) + 2].splitlines()
         main = ["", "int main(void) {", "  int A[] = {INPUT};",
                 "  int n = (int)(sizeof A / sizeof A[0]);", f"  {name}(A, n);",
                 "  for (int i = 0; i < n; ++i)"]
