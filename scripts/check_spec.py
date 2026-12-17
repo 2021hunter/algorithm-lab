@@ -155,11 +155,19 @@ def check_cpp_views(page):
 
 
 def check_hash(page, markup):
-    for control in ("hashLink", "hashMethod", "hashStrategy", "hashSize", "hashDivisor",
+    for control in ("hashLink", "hashMethod", "hashStrategy", "hashProbeBox", "hashProbe", "hashSize", "hashDivisor",
                     "hashDigits", "hashSeed", "hashGrid", "hashRoute", "hashLoad",
                     "hashSuccess", "hashFailure", "hashDetail"):
         require(markup.ids.count(control) == 1, f"missing or duplicate #{control}")
-    for control in ("hashMethod", "hashStrategy"):
+    choices = {
+        "hashStrategy": ["开放定址法", "拉链法"],
+        "hashProbe": ["线性探测法", "平方探测法", "双散列法", "伪随机序列法"],
+    }
+    for control, labels in choices.items():
+        select = re.search(fr'<select id="{control}"[^>]*>(.*?)</select>', page, re.S)
+        require(select and re.findall(r"<option[^>]*>([^<]*)</option>", select[1]) == labels,
+                f"wrong hash classification in #{control}")
+    for control in ("hashMethod", "hashStrategy", "hashProbe"):
         require(markup.selects.get(control), f"check accessible select #{control}")
     binary = re.search(r'^const hashBinary="([A-Za-z0-9+/=]+)";$', page, re.M)
     require(binary and base64.b64decode(binary[1], validate=True).startswith(b"\0asm\1\0\0\0"),

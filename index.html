@@ -895,12 +895,11 @@ select+svg{transition:transform .16s ease,color .16s ease}
 }
 @media(max-width:410px){#treeLab:has(#searchPanel:not([hidden])) #treeEnglish{display:none}}
 /* 散列表 */
-#hashOptions{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;grid-column:1/-1}
+#hashOptions{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;grid-column:1/-1}
 #hashOptions .speed,#hashOptions .stepper{height:36px}
 #hashOptions select{appearance:none;display:flex;align-items:center;justify-content:flex-start;background:transparent;border:none;min-width:0;width:118px;padding:0 25px 0 11px;height:100%;font:inherit;font-weight:500;font-size:13px;color:#24262a}
-#hashOptions #hashStrategy{width:136px}
+#hashOptions #hashProbe{width:132px}
 #hashOptions #hashSeed,#hashOptions #hashDigits{width:52px}
-#hashOptions optgroup{font-size:12px;color:var(--sub)}
 #hashOptions option{color:var(--text)}
 @supports (appearance:base-select) and selector(::picker(select)){
  #hashOptions select{appearance:base-select}
@@ -944,7 +943,9 @@ select+svg{transition:transform .16s ease,color .16s ease}
 @media(max-width:520px){
  #hashOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
  #hashOptions .sizing:nth-child(-n+2){flex-direction:column;align-items:stretch}
- #hashOptions .speed,#hashOptions select,#hashOptions #hashStrategy{width:100%}
+ #hashOptions .speed,#hashOptions select,#hashOptions #hashProbe{width:100%}
+ #hashProbeBox{grid-column:1/-1}
+ #hashProbeBox .speed{width:auto;flex:1}
  #hashOptions .speed .ico{right:5px}
  #hashOptions select{padding:0 17px 0 7px;font-size:12px}
  #hashStats{display:grid;gap:6px}
@@ -1084,8 +1085,10 @@ select+svg{transition:transform .16s ease,color .16s ease}
      <option value="0">直接定址法</option><option value="1" selected>除留余数法</option><option value="2">数字分析法</option><option value="3">平方取中法</option>
     </select><i data-ico="down"></i></span></label>
     <label class="sizing">冲突处理<span class="speed"><select id="hashStrategy" aria-label="冲突处理">
-     <optgroup label="开放定址法"><option value="0">线性探测法</option><option value="1">平方探测法</option><option value="2">双散列法</option><option value="3">伪随机序列法</option></optgroup>
-     <option value="4">拉链法</option>
+     <option value="open">开放定址法</option><option value="chain">拉链法</option>
+    </select><i data-ico="down"></i></span></label>
+    <label class="sizing" id="hashProbeBox">探测方式<span class="speed"><select id="hashProbe" aria-label="探测方式">
+     <option value="0">线性探测法</option><option value="1">平方探测法</option><option value="2">双散列法</option><option value="3">伪随机序列法</option>
     </select><i data-ico="down"></i></span></label>
     <label class="sizing">表长 m<span class="stepper"><input id="hashSize" type="number" min="2" max="31" value="13"></span></label>
     <label class="sizing" id="hashDivisorBox">除数 p<span class="stepper"><input id="hashDivisor" type="number" min="2" max="13" value="11"></span></label>
@@ -4653,13 +4656,13 @@ function explainHash(){
  dialog('散列表 · Hash Table',
  '<p><b>建表与查找</b>　用逗号分隔 1 至 31 个整数，范围 −9999 至 9999。表长 m 为 2 至 31。重复键跳过。点击「建表过程」按输入顺序插入，点击「查找过程」定位目标。</p>'+
  '<p><b>散列函数</b>　直接定址用关键字减最小值。除留余数取模 p，2 ≤ p ≤ m。数字分析按各位不同数字数选取分散的位，平局优先低位。也可指定取位，如 31 表示从绝对值取百位和个位，不足补零。平方取中取与 m−1 位数相同的中段，无法对称时偏右。后两法最终对 m 取模。</p>'+
- '<p><b>开放定址</b>　按 (H + 偏移) mod m 访问。线性探测逐次加 1。平方探测依次用 0、+1²、−1²、+2²、−2² 等，跳过重复地址，可能无法遍历全表。双散列从 1 + key mod (m−1) 起，向上取首个与 m 互质的步长。伪随机序列法固定首项 0，用种子打乱其余偏移，建表和查找共用同一序列。</p>'+
- '<p><b>拉链法</b>　同一个桶内先检查重复，再将新记录插入链头。代码中 turn 为输入下标，−1 表示查找，head 与 next 存下标，−1 表示空。</p>'+
+ '<p><b>开放定址法</b>　遇到冲突时，在表内探测其他槽位。按 (H + 偏移) mod m 访问。线性探测逐次加 1。平方探测依次用 0、+1²、−1²、+2²、−2² 等，跳过重复地址，可能无法遍历全表。双散列从 1 + key mod (m−1) 起，向上取首个与 m 互质的步长。伪随机序列法固定首项 0，用种子打乱其余偏移，建表和查找共用同一序列。</p>'+
+ '<p><b>拉链法</b>　将初始地址相同的关键字存入同一条链表。在桶内先检查重复，再将新记录插入链头。代码中 turn 为输入下标，−1 表示查找，head 与 next 存下标，−1 表示空。</p>'+
  '<p><b>ASL</b>　点击「计算明细」核对当前步骤的成功、失败平均查找长度与样本数。装填因子为已插入关键字数除以表长。</p>');
 }
 
 function buildSearch(mode,values,key,size,arrange){
- if(mode==='hash')return buildHash(values,key,{m:13,p:11,fn:1,policy:0,places:0,seed:42});
+ if(mode==='hash')return buildHash(values,key,{m:13,p:11,fn:1,policy:0,probe:0,places:0,seed:42});
  const {name}=searchKinds[mode],tree=mode==='bst'||mode==='avl',avl=mode==='avl';
  const steps=[],rounds=[],blocks=[],n=values.length;
  let levels=0,lookup=0,comparisons=0,route=[],lastTurn=-1;
@@ -4846,12 +4849,14 @@ function explainSearch(){
 function initSearch(){
  const input=$('searchValues'),amount=$('searchAmount'),target=$('searchKey'),length=$('searchSize'),warning=$('searchWarning');
  const split=()=>input.value.trim().split(/[\s,，、;；]+/).filter(Boolean);
- const opts=$('hashOptions'),fn=$('hashMethod'),policy=$('hashStrategy'),m=$('hashSize'),p=$('hashDivisor'),digits=$('hashDigits'),seed=$('hashSeed');
+ const opts=$('hashOptions'),fn=$('hashMethod'),strategy=$('hashStrategy'),probe=$('hashProbe'),m=$('hashSize'),p=$('hashDivisor'),digits=$('hashDigits'),seed=$('hashSeed');
  let previousInput;
  function hashFields(){
   $('hashDivisorBox').hidden=fn.value!=='1';
   $('hashDigitsBox').hidden=fn.value!=='2';
-  $('hashSeedBox').hidden=policy.value!=='3';
+  const open=strategy.value==='open';
+  $('hashProbeBox').hidden=!open;
+  $('hashSeedBox').hidden=!open||probe.value!=='3';
  }
  function hashState(g){
   opts.hidden=!g.hash;
@@ -4861,12 +4866,15 @@ function initSearch(){
   $('searchBuild').textContent=g.hash?'建表过程':'建树过程';
   if(!g.hash)return;
   const c=g.config;
-  fn.value=c.fn;policy.value=c.policy;m.value=c.m;p.value=c.p;p.max=c.m;
+  fn.value=c.fn;strategy.value=g.chain?'chain':'open';
+  probe.value=c.probe;m.value=c.m;p.value=c.p;p.max=c.m;
   digits.value=c.places||'';seed.value=c.seed;
   hashFields();
  }
  function editHash(action,delta){
-  const size=m.valueAsNumber,method=+fn.value,mode=+policy.value,direct=method===0;
+  const size=m.valueAsNumber,method=+fn.value,direct=method===0;
+  // 模块沿用 0 至 3 的探测编号，4 单独执行拉链法。
+  const mode=strategy.value==='chain'?4:+probe.value;
   if(!Number.isInteger(size)||size<2||size>31)throw Error('表长应为 2 至 31 的整数。');
   if(action==='size'&&p.valueAsNumber>size)p.value=size;
   p.max=size;
@@ -4880,7 +4888,7 @@ function initSearch(){
   if(!Number.isInteger(n)||n<1||n>31)throw Error('序列长度应为 1 至 31。');
   if(!random&&(items.some(x=>!/^[-+]?\d+$/.test(x))||values.some(x=>Math.abs(x)>9999)))throw Error('请用逗号分隔 −9999 至 9999 的整数。');
   if(!random&&(!Number.isInteger(key)||Math.abs(key)>9999))throw Error('目标应为 −9999 至 9999 的整数。');
-  const config={m:size,fn:method,policy:mode,p:divisor>=2&&divisor<=size&&Number.isInteger(divisor)?divisor:size,
+  const config={m:size,fn:method,policy:mode,probe:+probe.value,p:divisor>=2&&divisor<=size&&Number.isInteger(divisor)?divisor:size,
    seed:mode===3?r:searchLesson.config.seed,places:method===2?Number(positions):searchLesson.config.places};
   if(action==='method'&&direct&&Math.max(...values)-Math.min(...values)>=size){
    previousInput={values,key};
@@ -4905,7 +4913,7 @@ function initSearch(){
   if(!g.example)previousInput=null;
   show(g);
  }
- for(const [field,action] of [[fn,'method'],[policy,'policy'],[m,'size'],[p,'param'],[seed,'param'],[digits,'param']])
+ for(const [field,action] of [[fn,'method'],[strategy,'policy'],[probe,'policy'],[m,'size'],[p,'param'],[seed,'param'],[digits,'param']])
   field.onchange=()=>{hashFields();apply(action)};
  $('hashDetail').onclick=showHashASL;
  function show(g){
