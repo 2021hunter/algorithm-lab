@@ -914,7 +914,443 @@ int SharedStack(int m, const Row side, const Row op, const Row value,
 }
 // @end
 
+// @core seqList
+// data 和 spare 为交替使用的两个缓冲区。
+int SeqList(int *data, int *spare, int len, const Row op,
+            const Row pos, const Row value, int n, Row taken) {
+  int cap = len > 4 ? len : 4;
+  for (int i=0; i<n; ++i) {
+    int k = pos[i]-1;
+    STEP(abegin,i,len,cap,k);
+    if (op[i] == 3) {
+      int j = 0;
+      while (j < len && data[j] != value[i]) {
+        STEP(ascan,i,len,cap,j);
+        ++j;
+      }
+      taken[i] = j<len ? j+1 : 0;
+      STEP(afind,i,len,cap,j);
+      continue;
+    }
+    if (op[i] == 5) {
+      for (int j=0; j<len/2; ++j) {
+        int tmp = data[j];
+        data[j] = data[len-1-j];
+        data[len-1-j] = tmp;
+        STEP(aswap,i,len,cap,j);
+      }
+      STEP(areversed,i,len,cap,0);
+      continue;
+    }
+    if (k < 0 || k >= len + (op[i] == 1)) {
+      STEP(abad,i,len,cap,k);
+      continue;
+    }
+    if (op[i] == 1) {
+      if (len == cap) {
+        for (int j=0; j<len; ++j) {
+          spare[j] = data[j];
+          STEP(acopy,i,len,cap,j);
+        }
+        int *tmp = data;
+        data = spare;
+        spare = tmp;
+        cap *= 2;
+        STEP(agrow,i,len,cap,0);
+      }
+      for (int j=len; j>k; --j) {
+        data[j] = data[j-1];
+        STEP(aright,i,len,cap,j);
+      }
+      data[k] = value[i];
+      ++len;
+      STEP(ainsert,i,len,cap,k);
+    } else if (op[i] == 2) {
+      for (int j=k; j<len-1; ++j) {
+        data[j] = data[j+1];
+        STEP(aleft,i,len,cap,j);
+      }
+      --len;
+      STEP(adelete,i,len,cap,k);
+    } else {
+      taken[i] = data[k];
+      STEP(aget,i,len,cap,k);
+      continue;
+    }
+  }
+  STEP(aend,n,len,cap,0);
+  return len;
+}
+// @end
+
+typedef struct ListCell {
+  int data;
+  struct ListCell *next, *prior;
+} ListCell;
+
+#ifdef __wasm__
+static int cellID(ListCell *base, ListCell *node) {
+  return node ? (int)(node-base) : -1;
+}
+static void saveCells(ListCell *base, int used) {
+  for (int j=0;j<=used;++j) {
+    r[4][j]=base[j].data;
+    r[5][j]=cellID(base,base[j].next);
+    r[6][j]=cellID(base,base[j].prior);
+  }
+}
+#define VIEW(tag,i,p,q,t) do { \
+  saveCells(head,used); \
+  STEP(tag,i,cellID(head,p),cellID(head,q),cellID(head,t)); \
+} while (0)
+#else
+#define VIEW(tag,i,p,q,t) ((void)0)
+#endif
+
+// @core chainList
+// ring 表示循环，both 表示双向。head 指向结点池中的头结点。
+int ChainList(ListCell *head, int len, int ring, int both,
+              const Row op, const Row pos, const Row value, int n) {
+  ListCell *end = ring ? head : 0;
+  int used = len;
+  for (int i=0; i<n; ++i) {
+    ListCell *p = head, *q = 0;
+    VIEW(cbegin,i,p,0,0);
+    if (op[i] == 5) {
+      ListCell *rest = head->next;
+      head->next = end;
+      if (both) head->prior = end;
+      VIEW(csplit,i,0,0,rest);
+      while (rest != end) {
+        p = rest;
+        rest = p->next;
+        p->next = head->next;
+        if (both) {
+          p->prior = head;
+          if (p->next) p->next->prior = p;
+        }
+        head->next = p;
+        VIEW(cturn,i,p,0,rest);
+      }
+      VIEW(creversed,i,0,0,0);
+      continue;
+    }
+    if (op[i] == 3) {
+      p = head->next;
+      while (p != end && p->data != value[i]) {
+        VIEW(cscan,i,p,0,0);
+        p = p->next;
+      }
+      VIEW(cfind,i,p,0,0);
+      continue;
+    }
+    int k = pos[i];
+    if (k < 1 || k > len + (op[i] == 1)) {
+      VIEW(cbad,i,p,0,0);
+      continue;
+    }
+    for (int j=1; j<k; ++j) {
+      p = p->next;
+      VIEW(cmove,i,p,0,0);
+    }
+    if (op[i] == 1) {
+      q = &head[++used];
+      q->data = value[i];
+      q->next = p->next;
+      q->prior = both ? p : 0;
+      VIEW(cprepare,i,p,q,0);
+      if (both && q->next) {
+        q->next->prior = q;
+        VIEW(cback,i,p,q,0);
+      }
+      p->next = q;
+      VIEW(cinsert,i,p,q,0);
+      ++len;
+    } else {
+      q = p->next;
+      VIEW(ctarget,i,p,q,0);
+      if (op[i] == 2) {
+        p->next = q->next;
+        VIEW(cbypass,i,p,q,0);
+        if (both && q->next) {
+          q->next->prior = p;
+          VIEW(cfix,i,p,q,0);
+        }
+        --len;
+        VIEW(cdelete,i,p,q,0);
+      }
+    }
+  }
+  VIEW(cend,n,0,0,0);
+  return len;
+}
+// @end
+
+// @core cursorList
+// 0 是表头，-1 是空游标，freeHead 指向备用链首项。
+int CursorList(Row data, Row next, int len, int freeHead,
+               const Row op, const Row pos, const Row value, int n) {
+  for (int i=0; i<n; ++i) {
+    int p = 0, k = pos[i];
+    STEP(ubegin,i,p,-1,freeHead);
+    if (op[i] == 5) {
+      int rest = next[0];
+      next[0] = -1;
+      STEP(usplit,i,0,rest,freeHead);
+      while (rest != -1) {
+        p = rest;
+        rest = next[p];
+        next[p] = next[0];
+        next[0] = p;
+        STEP(uturn,i,p,rest,freeHead);
+      }
+      STEP(ureversed,i,-1,-1,freeHead);
+      continue;
+    }
+    if (op[i] == 3) {
+      p = next[0];
+      while (p != -1 && data[p] != value[i]) {
+        STEP(uscan,i,p,-1,freeHead);
+        p = next[p];
+      }
+      STEP(ufind,i,p,-1,freeHead);
+      continue;
+    }
+    if (k < 1 || k > len + (op[i] == 1)) {
+      STEP(ubad,i,p,-1,freeHead);
+      continue;
+    }
+    for (int j=1; j<k; ++j) {
+      p = next[p];
+      STEP(umove,i,p,-1,freeHead);
+    }
+    if (op[i] == 1) {
+      if (freeHead == -1) {
+        STEP(ufull,i,p,-1,freeHead);
+        continue;
+      }
+      int q = freeHead;
+      freeHead = next[q];
+      STEP(ualloc,i,p,q,freeHead);
+      data[q] = value[i];
+      next[q] = next[p];
+      STEP(uprepare,i,p,q,freeHead);
+      next[p] = q;
+      STEP(uinsert,i,p,q,freeHead);
+      ++len;
+    } else {
+      int q = next[p];
+      STEP(utarget,i,p,q,freeHead);
+      if (op[i] == 2) {
+        next[p] = next[q];
+        STEP(ubypass,i,p,q,freeHead);
+        next[q] = freeHead;
+        freeHead = q;
+        STEP(urecycle,i,p,q,freeHead);
+        --len;
+      }
+    }
+  }
+  STEP(uend,n,-1,-1,freeHead);
+  return len;
+}
+// @end
+
+// @core array2D
+// 行列从 1 开始，存储下标从 0 开始。
+void StoreMatrix(int rows, int cols, int columnFirst, int base, int bytes,
+                 const Row a, Row packed, Row addr) {
+  for (int p=0; p<rows*cols; ++p) {
+    int i = columnFirst ? p%rows+1 : p/cols+1;
+    int j = columnFirst ? p/rows+1 : p%cols+1;
+    STEP(mselect,i,j,-1,0);
+    int k = columnFirst ? (j-1)*rows+i-1 : (i-1)*cols+j-1;
+    STEP(moffset,i,j,k,0);
+    int address = base + k*bytes;
+    STEP(maddr,i,j,k,address);
+    packed[k] = a[(i-1)*cols+j-1];
+    addr[k] = address;
+  }
+}
+// @end
+
+// @core packedMatrix
+// kind 为 1 对称矩阵、2 三角矩阵、3 三对角矩阵。
+int PackedIndex(int i, int j, int n, int kind, int upper) {
+  int a = i, b = j;
+  STEP(mselect,i,j,-1,0);
+  if (kind == 3) {
+    if (i-j > 1 || j-i > 1) {
+      STEP(moutside,i,j,-1,0);
+      return -1;
+    }
+    int k = 2*i+j-3;
+    STEP(mband,i,j,k,0);
+    return k;
+  }
+  if (upper ? i>j : i<j) {
+    if (kind == 2) {
+      int k = n*(n+1)/2;
+      STEP(mconstant,i,j,k,0);
+      return k;
+    }
+    a = j; b = i;
+    STEP(mmirror,i,j,a,b);
+  }
+  int k = upper ? (a-1)*(2*n-a+2)/2+b-a : a*(a-1)/2+b-1;
+  STEP(mpack,i,j,k,0);
+  return k;
+}
+
+int PackedAddress(int i, int j, int n, int kind, int upper,
+                  int base, int bytes) {
+  int k = PackedIndex(i,j,n,kind,upper);
+  if (k < 0) return -1;
+  int address = base + k*bytes;
+  STEP(maddr,i,j,k,address);
+  return address;
+}
+// @end
+
+// @core triples
+int ToTriples(const Row a, int rows, int cols, Row row, Row col, Row val) {
+  int t = 0;
+  for (int i=1; i<=rows; ++i)
+    for (int j=1; j<=cols; ++j) {
+      int x = a[(i-1)*cols+j-1];
+      STEP(mscan,i,j,t,x);
+      if (x != 0) {
+        row[t] = i; col[t] = j; val[t] = x;
+        ++t;
+        STEP(mtriple,i,j,t,x);
+      }
+    }
+  STEP(mfinish,rows,cols,t,0);
+  return t;
+}
+// @end
+
+// @core crossList
+// 编号 0 表示空链。按行扫描，行尾和列尾均可直接追加。
+int CrossList(const Row a, int rows, int cols, Row data,
+              Row rowHead, Row colHead, Row right, Row down) {
+  int t = 0;
+  int bottom[9] = {0};
+  for (int j=1; j<=cols; ++j) colHead[j]=0;
+  for (int i=1; i<=rows; ++i) {
+    int tail = 0;
+    rowHead[i]=0;
+    for (int j=1; j<=cols; ++j) {
+      int p = (i-1)*cols+j;
+      STEP(mscan,i,j,t,a[p-1]);
+      if (!a[p-1]) continue;
+      data[p] = a[p-1];
+      right[p] = down[p] = 0;
+      ++t;
+      STEP(mnode,i,j,t,p);
+      if (tail) right[tail] = p;
+      else rowHead[i] = p;
+      STEP(mrow,i,j,t,tail);
+      tail = p;
+      if (bottom[j]) down[bottom[j]] = p;
+      else colHead[j] = p;
+      STEP(mcol,i,j,t,bottom[j]);
+      bottom[j] = p;
+    }
+  }
+  STEP(mfinish,rows,cols,t,0);
+  return t;
+}
+// @end
+
+// @core fastTranspose
+// 三元组下标从 0 开始，行列从 1 开始。
+void FastTranspose(int t, int cols, const Row row, const Row col,
+                   const Row val, Row num, Row cpot,
+                   Row outRow, Row outCol, Row outVal) {
+  for (int j=1; j<=cols; ++j) num[j]=0;
+  STEP(minit,0,0,0,0);
+  for (int p=0; p<t; ++p) {
+    ++num[col[p]];
+    STEP(mcount,p,col[p],num[col[p]],0);
+  }
+  cpot[1]=0;
+  STEP(mstart,0,1,0,0);
+  for (int j=2; j<=cols; ++j) {
+    cpot[j]=cpot[j-1]+num[j-1];
+    STEP(mstart,0,j,cpot[j],0);
+  }
+  for (int p=0; p<t; ++p) {
+    int j = col[p], q = cpot[j];
+    STEP(mlocate,p,j,q,0);
+    outRow[q]=j; outCol[q]=row[p]; outVal[q]=val[p];
+    STEP(mplace,p,j,q,0);
+    ++cpot[j];
+    STEP(madvance,p,j,q,0);
+  }
+  STEP(mtransposed,t,cols,0,0);
+  return;
+}
+// @end
+
 int run(int id, int n, int m, int mode) {
+  if (id>=14 && id<=20 && n>=1 && n<=8 && m>=1 && m<=8 && (mode==0 || mode==1)) {
+    int base=r[1][0], bytes=r[1][1];
+    if (id<=17 && (base<0 || base>999999 || bytes<1 || bytes>16)) return -1;
+    if (id==14) {
+      StoreMatrix(n,m,mode,base,bytes,r[0],r[2],r[3]);
+      return n*m;
+    }
+    if (id<=17) {
+      if (n!=m || (id==16 && n<2)) return -1;
+      for (int i=1;i<=n;++i) for (int j=1;j<=n;++j) {
+        int p=(i-1)*n+j-1;
+        if(id==15 && i<j)r[0][p]=r[0][(j-1)*n+i-1];
+        if(id==16 && (mode?i>j:i<j))r[0][p]=r[1][2];
+        if(id==17 && (i-j>1 || j-i>1))r[0][p]=0;
+        int a=PackedAddress(i,j,n,id-14,mode,base,bytes);
+        if(a>=0) {
+          int k=(a-base)/bytes;
+          r[2][k]=r[0][p]; r[3][k]=a;
+        }
+      }
+      return id==17?3*n-2:n*(n+1)/2+(id==16);
+    }
+    if(id==19)return CrossList(r[0],n,m,r[2],r[3],r[4],r[5],r[6]);
+    int t=ToTriples(r[0],n,m,r[2],r[3],r[4]);
+    if(id==20) FastTranspose(t,m,r[2],r[3],r[4],r[5],r[6],r[7],r[8],r[9]);
+    return t;
+  }
+  if (id==13 && n>0 && n<=64 && m>=0 && m<=16 && mode>=0 && mode<=4) {
+    if (mode==0) {
+      return SeqList(&r[3][0],&r[4][0],m,r[0],r[1],r[2],n,r[9]);
+    }
+    if (mode==4) {
+      int cap=m>8?m:8;
+      for(int i=0;i<=cap;++i) {
+        r[4][i]=i && i<=m ? r[3][i-1] : 0;
+        r[5][i]=i==m || i==cap ? -1 : i+1;
+      }
+      return CursorList(r[4],r[5],m,m==cap?-1:m+1,r[0],r[1],r[2],n);
+    }
+    ListCell pool[81];
+    int ring=mode!=1, both=mode!=2;
+    for(int j=0;j<=m;++j) {
+      pool[j].data=j ? r[3][j-1] : 0;
+      pool[j].next=j<m ? &pool[j+1] : ring ? pool : 0;
+      pool[j].prior=!both ? 0 : j ? &pool[j-1] : ring ? &pool[m] : 0;
+    }
+    int len=ChainList(pool,m,ring,both,r[0],r[1],r[2],n);
+    ListCell *last=pool, *end=ring?pool:0;
+    for(int j=0;j<len;++j) {
+      ListCell *p=last->next;
+      if(p==end || (both && p->prior!=last))return -1;
+      r[8][j]=p->data;
+      last=p;
+    }
+    if(last->next!=end || (both && pool->prior!=(ring?last:0)))return -1;
+    return len;
+  }
   if (id == 12 && n >= 1 && n <= 64 && m >= 1 && m <= 12) {
     for (int i=0; i<n; ++i)
       if (r[0][i]<0 || r[0][i]>1 || r[1][i]<1 || r[1][i]>3) return -1;
@@ -1316,7 +1752,97 @@ static void checkSharedStack(void) {
   clearRows();
 }
 
+static void checkTables(void) {
+  for(int mode=0; mode<=4; ++mode) for(int m=0;m<=7;++m) {
+    for(int k=1;k<=m+1;++k) {
+      clearRows();
+      for(int i=0;i<m;++i) r[3][i]=i+1;
+      r[0][0]=1; r[1][0]=k; r[2][0]=-9;
+      r[0][1]=3; r[2][1]=-9;
+      r[0][2]=4; r[1][2]=k;
+      r[0][3]=5;
+      assert(run(13,4,m,mode)==m+1);
+      int p=r[5][0];
+      for(int j=0;j<=m;++j) {
+        int i=m-j, x=i==k-1?-9:i<k-1?i+1:i;
+        if(mode==4) {assert(p>0 && r[4][p]==x); p=r[5][p];}
+        else assert(r[mode?8:m>=4?4:3][j]==x);
+      }
+      if(mode==4)assert(p==-1);
+      for(int j=0;j<m;++j)r[3][j]=j+1;
+      r[0][4]=2; r[1][4]=m+2-k;
+      r[0][5]=2; r[1][5]=m+1;
+      assert(run(13,6,m,mode)==m);
+    }
+  }
+  clearRows();
+  for(int j=0;j<64;++j) {r[0][j]=1; r[1][j]=1; r[2][j]=j;}
+  assert(run(13,64,0,0)==64 && r[3][0]==63 && r[3][63]==0);
+  assert(run(13,9,0,4)==8);
+  r[0][9]=2; r[1][9]=1;
+  assert(run(13,11,0,4)==8 && r[5][0]==8 && r[4][8]==10);
+  for(int mode=1;mode<4;++mode) {
+    clearRows();
+    r[0][0]=5; r[0][1]=1; r[1][1]=1;
+    r[0][2]=2; r[1][2]=1;
+    assert(run(13,3,0,mode)==0);
+  }
+  clearRows();
+}
+
+static void checkMatrixLessons(void) {
+  for(int n=1;n<=8;++n)for(int m=1;m<=8;++m)for(int mode=0;mode<2;++mode){
+    clearRows();r[1][0]=120;r[1][1]=4;r[1][2]=-7;
+    for(int i=0;i<n*m;++i)r[0][i]=i+1;
+    assert(run(14,n,m,mode)==n*m);
+    for(int k=0;k<n*m;++k) {
+      assert(r[2][k]==1+(mode?(k%n)*m+k/n:k));
+      assert(r[3][k]==120+4*k);
+    }
+    if(n==m)for(int id=15;id<=17;++id) {
+      if(n==1&&id==16)continue;
+      for(int i=0;i<n*n;++i)r[0][i]=i+1;
+      int count=run(id,n,n,mode),k=0;
+      for(int i=0;i<n;++i)for(int j=0;j<n;++j) {
+        if(id==17?(i-j>1||j-i>1):(mode?i>j:i<j))continue;
+        int value=id==15&&i<j?j*n+i+1:i*n+j+1;
+        assert(r[2][k]==value && r[3][k]==120+4*k);
+        ++k;
+      }
+      if(id==16)assert(r[2][k++]==-7);
+      assert(k==count);
+    }
+    clearRows();
+    int t=0;
+    for(int i=0;i<n*m;++i)if((i*7+n)%3==mode) {r[0][i]=i+1;++t;}
+    assert(run(19,n,m,0)==t);
+    for(int i=1;i<=n;++i) {
+      int p=r[3][i];
+      for(int j=1;j<=m;++j)if(r[0][(i-1)*m+j-1]) {
+        assert(p==(i-1)*m+j);p=r[5][p];
+      }
+      assert(!p);
+    }
+    for(int j=1;j<=m;++j) {
+      int p=r[4][j];
+      for(int i=1;i<=n;++i)if(r[0][(i-1)*m+j-1]) {
+        assert(p==(i-1)*m+j);p=r[6][p];
+      }
+      assert(!p);
+    }
+    assert(run(18,n,m,0)==t && run(20,n,m,0)==t);
+    int k=0;
+    for(int j=1;j<=m;++j)for(int i=1;i<=n;++i)if(r[0][(i-1)*m+j-1]) {
+      assert(r[7][k]==j && r[8][k]==i && r[9][k]==(i-1)*m+j);
+      ++k;
+    }
+  }
+  clearRows();
+}
+
 int main(void) {
+  checkMatrixLessons();
+  checkTables();
   checkSharedStack();
   checkExpressionTree();
   check_linkedList();
@@ -1399,7 +1925,7 @@ int main(void) {
     }
     assert(run(3,5,0,0)==best && r[7][0]==paths);
   }
-  puts("OK: shared stack, linkedList, queue, evaluate, brackets, postfix, huff, kmp, topo, critical, threaded, unionFind, replacement, loser tree, optimal merge and multi-pass");
+  puts("OK: matrix, tables, shared stack, linkedList, queue, evaluate, brackets, postfix, huff, kmp, topo, critical, threaded, unionFind, replacement, loser tree, optimal merge and multi-pass");
   return 0;
 }
 #endif

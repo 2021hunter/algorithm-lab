@@ -29,7 +29,7 @@ def views(source):
         code, events = [], {}
         for j in range(i + 1, lines.index("// @end", i)):
             text = lines[j]
-            if text.strip().startswith(("STEP(", "LINK(")):
+            if text.strip().startswith(("STEP(", "LINK(", "VIEW(")):
                 tag = text.strip()[5:].split(",")[0]
                 offset = 1 if tag in {"uclimb", "usame", "uop", "udone", "tvisit", "tleft", "tdown", "tchild", "tfollow", "tright", "tup", "tother", "tbegin", "tstart", "tdone", "result", "hdone", "miss", "cycle", "sorted", "finished"} else 0
                 if tag in {"rfill", "linit", "ldone", "odone", "pinit", "pcarry", "pmin", "pdone"}:
@@ -42,6 +42,12 @@ def views(source):
                 if tag in {"qbegin", "qend", "ssBegin", "ssDone"}:
                     offset = 1
                 if tag in {"nreverse", "nmiss", "nend"}:
+                    offset = 1
+                if tag in {"aend","cend","uend","areversed","creversed","ureversed","cfind","ufind"}:
+                    offset = 1
+                if tag in {"ainsert","cprepare","csplit"}:
+                    offset = -1
+                if tag in {"moutside", "mfinish", "mtransposed"}:
                     offset = 1
                 if tag == "lkeep":
                     offset = -4

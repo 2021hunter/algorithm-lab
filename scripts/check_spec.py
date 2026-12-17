@@ -153,16 +153,19 @@ def check_page():
     embedded = json.loads(re.search(r"^const practiceCodes=(.+);$", page, re.M)[1])
     binary = json.loads(re.search(r"^const practiceBinary=(.+);$", page, re.M)[1])
     require(base64.b64decode(binary, validate=True).startswith(b"\0asm\1\0\0\0"), "practice module header")
-    require(embedded == views and set(views) == {"huffman", "bf", "kmp", "topo", "topoDFS", "critical", "threaded", "unionFind", "replacement", "loserTree", "optimalMerge", "multiPass", "evaluate", "queue", "sharedStack", "linkedList", "brackets", "postfix"},
+    require(embedded == views and set(views) == {"huffman", "bf", "kmp", "topo", "topoDFS", "critical", "threaded", "unionFind", "replacement", "loserTree", "optimalMerge", "multiPass", "evaluate", "queue", "sharedStack", "linkedList", "brackets", "postfix", "seqList", "chainList", "cursorList",
+            "array2D", "packedMatrix", "triples", "crossList", "fastTranspose"},
             "rebuild using scripts/build_practice.py")
     for key, view in views.items():
         for lang in ("code", "cpp"):
             source = view[lang].splitlines()
-            require(not any(t in view[lang] for t in ("STEP(", "LINK(", "#include", "main(")), key)
+            require(not any(t in view[lang] for t in ("STEP(", "LINK(", "VIEW(", "#include", "main(")), key)
             require(all(0 < v <= len(source) and source[v-1].strip() not in ("", "}", "{")
                         for v in view["lines"].values()), f"{key}/{lang} invalid line mapping")
     for key in ("huffman", "kmp", "topo", "critical", "threaded", "unionFind",
-                "external", "loserTree", "optimalMerge", "multiPass", "evaluate", "queue", "sharedStack", "linkedList", "brackets", "postfix"):
+                "external", "loserTree", "optimalMerge", "multiPass", "evaluate", "queue", "sharedStack", "linkedList", "brackets", "postfix",
+                "seqList", "doubleList", "circleList", "doubleCircle", "cursorList",
+                "array2D", "symmetric", "triangle", "tridiagonal", "triples", "crossList", "fastTranspose"):
         require(markup.ids.count(key + "Link") == 1, f"check {key} link")
     print(f"OK: practice WebAssembly header and {len(views)} paired tutorial views")
     require("function loserValue(" in page and ".extGraph path.infinity" in page
@@ -178,7 +181,7 @@ def check_page():
         require(marker in page, f"missing optimal merge animation marker {marker}")
     for marker in ("function expressionNodes(", "function drawExpression(", ".exprNode.current", "后序遍历 · 左 → 右 → 根"):
         require(marker in page, f"missing expression tree marker {marker}")
-    groups = ("algoNav", "externalNav", "searchNav", "treeNav", "stackNav", "stringNav")
+    groups = ("algoNav", "externalNav", "searchNav", "treeNav", "stackNav", "matrixNav", "stringNav")
     require(markup.nav_groups == dict.fromkeys(groups, "true"), "check sidebar disclosure controls")
     for control in (*groups, "sharedStackSide", "linearTools", "linearValue", "linearIndex", "linearButtons", "pickModes", "pickMax", "pickMin", "candidateLegend", "insertionSentinel", "sentinelValue",
                     "insertionGuide", "insertionRanges", "adjustedBounds", "pendingBounds", "editor", "plot", "narration", "play", "prev", "next",

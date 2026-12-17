@@ -7,7 +7,7 @@
 | 主题、侧栏、布局、适配或下拉框 | [界面与布局](interface.md) | 桌面、窄屏、长内容、键盘与焦点 |
 | 新增排序、改变比较顺序或轮次 | [代码与交互](implementation.md) | 两种语言同输入逐步核对，编译导出程序 |
 | 编辑器、记录、变量、代码展示或下载 | [代码与交互](implementation.md)、[界面与布局](interface.md) | 回放定位、切换语言、放大、复制和下载 |
-| 外部排序、线索二叉树、并查集、哈夫曼树、线性结构、串匹配、拓扑排序、关键路径 | [演示规范与样例](practice.md) | 冻结与解冻、败者树、最佳归并树、多趟归并、线索、双亲数组、链表指针、队列回绕、共享栈空间复用、后缀求值、括号配对、运算符出栈、预处理、时间表、环、多个合法结果、双语代码与回放 |
+| 外部排序、线索二叉树、并查集、哈夫曼树、线性结构、数组与矩阵、串匹配、拓扑排序、关键路径 | [演示规范与样例](practice.md) | 冻结与解冻、败者树、最佳归并树、多趟归并、线索、双亲数组、顺序表扩容、链表指针与游标、地址推导、压缩存储、快速转置、队列回绕、共享栈空间复用、后缀求值、括号配对、运算符出栈、预处理、时间表、环、多个合法结果、双语代码与回放 |
 | 分页挑战 | [代码与交互](implementation.md)、[界面与布局](interface.md) | 预装状态、自动命中、策略、撤销和结算 |
 | 查找算法 | [查找算法](search.md)、[界面与布局](interface.md) | 哨兵、分块索引、折半区间、搜索路径、四类旋转和双语高亮 |
 | 二叉树遍历与三序互推 | [树与遍历](tree.md)、[界面与布局](interface.md) | 四种遍历序列、队列状态、随机出题、两种方向的推导回放与错误输入 |
@@ -50,6 +50,9 @@
 | [graph-preview.png](../graph-preview.png) | 多个遍历起点与生成森林 |
 | [建树预览](../red-black-preview.png) / [查找预览](../rb-lookup-preview.png) / [删除预览](../rb-delete-preview.png) | 红黑树双红冲突、空叶、查找路径与删除修复 |
 | [storage-preview.png](../storage-preview.png) | 孩子兄弟表示法的视觉对照图 |
+| [循环双链表](../double-circle-preview.png) | 核对前驱、后继与头结点 |
+| [对称矩阵](../matrix-preview.png) | 核对镜像位置、压缩下标和地址 |
+| [快速转置](../fast-transpose-preview.png) | 核对列计数、行起点与输出三元组 |
 | [侧栏分组预览](../sidebar-preview.png) | 收起排序和查找分组，展开树与图，标记当前实验所在分组 |
 | [sort-preview.png](../sort-preview.png) / [tree-preview.png](../tree-preview.png) / [rebuild-preview.png](../rebuild-preview.png) / [tree-width-preview.png](../tree-width-preview.png) / [preview.png](../preview.png) | 排序菜单、层序遍历、三序互推、大树宽度与独立分页画面的视觉对照图 |
 | [scripts/check_spec.py](../scripts/check_spec.py) | 本地检查入口和可选原生编译测试 |

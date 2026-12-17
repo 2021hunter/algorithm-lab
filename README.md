@@ -8,10 +8,13 @@
 
 下载仓库并解压，用 Chrome 打开 [index.html](index.html)。也可以单独下载这个 HTML 文件。页面内嵌排序、查找、树和图实验所需的 WebAssembly 模块，无需启动服务或安装编译器。
 
-排序、查找、栈、串、树与图的「参考代码」右上角都可以切换 C 和 C++。放大代码后也能切换，当前步骤和高亮保持同步。树与图的两种语言共用同一组演示步骤，复制时只取所选语言的核心函数。完整的 [树与图 C++17 示例](tree-graph-algorithms.cpp) 可单独编译运行。
+排序、查找、线性结构、数组与矩阵、串、树与图的「参考代码」右上角都可以切换 C 和 C++。放大代码后也能切换，当前步骤和高亮保持同步。树与图的两种语言共用同一组演示步骤，复制时只取所选语言的核心函数。完整的 [树与图 C++17 示例](tree-graph-algorithms.cpp) 可单独编译运行。
 
 ## 线性结构
 
+- [顺序表](https://2021hunter.github.io/algorithm-lab/#seqList) 逐步观察容量翻倍、复制和元素搬移。
+- [双链表](https://2021hunter.github.io/algorithm-lab/#doubleList)、[循环单链表](https://2021hunter.github.io/algorithm-lab/#circleList)、[循环双链表](https://2021hunter.github.io/algorithm-lab/#doubleCircle) 可用同一串操作对照前驱、后继和首尾连接。
+- [静态链表](https://2021hunter.github.io/algorithm-lab/#cursorList) 同时查看数据链和备用链，观察游标如何分配与回收。
 - [共享栈](https://2021hunter.github.io/algorithm-lab/#sharedStack) 左栈向右、右栈向左增长，共用一块数组。观察栈满时一个栈出栈，另一个栈复用刚释放的空位。
 - [单链表操作](https://2021hunter.github.io/algorithm-lab/#linkedList) 按位插删、按值查找、按位取值和反转，观察指针如何改接。
 - [循环队列](https://2021hunter.github.io/algorithm-lab/#queue) 可修改数组长度，演示入队、出队、读队头、判空、判满和回绕。
@@ -19,6 +22,12 @@
 
 - [括号匹配](https://2021hunter.github.io/algorithm-lab/#brackets) 输入 `([)]`，观察为什么当前右括号不能跳过栈顶。
 - [中缀转后缀](https://2021hunter.github.io/algorithm-lab/#postfix) 输入 `12*(3+4)-5`，跟踪运算符栈，核对输出 `12 3 4 + * 5 -`。
+
+## 数组与矩阵
+
+- [二维数组](https://2021hunter.github.io/algorithm-lab/#array2D) 切换行优先、列优先，输入首地址和元素字节数，点击任意元素查看地址推导。
+- [对称矩阵](https://2021hunter.github.io/algorithm-lab/#symmetric)、[三角矩阵](https://2021hunter.github.io/algorithm-lab/#triangle)、[三对角矩阵](https://2021hunter.github.io/algorithm-lab/#tridiagonal) 联动显示矩阵、压缩数组及下标公式。
+- 用同一份稀疏矩阵对照[三元组](https://2021hunter.github.io/algorithm-lab/#triples)和[十字链表](https://2021hunter.github.io/algorithm-lab/#crossList)，在[快速转置](https://2021hunter.github.io/algorithm-lab/#fastTranspose)中逐列核对计数、起点与写入位置。
 
 ## 树、集合、串匹配与有向图
 
