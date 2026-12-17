@@ -76,6 +76,40 @@ void InsertSort(ElemType A[], int n) {
   }
 }
 
+void BinaryInsertSort(ElemType A[], int n) {
+  for (int i = 2; i <= n; ++i) {
+    A[0] = A[i];
+    int low = 1, high = i - 1;
+    while (low <= high) {
+      const auto mid = low + (high - low) / 2;
+      if (A[0] < A[mid])
+        high = mid - 1;
+      else
+        low = mid + 1;  // 相等时向右找
+    }
+    for (int j = i - 1; j >= low; --j) {
+      A[j + 1] = A[j];
+    }
+    A[low] = A[0];
+  }
+}
+
+void ShellSort(ElemType A[], int n) {
+  for (int dk = n / 2; dk >= 1; dk /= 2) {
+    for (int i = dk + 1; i <= n; ++i) {
+      if (A[i] < A[i - dk]) {
+        A[0] = A[i];
+        int j = i - dk;
+        do {
+          A[j + dk] = A[j];
+          j -= dk;
+        } while (j > 0 && A[0] < A[j]);
+        A[j + dk] = A[0];
+      }
+    }
+  }
+}
+
 void Merge(ElemType A[], ElemType B[],
            int low, int mid, int high) {
   int i = low, j = mid + 1, k = low;
@@ -173,6 +207,24 @@ int main() {
     ElemType A[] = {0, 42, 18, 67, 35, 82, 54, 26, 73, 48, 91, 31, 60};
     const int n = (int)(sizeof A / sizeof A[0]) - 1;
     InsertSort(A, n);
+    for (int i = 1; i <= n; ++i)
+      std::cout << A[i] << ' ';
+    std::cout << '\n';
+  }
+  {
+    std::cout << "BinaryInsertSort  ";
+    ElemType A[] = {0, 42, 18, 67, 35, 82, 54, 26, 73, 48, 91, 31, 60};
+    const int n = (int)(sizeof A / sizeof A[0]) - 1;
+    BinaryInsertSort(A, n);
+    for (int i = 1; i <= n; ++i)
+      std::cout << A[i] << ' ';
+    std::cout << '\n';
+  }
+  {
+    std::cout << "ShellSort  ";
+    ElemType A[] = {0, 42, 18, 67, 35, 82, 54, 26, 73, 48, 91, 31, 60};
+    const int n = (int)(sizeof A / sizeof A[0]) - 1;
+    ShellSort(A, n);
     for (int i = 1; i <= n; ++i)
       std::cout << A[i] << ' ';
     std::cout << '\n';
