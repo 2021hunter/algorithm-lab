@@ -9,10 +9,10 @@ function section(begin,end){
   assert(from>=0 && to>from,begin);
   return page.slice(from,to);
 }
-const {algorithms,taggedTrace,trace,sortPresets,sequenceText}=runInNewContext([
+const {algorithms,taggedTrace,trace,sortPresets,sequenceText,textbookSequence,maxHeapSample}=runInNewContext([
   section('const algorithms={','const $ = id =>'),
   section('function taggedTrace(','function buildComparison('),
-  '({algorithms,taggedTrace,trace,sortPresets,sequenceText})'
+  '({algorithms,taggedTrace,trace,sortPresets,sequenceText,textbookSequence,maxHeapSample})'
 ].join('\n'),{atob});
 
 // Use the same preset objects as the selector. Ordinary arrays keep halving dk.
@@ -100,6 +100,23 @@ for(const lang of ['c','cpp']){
   }
 }
 console.log('OK: both bubble directions and QuickSort recursion snapshots in C and C++');
+
+assert.equal(sequenceText(maxHeapSample),'53, 17, 78, 09, 45, 65, 87, 32');
+assert.equal(sequenceText([...maxHeapSample]),'53, 17, 78, 9, 45, 65, 87, 32');
+for(const lang of ['c','cpp']){
+  for(const id of ['selectionSort','selectionMax']){
+    const run=trace(id,textbookSequence,lang);
+    assert.equal(run.rounds.length,7);
+    assert.deepEqual([...run.steps.at(-1).values],[13,27,38,49,49,65,76,97]);
+  }
+  const heap=trace('heapSort',maxHeapSample,lang);
+  assert.equal(heap.steps[1].label,'A[0] ← 09');
+  assert.equal(heap.steps[2].label,'09 < 32');
+  assert.deepEqual([...heap.steps.find(s=>s.tag==='heapBuilt').values],[87,45,78,32,17,65,53,9]);
+  assert.deepEqual([...heap.steps.at(-1).values],[9,17,32,45,53,65,78,87]);
+  assert(heap.code.includes('53, 17, 78, 9, 45, 65, 87, 32'));
+}
+console.log('OK: selection and max-heap defaults, padded labels and numeric exports');
 
 let count=0,frames=0,seed=97;
 for(const [id,meta] of Object.entries(algorithms)){

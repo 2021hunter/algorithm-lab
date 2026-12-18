@@ -7,7 +7,7 @@
 ## 比较与插入
 
 - 冒泡排序可[选大](https://2021hunter.github.io/algorithm-lab/#bubbleSort)或[选小](https://2021hunter.github.io/algorithm-lab/#bubbleBack)。输入 `5, 4, 3, 2, 1`，观察最大值向右、最小值向左移动。
-- 简单选择排序可[选小](https://2021hunter.github.io/algorithm-lab/#selectionSort)或[选大](https://2021hunter.github.io/algorithm-lab/#selectionMax)。紫色标出当前候选项，扫描一轮后最多交换一次。两种策略最终均为升序。
+- 简单选择排序可[选小](https://2021hunter.github.io/algorithm-lab/#selectionSort)或[选大](https://2021hunter.github.io/algorithm-lab/#selectionMax)。两种方式默认使用 `49, 38, 65, 97, 76, 13, 27, 49`。紫色标出当前候选项，扫描一轮后最多交换一次。两种策略最终均为升序。
 
 ### 冒泡与快速排序
 
@@ -62,7 +62,7 @@
 ## 归并与堆
 
 - [二路归并排序](https://2021hunter.github.io/algorithm-lab/#mergeSort) 用一棵树展示递归过程。先向下分割，再从左右子节点取数，逐个写回父节点。试着跳到默认序列第 7 步，观察 18 从右段写入 A[0]。
-- 在堆排序中切换[大根堆（升序）](https://2021hunter.github.io/algorithm-lab/#heapSort)和[小根堆（降序）](https://2021hunter.github.io/algorithm-lab/#minHeapSort)。试试输入 `1, 4, 3, 2`，观察堆顶与堆尾交换，再看孩子如何上移填补空位。
+- 在堆排序中切换[大根堆（升序）](https://2021hunter.github.io/algorithm-lab/#heapSort)和[小根堆（降序）](https://2021hunter.github.io/algorithm-lab/#minHeapSort)。大根堆默认使用 `53, 17, 78, 09, 45, 65, 87, 32`。第 2 步将 09 暂存到 A[0]，随后 32 上移，第 5 步将 09 放回 A[8]。手动输入或随机生成后，切换堆类型会保留这组数据。
 
 ## 回放与源码
 

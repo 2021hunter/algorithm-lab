@@ -610,8 +610,9 @@ def check_native(engines):
             require(len(rows) == len(VARIANTS), f"{lang} bundle output")
             textbook = [49, 38, 65, 97, 76, 13, 27, 49]
             examples = dict.fromkeys(("BubbleSort", "BubbleSortRightToLeft", "QuickSort",
-                                      "InsertSort", "BinaryInsertSort"), textbook)
+                                      "SelectSort", "SelectSortMax", "InsertSort", "BinaryInsertSort"), textbook)
             examples["ShellSort"] = textbook + [55, 4]
+            examples["HeapSort"] = [53, 17, 78, 9, 45, 65, 87, 32]
             for row in rows:
                 name, *values = row.split()
                 expected = sorted(examples.get(name, SAMPLE), reverse=name == "MinHeapSort")
