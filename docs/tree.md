@@ -2,7 +2,7 @@
 
 [返回文档索引](README.md) · [项目规范](../Agent.md) · [界面与布局](interface.md)
 
-![层序遍历第 8 步](../tree-preview.png)
+![层序遍历第 8 步](images/trees/tree-preview.png)
 
 ## 运行和交付
 
@@ -39,7 +39,7 @@
 
 ## 树图宽度
 
-![62 个结点在桌面上完整显示](../tree-width-preview.png)
+![62 个结点在桌面上完整显示](images/trees/tree-width-preview.png)
 
 遍历演示和三序互推各自记录当前题目的宽度。新树默认为 100%，根据可用宽度布局。可用滑杆或加减号调整宽度，缩小下限为 50%，放大上限至少为 250%，窄屏大树可继续放大到末层每个位置至少 48 px。手机全图中的密集结点较小，放大后可左右滑动查看。
 
@@ -70,7 +70,7 @@
 
 示例输入为 `A, B, C, D, E, #, F, #, #, G`。后序第 17 步查看 B。刚访问的 D 与右孩子 E 不同，必须保留 B，先遍历 E 的子树。等 E 访问完再回到 B，才可弹出并输出 B。三种遍历的时间为 O(n)，辅助栈空间为 O(h)，h 为二叉树高度。
 
-![查看栈顶与右孩子](../iterative-tree-preview.png)
+![查看栈顶与右孩子](images/trees/iterative-tree-preview.png)
 
 ## 树、森林与二叉树
 
@@ -80,9 +80,9 @@
 - 还原森林时，左孩子的双亲是当前结点，右孩子的双亲与当前结点相同。双亲为 0 表示树根。二叉树根没有右孩子时，恰好还原一棵树。
 - 切换方向时自动改写输入。还原支持层序加空位，也支持 `A, B(A左), C(A右)` 这样的关系输入。关系输入不需要为很深的右链补空位。L 和 R 也可表示左右方向。
 
-![生成孩子兄弟二叉树](../forest-preview.png)
+![生成孩子兄弟二叉树](images/trees/forest-preview.png)
 
-![沿右链还原各棵树](../restore-forest-preview.png)
+![沿右链还原各棵树](images/trees/restore-forest-preview.png)
 
 ## 森林遍历
 
@@ -90,7 +90,7 @@
 
 默认的三个根为 A、F、I。先序为 A B D E C F G H I，中序为 D E B C A G H F I。
 
-![森林中序与二叉树中序](../forest-walk-preview.png)
+![森林中序与二叉树中序](images/trees/forest-walk-preview.png)
 
 ## 二叉树综合
 
@@ -105,13 +105,13 @@
 
 n 为实际结点数，h 为树高，w 为最大宽度，L 为含空位的输入长度。入口 48–51 由 [practice.c](../practice.c) 生成内嵌模块，行 0、1 保存两树，行 2 为队列，行 3 保存统计结果。下标 0 不存放结点。
 
-![记录本层宽度](../tree-stats-preview.png)
+![记录本层宽度](images/exam/tree-stats-preview.png)
 
-![两树第一个结构差异](../tree-similar-preview.png)
+![两树第一个结构差异](images/exam/tree-similar-preview.png)
 
 ## 三序互推
 
-![三序互推第 13 步](../rebuild-preview.png)
+![三序互推第 13 步](images/trees/rebuild-preview.png)
 
 入口为 `index.html#rebuild`。先选方向，再输入两组已知序列或用结点数生成新题。「随机生成」先构造合法树，再取它的两种遍历。题目保证结点互异，层序下标不超过 63。切换方向时沿用已重建的树，从首步开始。清空或编辑输入时暂停演示，隐藏旧题的结果和记录。
 

@@ -44,28 +44,42 @@ def require(ok, message):
 
 
 def check_docs():
-    files = [ROOT / "AGENTS.md", ROOT / "Agent.md"]
-    files.extend(ROOT / "docs" / name for name in DOCS)
+    docs = ROOT / "docs"
+    images = docs / "images"
+    for name in DOCS:
+        require((docs / name).is_file(), f"missing docs/{name}")
+    files = [ROOT / name for name in ("AGENTS.md", "Agent.md", "README.md")]
     for file in files:
         require(file.is_file(), f"missing {file.name}")
     require("(Agent.md)" in files[0].read_text(), "AGENTS.md must link to Agent.md")
-    index = files[2].read_text()
-    for file in (ROOT / "docs").rglob("*.md"):
-        if file != files[2]:
-            require(f"({file.relative_to(ROOT / 'docs')})" in index,
-                    f"unindexed document {file.name}")
-            if file not in files:
-                files.append(file)
+    index = docs / "README.md"
+    contents = index.read_text()
+    for file in sorted(docs.rglob("*.md")):
+        if file != index:
+            require(f"({file.relative_to(docs).as_posix()})" in contents,
+                    f"unindexed document {file.relative_to(ROOT)}")
+        files.append(file)
+
     links = 0
+    referenced = set()
     for file in files:
         for target in re.findall(r"\]\(([^)\n]+)\)", file.read_text()):
             if target.startswith(("https://", "http://", "#")):
                 continue
             path = (file.parent / target.split("#")[0]).resolve()
             require(not Path(target).is_absolute() and ROOT in path.parents and path.is_file(),
-                    f"{file.name} has a broken or nonportable link to {target}")
+                    f"{file.relative_to(ROOT)} has a broken or nonportable link to {target}")
+            referenced.add(path)
             links += 1
-    print(f"OK: {len(files)} documents, {links} local links")
+
+    misplaced = sorted(path.name for path in ROOT.glob("*preview.png"))
+    require(not misplaced, f"move root previews to docs/images/<topic>/: {misplaced}")
+    previews = list(images.rglob("*.png"))
+    for path in previews:
+        require(len(path.relative_to(images).parts) == 2,
+                f"expected docs/images/<topic>/{path.name}")
+        require(path.resolve() in referenced, f"unreferenced preview {path.relative_to(ROOT)}")
+    print(f"OK: {len(files)} documents, {links} local links, {len(previews)} previews")
 
 
 class Markup(HTMLParser):

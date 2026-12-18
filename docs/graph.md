@@ -12,25 +12,25 @@
 
 行表示起点，列表示终点。无向边 CE 先写入 M[C,E]，再写入 M[E,C]。有向弧 C → E 只写第一格。默认无向图中 C 行的 A、B、D、E 四列均为 1，度为 4。
 
-![无向边的两次矩阵写入](../graph-matrix-preview.png)
+![无向边的两次矩阵写入](images/graphs/graph-matrix-preview.png)
 
 ### 邻接表
 
 头插之前先让新结点的 nextarc 指向旧表头，再更新 firstarc。无向图每条边用两个结点，默认图共 16 个。C 的链为 `#9(E) → #7(D) → #6(B) → #4(A)`。有向图只在弧尾的出边表头插入。
 
-![邻接表头插](../adj-list-preview.png)
+![邻接表头插](images/graphs/adj-list-preview.png)
 
 ### 十字链表
 
 每条有向弧用一个结点。C 的 firstout 沿 tlink 得到出链 `#5(E) → #4(D)`，firstin 沿 hlink 得到入链 `#3(B) → #2(A)`。弧 #5 同时属于 C 的出链和 E 的入链。
 
-![查看 C 的出链和入链](../orthogonal-preview.png)
+![查看 C 的出链和入链](images/graphs/orthogonal-preview.png)
 
 ### 邻接多重表
 
 每条无向边用一个结点，默认图共 8 个。从 C 的 firstedge 出发，若 C 是 ivex 就读 ilink，若 C 是 jvex 就读 jlink。依次得到 `#5(E) → #4(D) → #3(B) → #2(A)`。注意到达 #3 时 C 在第二端，后继域也随之改变。
 
-![从顶点 C 沿关联边查找后继](../multi-list-preview.png)
+![从顶点 C 沿关联边查找后继](images/graphs/multi-list-preview.png)
 
 ## 带权图存储
 
@@ -38,9 +38,9 @@
 
 矩阵对角线为 0，无边用 ∞ 表示。注意 A 到 C 的 0 是实际边权，仍计入度。邻接表每个结点额外记录 cost，反向结点记录同一权值。点击格子或结点可定位到写入步骤。
 
-![带权矩阵](../weighted-matrix-preview.png)
+![带权矩阵](images/graphs/weighted-matrix-preview.png)
 
-![带权邻接表](../weighted-list-preview.png)
+![带权邻接表](images/graphs/weighted-list-preview.png)
 
 ## 无权图的 BFS 最短路径
 
@@ -48,7 +48,7 @@
 
 默认从 A 到 F，先由 B 发现 D，再由 D 发现 F。路径 A → B → D → F 共 3 条边。切换终点 G 查看不可达状态，切换源点则重新开始。
 
-![BFS 最短路径与前驱表](../bfs-path-preview.png)
+![BFS 最短路径与前驱表](images/graphs/bfs-path-preview.png)
 
 ## 连通分量与强连通分量
 
@@ -56,15 +56,15 @@
 
 Tarjan 算法中 dfn 是发现序号。递归返回时用孩子的 low 更新当前 low，指向栈内已访问顶点时用其 dfn 更新。已归组顶点不参与更新。low 与 dfn 相等时从待归组栈弹出到当前顶点为止。
 
-![无向连通分量](../components-preview.png)
+![无向连通分量](images/graphs/components-preview.png)
 
-![有向强连通分量](../scc-preview.png)
+![有向强连通分量](images/graphs/scc-preview.png)
 
 ## 环路检测
 
 `#cycle` 使用无向图，`#directedCycle` 使用有向图。栈中顶点属于当前递归路径。指向已经退出的顶点不能证明有环。无向图排除进入当前顶点的那条边，有向图中的 AB、BA 则构成一个环。默认示例找到 B → C → D → B 后停止。
 
-![递归路径与第一个环](../cycle-preview.png)
+![递归路径与第一个环](images/graphs/cycle-preview.png)
 
 ## 关节点与桥
 
@@ -72,19 +72,19 @@ Tarjan 算法中 dfn 是发现序号。递归返回时用孩子的 low 更新当
 
 默认图中，关节点为 C、D、F，桥为 CD 和 FG。用 `AB, AC, AD` 观察根 A 有三个孩子的情况。
 
-![关节点与桥](../cuts-preview.png)
+![关节点与桥](images/graphs/cuts-preview.png)
 
 ## 逆拓扑排序
 
 `#reverseTopo` 直达拓扑排序的逆拓扑模式。每轮输出一个零出度顶点，移除其入边，并更新前驱出度。队列提前耗尽表示存在环，未输出顶点中可能还有受环阻塞的顶点。
 
-![逆拓扑排序](../reverse-topo-preview.png)
+![逆拓扑排序](images/graphs/reverse-topo-preview.png)
 
 ## 图遍历与生成树
 
 从「树与图 → 图遍历」进入。左侧保留原图，右侧逐步画出由首次访问形成的树。手机上两图上下排列。点击「广度优先」或「深度优先」会从所选起点重新演示，保留同一组顶点和边。
 
-![多起点图的广度优先遍历与生成森林](../graph-preview.png)
+![多起点图的广度优先遍历与生成森林](images/graphs/graph-preview.png)
 
 在「参考代码」中切换 C 和 [C++](../tree-graph-algorithms.cpp)，可以对照 C 的队列操作与 C++ 的 `std::queue`。切换保留当前图、遍历起点和播放进度。展开和复制均使用所选语言。
 

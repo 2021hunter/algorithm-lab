@@ -2,7 +2,7 @@
 
 [返回文档索引](README.md) · [界面与布局](interface.md) · [二叉树实验](tree.md)
 
-![孩子兄弟表示法的右兄弟指针](../storage-preview.png)
+![孩子兄弟表示法的右兄弟指针](images/trees/storage-preview.png)
 
 ## 输入和编号
 

@@ -26,7 +26,7 @@
 
 默认示例第 8 步，蓝色标出目标 B 的当前距离 4 和前驱 A，橙色标出 A 到 C 的距离 2。经 C 到 B 的距离为 2 + 1 = 3，比 4 小。第 9 步将 B 的距离更新为 3，前驱改为 C。
 
-![Dijkstra 第 8 步比较从 A 直达 B 和经 C 到达 B 的距离](../dijkstra-preview.png)
+![Dijkstra 第 8 步比较从 A 直达 B 和经 C 到达 B 的距离](images/graphs/dijkstra-preview.png)
 
 ## Floyd 各顶点之间的最短路径
 
@@ -34,7 +34,7 @@
 
 允许负权边。若对角线出现负值，即检测到负权环，演示停止并提示矩阵不完整。无向负权边可以来回通行，必然形成负权环。时间复杂度为 O(V³)，距离和下一跳矩阵占用 O(V²) 空间。
 
-![Floyd 第五轮经 E 比较 A 到 F 的距离](../floyd-preview.png)
+![Floyd 第五轮经 E 比较 A 到 F 的距离](images/graphs/floyd-preview.png)
 
 ## 默认图的对照结果
 
