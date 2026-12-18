@@ -165,12 +165,13 @@ def check_page():
             "linkedStack", "linkedQueue", "deque", "stackOrder",
             "iterPre", "iterIn", "iterPost", "toBinary", "toForest",
             "adjMatrix", "adjList", "orthogonal", "multiList", "weightedMatrix", "weightedList",
-            "bfsPath", "components", "scc", "cycle", "cuts"},
+            "bfsPath", "components", "scc", "cycle", "cuts",
+            "reverseList", "mergeLists", "listMiddle", "listCycle", "substring", "concat", "replace", "sparseAdd", "sparseMul"},
             "rebuild using scripts/build_practice.py")
     for key, view in views.items():
         for lang in ("code", "cpp"):
             source = view[lang].splitlines()
-            require(not any(t in view[lang] for t in ("STEP(", "LINK(", "VIEW(", "#include", "main(")), key)
+            require(not any(t in view[lang] for t in ("STEP(", "LINK(", "VIEW(", "SNAP(", "#include", "main(")), key)
             require(all(0 < v <= len(source) and source[v-1].strip() not in ("", "}", "{")
                         for v in view["lines"].values()), f"{key}/{lang} invalid line mapping")
     for key in ("huffman", "kmp", "topo", "critical", "threaded", "unionFind",
@@ -179,7 +180,7 @@ def check_page():
                 "array2D", "symmetric", "triangle", "tridiagonal", "triples", "crossList", "fastTranspose",
                 "linkedStack", "linkedQueue", "deque", "stackOrder",
                 "iterativeTree", "forest", "forestWalk", "graphStorage", "weightedStorage",
-                "bfsPath", "components", "cycle", "cuts"):
+                "bfsPath", "components", "cycle", "cuts", "listLab", "strings", "sparseOps"):
         require(markup.ids.count(key + "Link") == 1, f"check {key} link")
     print(f"OK: practice WebAssembly header and {len(views)} paired tutorial views")
     require("function loserValue(" in page and ".extGraph path.infinity" in page

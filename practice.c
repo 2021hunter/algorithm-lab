@@ -1905,7 +1905,305 @@ int FindCuts(const Row edge, int n, Row dfn, Row low,
 }
 // @end
 
+// 快照中的编号取自同一结点池，空指针记作 -1。
+#ifdef __wasm__
+static LinkNode *labBase;
+static int labSize;
+#define SNAP(tag,a,b,c,d) do { \
+  captureList(labBase,labSize,labSize-1); \
+  STEP(tag,nodeIndex(labBase,a),nodeIndex(labBase,b),nodeIndex(labBase,c),nodeIndex(labBase,d)); \
+} while (0)
+#else
+#define SNAP(tag,a,b,c,d) ((void)0)
+#endif
+
+// @core reverseList
+LinkNode *ReverseList(LinkNode *head) {
+  LinkNode *prev = 0, *cur = head;
+  SNAP(rvInit,prev,cur,0,0);
+  while (cur) {
+    LinkNode *next = cur->next;
+    SNAP(rvSave,prev,cur,next,0);
+    cur->next = prev;
+    SNAP(rvTurn,prev,cur,next,0);
+    prev = cur;
+    SNAP(rvHead,prev,cur,next,0);
+    cur = next;
+    SNAP(rvMove,prev,cur,0,0);
+  }
+  SNAP(rvEnd,prev,cur,0,0);
+  return prev;
+}
+// @end
+
+// @core mergeLists
+// head 为结果链的头结点，a、b 指向两个有序表的首元结点。
+LinkNode *MergeList(LinkNode *a, LinkNode *b, LinkNode *head) {
+  LinkNode *tail = head;
+  SNAP(mgInit,a,b,tail,0);
+  while (a && b) {
+    LinkNode *p;
+    SNAP(mgCompare,a,b,tail,0);
+    if (a->data <= b->data) {
+      p = a;
+      a = a->next;
+      SNAP(mgA,a,b,tail,p);
+    } else {
+      p = b;
+      b = b->next;
+      SNAP(mgB,a,b,tail,p);
+    }
+    p->next = 0;
+    tail->next = p;
+    SNAP(mgLink,a,b,tail,p);
+    tail = p;
+    SNAP(mgTail,a,b,tail,0);
+  }
+  SNAP(mgRest,a,b,tail,0);
+  tail->next = a ? a : b;
+  SNAP(mgEnd,0,0,tail,0);
+  return head->next;
+}
+// @end
+
+// @core listMiddle
+// right 为 1 时，偶数长度取靠右的中点。
+LinkNode *Middle(LinkNode *head, int right) {
+  LinkNode *slow = head;
+  LinkNode *fast = right || !head ? head : head->next;
+  SNAP(mdInit,slow,fast,0,0);
+  while (fast && fast->next) {
+    slow = slow->next;
+    SNAP(mdSlow,slow,fast,0,0);
+    fast = fast->next->next;
+    SNAP(mdFast,slow,fast,0,0);
+  }
+  SNAP(mdEnd,slow,fast,0,0);
+  return slow;
+}
+// @end
+
+// @core listCycle
+LinkNode *CycleEntry(LinkNode *head) {
+  LinkNode *slow = head, *fast = head;
+  SNAP(lcInit,slow,fast,0,0);
+  while (fast && fast->next) {
+    slow = slow->next;
+    SNAP(lcSlow,slow,fast,0,0);
+    fast = fast->next->next;
+    SNAP(lcFast,slow,fast,0,0);
+    if (slow != fast) continue;
+    SNAP(lcMeet,slow,fast,0,0);
+    slow = head;
+    SNAP(lcReset,slow,fast,0,0);
+    while (slow != fast) {
+      slow = slow->next;
+      fast = fast->next;
+      SNAP(lcWalk,slow,fast,0,0);
+    }
+    SNAP(lcEntry,slow,fast,0,0);
+    return slow;
+  }
+  SNAP(lcNone,slow,fast,0,0);
+  return 0;
+}
+// @end
+
+static int PointerLesson(int id, int n, int m, int mode) {
+  if (n<0 || n>16 || m<0 || m>16 || (id==42 && m>n)) return -1;
+  LinkNode pool[33] = {{0,0}};
+  int total = n + (id==40 ? m : 0);
+  for (int i=1; i<=total; ++i) {
+    pool[i].data = i<=n ? r[0][i-1] : r[1][i-n-1];
+    pool[i].next = i==n || i==total ? 0 : &pool[i+1];
+    if (id==40 && i>1 && i!=n+1 && pool[i-1].data>pool[i].data) return -1;
+  }
+#ifdef __wasm__
+  labBase = pool;
+  labSize = total+1;
+#endif
+  LinkNode *head = n ? &pool[1] : 0;
+  if (id==39) head = ReverseList(head);
+  if (id==40) head = MergeList(head,m ? &pool[n+1] : 0,pool);
+  if (id==41) head = Middle(head,mode);
+  if (id==42) {
+    if (m) pool[n].next = &pool[m];
+    head = CycleEntry(head);
+  }
+  if (id>=41) return head ? (int)(head-pool) : 0;
+  int len=0;
+  while (head && len<total) {
+    r[6][len++] = (int)(head-pool);
+    head = head->next;
+  }
+  return !head && len==total ? len : -1;
+}
+
+// @core substring
+// 下标从 1 开始，串中每一项是一个 Unicode 码点。
+int SubString(const Row s, int n, int pos, int len, Row out) {
+  if (pos<1 || len<0 || pos>n+1 || len>n-pos+1) return -1;
+  STEP(stRange,pos,len,0,0);
+  for (int k=1; k<=len; ++k) {
+    out[k] = s[pos+k-1];
+    STEP(stTake,pos+k-1,0,k,0);
+  }
+  STEP(stDone,0,0,len,0);
+  return len;
+}
+// @end
+
+// @core concat
+int Concat(const Row s, int n, const Row t, int m, Row out) {
+  int k = 0;
+  STEP(stInit,0,0,k,0);
+  for (int i=1; i<=n; ++i) {
+    out[++k] = s[i];
+    STEP(stLeft,i,0,k,0);
+  }
+  for (int j=1; j<=m; ++j) {
+    out[++k] = t[j];
+    STEP(stRight,0,j,k,0);
+  }
+  STEP(stDone,0,0,k,0);
+  return k;
+}
+// @end
+
+// @core replace
+// 从左向右替换所有不重叠的匹配，out[1..255] 存放结果。
+int Replace(const Row s, int n, const Row t, int m,
+            const Row v, int len, Row out) {
+  if (m==0) return -1;
+  int i = 1, k = 0;
+  STEP(stInit,i,0,k,0);
+  while (i<=n) {
+    int j = 1;
+    while (j<=m && i+j-1<=n) {
+      STEP(stCheck,i,j,k,0);
+      if (s[i+j-1]!=t[j]) break;
+      ++j;
+    }
+    if (j>m) {
+      STEP(stMatch,i,m,k,0);
+      if (k+len>255) return -1;
+      for (int p=1; p<=len; ++p) {
+        out[++k] = v[p];
+        STEP(stPut,i,m,k,p);
+      }
+      i += m;
+      STEP(stSkip,i,0,k,0);
+    } else {
+      if (k==255) return -1;
+      out[++k] = s[i];
+      STEP(stKeep,i,j,k,0);
+      ++i;
+    }
+  }
+  STEP(stDone,0,0,k,0);
+  return k;
+}
+// @end
+
+// @core sparseAdd
+// 按行、列递增的三元组。每项连续保存行号、列号和值。
+int SparseAdd(const Row a, int na, const Row b, int nb, Row c) {
+  int i = 0, j = 0, k = 0;
+  STEP(saInit,i,j,k,0);
+  while (i<na || j<nb) {
+    int p = 3*i, q = 3*j;
+    STEP(saCmp,i,j,k,0);
+    int x, y, val;
+    if (j==nb || (i<na && (a[p]<b[q] ||
+        (a[p]==b[q] && a[p+1]<b[q+1])))) {
+      x = a[p]; y = a[p+1]; val = a[p+2];
+      STEP(saA,i,j,k,val);
+      ++i;
+    } else if (i==na || b[q]<a[p] ||
+               (b[q]==a[p] && b[q+1]<a[p+1])) {
+      x = b[q]; y = b[q+1]; val = b[q+2];
+      STEP(saB,i,j,k,val);
+      ++j;
+    } else {
+      x = a[p]; y = a[p+1]; val = a[p+2] + b[q+2];
+      STEP(saSum,i,j,k,val);
+      ++i; ++j;
+    }
+    STEP(saTest,x,y,k,val);
+    if (!val) continue;
+    c[3*k] = x; c[3*k+1] = y; c[3*k+2] = val;
+    ++k;
+    STEP(saWrite,x,y,k,val);
+  }
+  STEP(saDone,i,j,k,0);
+  return k;
+}
+// @end
+
+// @core sparseMul
+// A、B 为行序三元组。ra、rb 记录各行在三元组表中的起点。
+int SparseMultiply(const Row a, const Row ra, const Row b,
+                   const Row rb, int rows, int cols, Row c, Row sum) {
+  int k = 0;
+  STEP(smInit,0,0,k,0);
+  for (int i=1; i<=rows; ++i) {
+    for (int j=1; j<=cols; ++j) sum[j] = 0;
+    STEP(smRow,i,0,k,0);
+    for (int p=ra[i]; p<ra[i+1]; ++p) {
+      int t = a[3*p+1];
+      STEP(smSelect,i,p,k,t);
+      for (int q=rb[t]; q<rb[t+1]; ++q) {
+        int j = b[3*q+1];
+        sum[j] += a[3*p+2] * b[3*q+2];
+        STEP(smProduct,p,q,k,sum[j]);
+      }
+    }
+    for (int j=1; j<=cols; ++j) {
+      STEP(smTest,i,j,k,sum[j]);
+      if (sum[j]==0) continue;
+      c[3*k] = i; c[3*k+1] = j; c[3*k+2] = sum[j];
+      ++k;
+      STEP(smWrite,i,j,k,sum[j]);
+    }
+  }
+  STEP(smDone,0,0,k,0);
+  return k;
+}
+// @end
+
+static int CompressRows(const Row src,int n,int m,Row triples,Row start) {
+  int t=0;
+  for (int i=1;i<=n;++i) {
+    start[i]=t;
+    for (int j=1;j<=m;++j) {
+      int x=src[(i-1)*m+j-1];
+      if (x < -999 || x > 999) return -1;
+      if (!x) continue;
+      triples[3*t]=i; triples[3*t+1]=j; triples[3*t+2]=x;
+      ++t;
+    }
+  }
+  start[n+1]=t;
+  return t;
+}
+
 int run(int id, int n, int m, int mode) {
+  if (id>=39 && id<=42) return PointerLesson(id,n,m,mode);
+  if (id>=43 && id<=45) {
+    if (n<0 || n>64 || m<0 || m>(id==43?65:64) || mode<0 || mode>64) return -1;
+    if (id==43) return SubString(r[0],n,m,mode,r[3]);
+    if (id==44) return Concat(r[0],n,r[1],m,r[3]);
+    return Replace(r[0],n,r[1],m,r[2],mode,r[3]);
+  }
+  if (id==46 || id==47) {
+    if (n<1 || n>8 || m<1 || m>8 || mode<1 || mode>8) return -1;
+    int na=CompressRows(r[0],n,m,r[2],r[5]);
+    int nb=CompressRows(r[1],id==46?n:m,mode,r[3],r[6]);
+    if (na<0 || nb<0 || (id==46 && m!=mode)) return -1;
+    if (id==46) return SparseAdd(r[2],na,r[3],nb,r[4]);
+    return SparseMultiply(r[2],r[5],r[3],r[6],n,mode,r[4],r[7]);
+  }
+
   if (id>=34 && id<=38) {
     if (n<1 || n>12 || mode<0 || mode>1) return -1;
     if (id==34) {
@@ -2830,7 +3128,85 @@ static void checkGraphStorage(void) {
   clearRows();
 }
 
+static void checkPointerLessons(void) {
+  clearRows();
+  for (int n=0;n<=16;++n) {
+    for (int i=0;i<n;++i) r[0][i]=i/3-2;
+    assert(run(39,n,0,0)==n);
+    for (int i=0;i<n;++i) assert(r[6][i]==n-i);
+    assert(run(41,n,0,0)==(n+1)/2);
+    assert(run(41,n,0,1)==(n?n/2+1:0));
+    for (int entry=0;entry<=n;++entry) assert(run(42,n,entry,0)==entry);
+    assert(run(42,n,n+1,0)==-1);
+    for (int m=0;m<=16;++m) {
+      for (int j=0;j<m;++j) r[1][j]=j/2-3;
+      assert(run(40,n,m,0)==n+m);
+      int i=0,j=0;
+      for (int k=0;k<n+m;++k) {
+        if (j==m || (i<n && r[0][i]<=r[1][j])) {++i; assert(r[6][k]==i);}
+        else {++j; assert(r[6][k]==n+j);}
+      }
+    }
+  }
+  r[0][0]=2; r[0][1]=1;
+  assert(run(40,2,0,0)==-1);
+}
+
+static void checkStrings(void) {
+  clearRows();
+  for (int n=0;n<=64;++n) {
+    for (int i=1;i<=n;++i) r[0][i]=0x1f300+i;
+    for (int pos=1;pos<=n+1;++pos) {
+      int len=n-pos+1;
+      assert(run(43,n,pos,len)==len);
+      for (int i=1;i<=len;++i) assert(r[3][i]==r[0][pos+i-1]);
+      assert(run(43,n,pos,len+1)==-1);
+    }
+    assert(run(44,n,n,0)==2*n);
+    for (int i=1;i<=n;++i) assert(r[3][i]==r[0][i] && r[3][n+i]==r[1][i]);
+  }
+  for (int i=1;i<=64;++i) r[0][i]=r[1][i]='a';
+  r[2][1]='a'; r[2][2]='b';
+  assert(run(45,5,2,2)==5);
+  for (int i=1;i<=5;++i) assert(r[3][i]==(i%2?'a':'b'));
+  assert(run(45,5,2,0)==1 && r[3][1]=='a');
+  assert(run(45,64,1,4)==-1 && run(45,3,0,2)==-1);
+  assert(run(45,0,1,2)==0);
+}
+
+static void checkSparseOps(void) {
+  unsigned seed=31;
+  for (int n=1;n<=8;++n) for (int m=1;m<=8;++m)
+    for (int w=1;w<=8;++w) for (int id=46;id<=47;++id) {
+      clearRows();
+      for (int t=0;t<2;++t) for (int i=0;i<64;++i) {
+        seed=seed*1664525u+1013904223u;
+        r[t][i]=(seed>>29)<4?0:(int)(seed>>16)%9-4;
+      }
+      int cols=id==46?m:w, k=0, len=run(id,n,m,cols);
+      for (int i=0;i<n;++i) for (int j=0;j<cols;++j) {
+        int x=0;
+        if (id==46) x=r[0][i*m+j]+r[1][i*m+j];
+        else for (int p=0;p<m;++p) x+=r[0][i*m+p]*r[1][p*cols+j];
+        if (!x) continue;
+        assert(k<len && r[4][3*k]==i+1 && r[4][3*k+1]==j+1 && r[4][3*k+2]==x);
+        ++k;
+      }
+      assert(k==len);
+    }
+  clearRows();
+  assert(run(46,8,8,8)==0 && run(47,8,8,8)==0);
+  for (int i=0;i<64;++i) {r[0][i]=999; r[1][i]=-999;}
+  assert(run(46,8,8,8)==0 && run(47,8,8,8)==64);
+  assert(r[4][191]==-7984008);
+  clearRows();
+  puts("OK: list pointers, strings, sparse addition and multiplication");
+}
+
 int main(void) {
+  checkPointerLessons();
+  checkStrings();
+  checkSparseOps();
   checkAnalysis();
   checkGraphStorage();
   checkTreeLessons();

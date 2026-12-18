@@ -22,6 +22,7 @@
 - [静态链表](https://2021hunter.github.io/algorithm-lab/#cursorList) 同时查看数据链和备用链，观察游标如何分配与回收。
 - [共享栈](https://2021hunter.github.io/algorithm-lab/#sharedStack) 左栈向右、右栈向左增长，共用一块数组。观察栈满时一个栈出栈，另一个栈复用刚释放的空位。
 - [单链表操作](https://2021hunter.github.io/algorithm-lab/#linkedList) 按位插删、按值查找、按位取值和反转，观察指针如何改接。
+- 链表进阶提供[原地逆置](https://2021hunter.github.io/algorithm-lab/#reverseList)、[有序合并](https://2021hunter.github.io/algorithm-lab/#mergeLists)、[查找中点](https://2021hunter.github.io/algorithm-lab/#listMiddle)和[判环与入口](https://2021hunter.github.io/algorithm-lab/#listCycle)。观察快慢指针相遇后如何找到入口。
 - [循环队列](https://2021hunter.github.io/algorithm-lab/#queue) 可修改数组长度，演示入队、出队、读队头、判空、判满和回绕。
 - [后缀表达式求值](https://2021hunter.github.io/algorithm-lab/#evaluate) 输入 `12 3 4 + * 5 -`，观察两个操作数如何出栈，最后得到 79。
 
@@ -32,6 +33,7 @@
 
 - [二维数组](https://2021hunter.github.io/algorithm-lab/#array2D) 切换行优先、列优先，输入首地址和元素字节数，点击任意元素查看地址推导。
 - [对称矩阵](https://2021hunter.github.io/algorithm-lab/#symmetric)、[三角矩阵](https://2021hunter.github.io/algorithm-lab/#triangle)、[三对角矩阵](https://2021hunter.github.io/algorithm-lab/#tridiagonal) 联动显示矩阵、压缩数组及下标公式。
+- [稀疏矩阵加法](https://2021hunter.github.io/algorithm-lab/#sparseAdd)按坐标归并三元组，[稀疏矩阵乘法](https://2021hunter.github.io/algorithm-lab/#sparseMul)利用行起点按列累加。用分号分行，逗号分列。
 - 用同一份稀疏矩阵对照[三元组](https://2021hunter.github.io/algorithm-lab/#triples)和[十字链表](https://2021hunter.github.io/algorithm-lab/#crossList)，在[快速转置](https://2021hunter.github.io/algorithm-lab/#fastTranspose)中逐列核对计数、起点与写入位置。
 
 ## 树、集合、串匹配与有向图
@@ -42,6 +44,7 @@
 - [线索二叉树](https://2021hunter.github.io/algorithm-lab/#threaded) 选择前序、中序或后序，观察线索建立，再沿线遍历。
 - [并查集](https://2021hunter.github.io/algorithm-lab/#unionFind) 对比朴素合并、按大小合并与路径压缩，逐步检查双亲数组。
 - [哈夫曼树与编码](https://2021hunter.github.io/algorithm-lab/#huffman) 每轮合并两棵树，累计 WPL，逐个字符编码再解码。
+- 串的基本操作包括[截取子串](https://2021hunter.github.io/algorithm-lab/#substring)、[连接](https://2021hunter.github.io/algorithm-lab/#concat)和[替换](https://2021hunter.github.io/algorithm-lab/#replace)。用 `aaaaa` 查找 `aa` 并替换为 `X`，观察为什么得到 `XXa`。
 - [串的模式匹配](https://2021hunter.github.io/algorithm-lab/#kmp) 比较 BF、KMP 和改进 KMP，逐项计算 next 和 nextval。
 - [拓扑排序](https://2021hunter.github.io/algorithm-lab/#topo) 在同一张图上比较入度法、DFS、逆拓扑，观察多个起点与有环输入。
 - [关键路径](https://2021hunter.github.io/algorithm-lab/#critical) 正向计算 ve，逆向计算 vl，核对每项活动的余量与多条关键路径。
