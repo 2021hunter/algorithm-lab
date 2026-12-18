@@ -9,7 +9,7 @@
 | 编辑器、记录、变量、代码展示或下载 | [代码与交互](implementation.md)、[界面与布局](interface.md) | 回放定位、切换语言、放大、复制和下载 |
 | 外部排序、线索二叉树、并查集、哈夫曼树、线性结构、数组与矩阵、串匹配、拓扑排序、关键路径 | [演示规范与样例](practice.md) | 冻结与解冻、败者树、最佳归并树、多趟归并、线索、双亲数组、顺序表扩容、链表指针与游标、地址推导、压缩存储、快速转置、链栈与链式队列、双端队列、出栈序列判断、队列回绕、共享栈空间复用、后缀求值、括号配对、运算符出栈、预处理、时间表、环、多个合法结果、双语代码与回放 |
 | 分页挑战 | [代码与交互](implementation.md)、[界面与布局](interface.md) | 预装状态、自动命中、策略、撤销和结算 |
-| 查找算法 | [查找算法](search.md)、[界面与布局](interface.md) | 哨兵、分块索引、折半区间、搜索路径、四类旋转和双语高亮 |
+| 查找算法 | [查找算法](search.md)、[界面与布局](interface.md) | 哨兵、分块索引、折半判定树、搜索树删除与再平衡、五种查找的 ASL |
 | 二叉树遍历、三序互推与森林 | [树与遍历](tree.md)、[界面与布局](interface.md) | 递归和非递归遍历、森林与二叉树互转、辅助栈与队列状态、随机出题、两种方向的推导回放与错误输入 |
 | 树的存储 | [树的存储](storage.md)、[界面与布局](interface.md) | 多叉树输入、双亲下标、孩子链和右兄弟指针 |
 | 散列表 | [散列表与 ASL](hash.md)、[界面与布局](interface.md) | 地址计算、开放定址、拉链、失败样本与平均查找长度 |
@@ -34,7 +34,9 @@
 | [折半插入预览](../binary-insertion-preview.png) / [希尔排序预览](../shell-sort-preview.png) | 查找区间、中点、增量序列和同组下标 |
 | [sort-algorithms.c](../sort-algorithms.c) / [sort-algorithms.cpp](../sort-algorithms.cpp) | 全部排序的独立示例程序，含两个冒泡方向 |
 | [tree-graph-algorithms.cpp](../tree-graph-algorithms.cpp) / [scripts/build_cpp_views.py](../scripts/build_cpp_views.py) | 树和图的 C++17 核心函数、原生测试及代码视图生成 |
-| [C11](../search.c) / [C++17](../search.cpp) / [构建](../scripts/build_search.py) | 五种查找、搜索树插入与平衡调整、离线模块和对照测试 |
+| [C11](../search.c) / [C++17](../search.cpp) / [构建](../scripts/build_search.py) | 五种查找及 ASL、判定树、搜索树插入和删除、离线模块和对照测试 |
+| [判定树](../decision-preview.png) / [ASL 明细](../search-asl-preview.png) | 折半查找的失败路径、间隙与平均比较次数 |
+| [BST 删除](../bst-delete-preview.png) / [AVL 删除](../avl-delete-preview.png) | 中序后继和删除后的连续失衡 |
 | [分块查找预览](../search-preview.png) / [AVL 预览](../avl-preview.png) | 索引定位与旋转前的失衡状态 |
 | [tree-algorithms.c](../tree-algorithms.c) | 二叉树四种遍历的独立示例程序 |
 | [tree-storage.c](../tree-storage.c) / [scripts/build_storage.py](../scripts/build_storage.py) | 三种存储结构、原生测试及离线模块生成 |

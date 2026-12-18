@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-NAMES = ("linear", "block", "binary", "bst", "avl", "lookup")
+NAMES = ("linear", "block", "binary", "bst", "avl", "lookup", "decision", "erase", "restore")
 
 
 def cpp_source(source):
@@ -18,7 +18,7 @@ def cpp_source(source):
     text = text.replace("#define TRACE(...) ((void)0)\n", "").replace("NULL", "nullptr")
     text = text.replace("Node **T", "Node *&T").replace("if (!*T)", "if (!T)")
     text = text.replace("= *T", "= T").replace("  *T =", "  T =")
-    text = re.sub(r"(Insert|RotateLeft|RotateRight)\(&", r"\1(", text)
+    text = re.sub(r"(Insert|RotateLeft|RotateRight|DeleteMin|Delete|Restore)\(&", r"\1(", text)
     return "// 由 scripts/build_search.py 从 search.c 生成。\n" + text.rstrip() + "\n"
 
 
@@ -38,7 +38,8 @@ def search_views():
                 core.append(lines[i])
                 continue
             tag = event[1]
-            after = {"SENTINEL", "INSERT", "LEFT", "RIGHT", "RANGE", "LOWER", "UPPER", "BALANCE"}
+            after = {"SENTINEL", "INSERT", "LEFT", "RIGHT", "RANGE", "LOWER", "UPPER", "BALANCE",
+                     "GAP", "SPLIT", "RECHECK", "REPLACE", "UNLINK"}
             line = len(core) + (tag not in after)
             if tag in ("INDEX", "SCAN") and tag in [e[0] for e in events.values()]:
                 line = next(e[1] for e in events.values() if e[0] == tag)
@@ -50,6 +51,16 @@ def search_views():
             if not core[line - 1].strip() or not paired.splitlines()[line - 1].strip():
                 raise ValueError(tag)
         views[name] = dict(code="\n".join(core), cpp=paired, events=events)
+    # 删除时显示平衡修复和旋转，不带入插入函数。
+    base, restore = views["avl"], views["restore"]
+    for lang in ("code", "cpp"):
+        prefix = base[lang].split("void AVL_Insert")[0]
+        restore[lang] = prefix + restore[lang]
+    for event in restore["events"].values():
+        event[1] += prefix.count("\n")
+    for loc, event in base["events"].items():
+        if event[0] in ("LEFT", "RIGHT"):
+            restore["events"][loc] = event
     return views
 
 
@@ -65,6 +76,7 @@ if __name__ == "__main__":
                        cwd=ROOT, check=True)
         subprocess.run([args.linker, "--no-entry", "--allow-undefined", "--strip-all",
                         "--export=values", "--export=indexTable", "--export=arrange",
+                        "--export=deletions", "--export=samples", "--export=sampleCount",
                         "--export=run", obj, "-o", str(wasm)], check=True)
         binary = base64.b64encode(wasm.read_bytes()).decode()
     (ROOT / "search.cpp").write_text(cpp_source((ROOT / "search.c").read_text()))

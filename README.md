@@ -70,7 +70,7 @@
 
 [顺序查找](https://2021hunter.github.io/algorithm-lab/#linear) · [分块查找](https://2021hunter.github.io/algorithm-lab/#block) · [折半查找](https://2021hunter.github.io/algorithm-lab/#binary) · [二叉搜索树](https://2021hunter.github.io/algorithm-lab/#bst) · [平衡二叉树](https://2021hunter.github.io/algorithm-lab/#avl) · [红黑树](https://2021hunter.github.io/algorithm-lab/#rbtree) · [B 树](https://2021hunter.github.io/algorithm-lab/#btree) · [B+ 树](https://2021hunter.github.io/algorithm-lab/#bplus) · [散列表](https://2021hunter.github.io/algorithm-lab/#hash)
 
-自定义序列和目标，观察哨兵、分块索引、折半区间与树上的查找路径。二叉搜索树与 AVL 树共用输入，点击「建树过程」可逐步回看插入与 AVL 旋转。详见[查找算法](docs/search.md)、[C 源码](search.c)与 [C++ 源码](search.cpp)。
+自定义序列和目标，观察哨兵、分块索引、折半区间与树上的查找路径。点击「构造判定树」查看折半中点和失败间隙。二叉搜索树与 AVL 树共用输入和删除记录。试试 AVL 的「删除示例」，观察删除 9 后的连续失衡与三次旋转。点击「计算明细」对照各关键字和失败区间的平均查找长度（ASL）。详见[查找算法](docs/search.md)、[C 源码](search.c)与 [C++ 源码](search.cpp)。
 
 ![分块查找的索引和块内比较](search-preview.png)
 

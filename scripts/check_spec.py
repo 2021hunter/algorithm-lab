@@ -343,7 +343,9 @@ def check_search(page, markup):
     for control in ("linearLink", "blockLink", "binaryLink", "bstLink", "avlLink",
                     "searchValues", "searchKey", "searchApply", "searchAmount", "searchSize",
                     "searchRandom", "searchArrange", "searchCells", "searchSvg",
-                    "searchBuild", "searchLookup", "searchSummary"):
+                    "searchBuild", "searchLookup", "searchSummary", "searchDeletion", "searchDelete",
+                    "searchDeleteSample", "undoDelete", "clearDelete", "decisionTree", "aslDetail",
+                    "aslHit", "aslMiss"):
         require(markup.ids.count(control) == 1, f"missing or duplicate #{control}")
     binary = re.search(r'^const searchBinary="([A-Za-z0-9+/=]+)";$', page, re.M)
     require(binary and base64.b64decode(binary[1], validate=True).startswith(b"\0asm\1\0\0\0"),
@@ -356,7 +358,10 @@ def check_search(page, markup):
                     RANGE="low = 1", MID="A[mid] ==", FOUND="return mid", LOWER="high = mid",
                     UPPER="low = mid", EMPTY="return 0", INSERT="NewNode", BUILD="key <",
                     DUP="return;", LEFT="T = q", RIGHT="T = q", BALANCE="bf = Height",
-                    VISIT="key == T->key", MATCH="return T", ABSENT="return ")
+                    GAP="gapOf[high]", SPLIT="parentOf[mid]", RECHECK="bf = Height",
+                    NEXTKEY="if (p->left)", SUCCESSOR="target->key =", REPLACE="T = p->right",
+                    LOCATE="key <", TWO="DeleteMin(", CHILD="T = p->left", UNLINK="T = p->left",
+                    NOTFOUND="return 0", VISIT="key == T->key", MATCH="return T", ABSENT="return ")
     seen = set()
     for name, view in views.items():
         for lang in ("code", "cpp"):
@@ -366,7 +371,7 @@ def check_search(page, markup):
                 seen.add(tag)
                 require(expected[tag] in code.splitlines()[line-1], f"{name} {lang} {tag}")
     require(seen == set(expected), "incomplete search events")
-    print("OK: five search algorithms, offline WebAssembly and six paired code views")
+    print("OK: five search algorithms, offline WebAssembly and nine paired code views")
 
 
 def check_path_views(page, markup):
