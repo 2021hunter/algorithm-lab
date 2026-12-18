@@ -9,10 +9,10 @@ function section(begin,end){
   assert(from>=0 && to>from,begin);
   return page.slice(from,to);
 }
-const {algorithms,taggedTrace,trace,sortPresets,sequenceText,textbookSequence,maxHeapSample}=runInNewContext([
+const {algorithms,taggedTrace,trace,sortPresets,sequenceText,textbookSequence,maxHeapSample,countingSample}=runInNewContext([
   section('const algorithms={','const $ = id =>'),
   section('function taggedTrace(','function buildComparison('),
-  '({algorithms,taggedTrace,trace,sortPresets,sequenceText,textbookSequence,maxHeapSample})'
+  '({algorithms,taggedTrace,trace,sortPresets,sequenceText,textbookSequence,maxHeapSample,countingSample})'
 ].join('\n'),{atob});
 
 // Use the same preset objects as the selector. Ordinary arrays keep halving dk.
@@ -137,6 +137,37 @@ for(const lang of ['c','cpp']){
   assert(heap.code.includes('53, 17, 78, 9, 45, 65, 87, 32'));
 }
 console.log('OK: selection and heap defaults, per-round comparisons, padded labels and numeric exports');
+
+const {mergeSort:merge,radixSort:radix}=sortPresets;
+assert.deepEqual(Array.from(merge,sequenceText),[
+  '49, 38, 65, 97, 76, 13, 27','1, 2, 6, 4, 5, 3, 8, 7',
+  '25, 50, 15, 35, 80, 85, 20, 40, 36, 70','03, 87, 512, 61, 908, 170, 897, 275, 653, 462'
+]);
+assert.deepEqual(Array.from(radix,sequenceText),[
+  '278, 109, 063, 930, 589, 184, 505, 269, 008, 083',
+  '05, 46, 13, 55, 94, 17, 42','110, 119, 007, 911, 114, 120, 122',
+  '93, 946, 372, 9, 146, 151, 301, 485, 236, 327, 43, 892','12, 2, 16, 30, 28, 10, 16, 20, 6, 18'
+]);
+assert.equal(sequenceText(countingSample),'2, 4, 3, 0, 2, 3');
+for(const lang of ['c','cpp']){
+  for(const [id,sets] of Object.entries({mergeSort:merge,radixSort:radix,radixMSD:radix,countingSort:[countingSample]})){
+    for(const xs of sets){
+      const {steps,code}=trace(id,xs,lang);
+      assert.deepEqual([...steps.at(-1).values],[...xs].sort((a,b)=>a-b));
+      assert(code.replace(/\s+/g,' ').includes(xs.join(', ')));
+      if(xs===radix[0]){
+        assert(steps[9].label.startsWith('008 →'));
+        assert.deepEqual([...steps.at(-1).dist.out],[8,2,9,1,5,7,0,6,4,3]);
+      }
+      if(xs===merge[3])assert(steps.some(s=>s.label==='A[0] ← 03'));
+      if(id==='countingSort'){
+        assert.deepEqual([...steps[6].dist.counts],[1,0,2,2,1]);
+        assert.deepEqual([...steps.at(-1).dist.out],[3,0,4,2,5,1]);
+      }
+    }
+  }
+}
+console.log('OK: merge, radix and counting examples, leading zeros and decimal exports');
 
 let count=0,frames=0,seed=97;
 for(const [id,meta] of Object.entries(algorithms)){

@@ -611,6 +611,9 @@ def check_native(engines):
             textbook = [49, 38, 65, 97, 76, 13, 27, 49]
             examples = dict.fromkeys(("BubbleSort", "BubbleSortRightToLeft", "QuickSort",
                                       "SelectSort", "SelectSortMax", "InsertSort", "BinaryInsertSort"), textbook)
+            examples["MergeSort"] = textbook[:-1]
+            examples["RadixSort"] = examples["RadixSortMSD"] = [278, 109, 63, 930, 589, 184, 505, 269, 8, 83]
+            examples["CountingSort"] = [2, 4, 3, 0, 2, 3]
             examples["ShellSort"] = textbook + [55, 4]
             examples["HeapSort"] = [53, 17, 78, 9, 45, 65, 87, 32]
             for row in rows:

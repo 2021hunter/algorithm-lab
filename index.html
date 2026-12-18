@@ -511,6 +511,9 @@ select+svg{transition:transform .16s ease,color .16s ease}
  #presetLabel{display:none}
  #presetBox{width:36px;padding:0}
  #presetBox:not([hidden])+#values{padding-left:2px;font-size:clamp(11px,3.35cqi,14px);word-spacing:-.18em}
+ :is(#sortLab.merge,#sortLab.distribution) #presetBox:not([hidden])+#values:not(:focus){
+  font-size:clamp(11px,3cqi,14px);word-spacing:-.51em;letter-spacing:-.32px
+ }
 }
 @media(max-width:750px){
  :is(#speed,#treeSpeed){width:73px;padding:0 22px 0 9px;font-size:12px}
@@ -3311,13 +3314,34 @@ const shellPresets=[
  [8,3,9,11,2,1,4,7,5,10,6],
  [50,26,38,80,70,90,8,30,40,20]
 ];
+const mergePresets=[
+ [49,38,65,97,76,13,27],
+ [1,2,6,4,5,3,8,7],
+ [25,50,15,35,80,85,20,40,36,70],
+ [3,87,512,61,908,170,897,275,653,462]
+];
+const radixPresets=[
+ [278,109,63,930,589,184,505,269,8,83],
+ [5,46,13,55,94,17,42],
+ [110,119,7,911,114,120,122],
+ [93,946,372,9,146,151,301,485,236,327,43,892],
+ [12,2,16,30,28,10,16,20,6,18]
+];
+const countingSample=[2,4,3,0,2,3];
 const sortPresets={
+ mergeSort:mergePresets,radixSort:radixPresets,
  bubbleSort:bubblePresets,quickSort:quickPresets,
  insertionSort:insertionPresets,binaryInsertionSort:insertionPresets,shellSort:shellPresets
 };
 // 教材示例的前导零只用于展示，运算与 C/C++ 导出始终使用数值。
-const displayKey=(items,value)=>(items===shellPresets[0]||items===maxHeapSample)
- ?String(value).padStart(2,'0'):value;
+const sampleWidths=new Map([
+ [shellPresets[0],2],[maxHeapSample,2],[mergePresets[3],2],
+ [radixPresets[0],3],[radixPresets[1],2],[radixPresets[2],3]
+]);
+function displayKey(items,value){
+ const width=sampleWidths.get(items);
+ return width?String(value).padStart(width,'0'):value;
+}
 const sequenceText=items=>items.map(v=>displayKey(items,v)).join(', ');
 // 由 Partition 的入场和枢轴归位事件还原调用关系。数组快照只在分支变化时复制。
 function attachQuickTree(steps,rounds){
@@ -3426,7 +3450,8 @@ function trace(id,input,language){
     const bins=dist.bins.slice(),value=vars['B[i]'];
     bins[d]=[...bins[d],i];
     dist={...dist,bins,reads:dist.reads+1};
-    record('分配',value+' → 桶 '+d,(dist.base<0?'平移后的键 '+(value-dist.base):'数值 '+value)+' 的'+dist.unit+'为 '+d+'，放入队尾，保持同桶顺序。');
+    const shown=displayKey(input,value);
+    record('分配',shown+' → 桶 '+d,(dist.base<0?'平移后的键 '+(value-dist.base):'数值 '+shown)+' 的'+dist.unit+'为 '+d+'，放入队尾，保持同桶顺序。');
     break;
    }
    case 'msWrite':case 'collect':{
@@ -3438,7 +3463,7 @@ function trace(id,input,language){
      if(place===1||single)settled.add(k-1);
      why=place===1?'已处理到个位，该元素就位。':single?'桶内只有一个元素，已就位。':'同桶元素的高位相同，稍后继续比较低位。';
     }
-    record('写入','A['+(k-1)+'] ← '+vars['B[p]'],'从 '+d+' 号桶按入桶顺序写回。'+why);
+    record('写入','A['+(k-1)+'] ← '+displayKey(input,vars['B[p]']),'从 '+d+' 号桶按入桶顺序写回。'+why);
     break;
    }
    case 'msBucket':{
@@ -3763,19 +3788,16 @@ const pickedMax={bubbleSort:location.hash!=='#bubbleBack',selectionSort:location
 const sortAliases={radixMSD:'radixSort',minHeapSort:'heapSort',bubbleBack:'bubbleSort',selectionMax:'selectionSort'};
 const initialSort=location.hash.slice(1);
 let algo=Object.hasOwn(sortAliases,initialSort)?sortAliases[initialSort]:Object.hasOwn(algorithms,initialSort)?initialSort:'bubbleSort',input=[42,18,67,35,82,54,26,73,48,91,31,60],steps=[],rounds=[],recordRows=[],code='',coreLines=[],pos=0;
-const distSamples={
- radixSort:[329,457,657,839,436,720,355,12,87,503,46,241],
- countingSort:[4,2,2,8,3,3,1,5,0,4,7,2]
-};
-const isDistribution=id=>Object.hasOwn(distSamples,id);
+const isDistribution=id=>id==='radixSort'||id==='countingSort';
 const regularSample=input;
-// 两种插入排序共享选择，希尔排序单独记忆。自定义数组仍可跨算法使用。
+// 按示例列表保存选择。两种插入排序共享列表，基数排序切换方向时也保留当前序列。
 const chosenPresets=new Map();
 function sampleFor(id){
  if(id==='selectionSort')return textbookSequence;
+ if(id==='countingSort')return countingSample;
  if(id==='heapSort'&&!heapMin)return maxHeapSample;
  const presets=sortPresets[id];
- return presets?presets[chosenPresets.get(presets)??0]:distSamples[id]??regularSample;
+ return presets?presets[chosenPresets.get(presets)??0]:regularSample;
 }
 let userSequence=null;
 input=sampleFor(algo);
@@ -4246,7 +4268,7 @@ function drawMerge(s,snap,old){
    else if(side&&compare&&p===read)mark='compare';
    else if(side&&p<read)mark='used';
    if(cell.className!==mark)cell.className=mark;
-   const value=vacant?'·':String(values[p]);
+   const value=vacant?'·':String(displayKey(input,values[p]));
    if(cell.textContent!==value)cell.textContent=value;
    const title=(side?'B':'A')+'['+p+']'+(vacant?' 待写入':' = '+value);
    if(cell.title!==title)cell.title=title;
@@ -4358,7 +4380,8 @@ function drawDistribution(s){
  }
  function item(original,index,kind,source){
   const empty=original===null,inRange=index>=lo&&index<hi;
-  const text=empty?'·':source&&inRange&&!summary&&!shifted&&!done?radixDigits(input[original],place):input[original];
+  const shown=empty?'·':displayKey(input,input[original]);
+  const text=!empty&&source&&inRange&&!summary&&!shifted&&!done?radixDigits(shown,place):shown;
   const hint=empty?'等待写入':'原下标 '+original+(shifted?'，键 '+(input[original]-base):'');
   let scope=partial&&inRange?' inRange':'';
   if(msd){
@@ -4384,7 +4407,7 @@ function drawDistribution(s){
   const entries=queue.map(x=>{
    const original=order[x],hit=active&&x===read;
    const kind=hit?'written':out.includes(original)?'past':'';
-   return '<b class="'+kind+'" title="原下标 '+original+'">'+input[original]+'</b>';
+   return '<b class="'+kind+'" title="原下标 '+original+'">'+displayKey(input,input[original])+'</b>';
   }).join('');
   return '<div class="distBucket '+(active?(collecting?'taking':'active'):'')+'"><strong>'+bucket+'</strong>'+entries+'</div>';
  }).join(''),'.written');
@@ -4492,7 +4515,7 @@ function go(index,instant=false){
  $('roundLabel').textContent=`第 ${s.round} / ${rounds.length} 轮`;
  $('seek').value=pos+1;$('seek').style.setProperty('--at',(pos/(steps.length-1)*100)+'%');
  $('progress').innerHTML=`<b>${pos+1}</b> / ${steps.length} 步`;
- $('watch').innerHTML=Object.entries(s.vars).map(([key,val])=>'<span>'+esc(key)+' = <b>'+esc(key.startsWith('A[')?displayKey(input,val):val)+'</b></span>').join('');
+ $('watch').innerHTML=Object.entries(s.vars).map(([key,val])=>'<span>'+esc(key)+' = <b>'+esc(/^[AB]\[/.test(key)?displayKey(input,val):val)+'</b></span>').join('');
  fitPanels();
  const records=$('records'),source=$('source');
  const prev=records.querySelector('.selected');

@@ -319,7 +319,7 @@ int main() {
   std::cout << std::setprecision(15);
   {
     std::cout << "RadixSort  ";
-    int A[] = {42, 18, 67, 35, 82, 54, 26, 73, 48, 91, 31, 60};
+    int A[] = {278, 109, 63, 930, 589, 184, 505, 269, 8, 83};
     const int n = (int)(sizeof A / sizeof A[0]);
     RadixSort(A, n);
     for (int i = 0; i < n; ++i)
@@ -328,7 +328,7 @@ int main() {
   }
   {
     std::cout << "RadixSortMSD  ";
-    int A[] = {42, 18, 67, 35, 82, 54, 26, 73, 48, 91, 31, 60};
+    int A[] = {278, 109, 63, 930, 589, 184, 505, 269, 8, 83};
     const int n = (int)(sizeof A / sizeof A[0]);
     RadixSortMSD(A, n);
     for (int i = 0; i < n; ++i)
@@ -337,7 +337,7 @@ int main() {
   }
   {
     std::cout << "CountingSort  ";
-    int A[] = {42, 18, 67, 35, 82, 54, 26, 73, 48, 91, 31, 60};
+    int A[] = {2, 4, 3, 0, 2, 3};
     const int n = (int)(sizeof A / sizeof A[0]);
     CountingSort(A, n);
     for (int i = 0; i < n; ++i)
@@ -418,7 +418,7 @@ int main() {
   }
   {
     std::cout << "MergeSort  ";
-    ElemType A[] = {42, 18, 67, 35, 82, 54, 26, 73, 48, 91, 31, 60};
+    ElemType A[] = {49, 38, 65, 97, 76, 13, 27};
     const int n = (int)(sizeof A / sizeof A[0]);
     ElemType B[sizeof A / sizeof A[0]];
     MergeSort(A, B, 0, n - 1);
