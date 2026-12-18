@@ -350,7 +350,7 @@ int main(void) {
   }
   {
     printf("BubbleSort  ");
-    ElemType A[] = {42, 18, 67, 35, 82, 54, 26, 73, 48, 91, 31, 60};
+    ElemType A[] = {49, 38, 65, 97, 76, 13, 27, 49};
     const int n = (int)(sizeof A / sizeof A[0]);
     BubbleSort(A, n);
     for (int i = 0; i < n; ++i)
@@ -359,7 +359,7 @@ int main(void) {
   }
   {
     printf("BubbleSortRightToLeft  ");
-    ElemType A[] = {42, 18, 67, 35, 82, 54, 26, 73, 48, 91, 31, 60};
+    ElemType A[] = {49, 38, 65, 97, 76, 13, 27, 49};
     const int n = (int)(sizeof A / sizeof A[0]);
     BubbleSortRightToLeft(A, n);
     for (int i = 0; i < n; ++i)
@@ -368,7 +368,7 @@ int main(void) {
   }
   {
     printf("QuickSort  ");
-    ElemType A[] = {42, 18, 67, 35, 82, 54, 26, 73, 48, 91, 31, 60};
+    ElemType A[] = {49, 38, 65, 97, 76, 13, 27, 49};
     const int n = (int)(sizeof A / sizeof A[0]);
     QuickSort(A, 0, n - 1);
     for (int i = 0; i < n; ++i)

@@ -215,7 +215,7 @@ def check_page():
     groups = ("algoNav", "externalNav", "searchNav", "treeNav", "stackNav", "matrixNav", "stringNav", "examNav")
     require(markup.nav_groups == dict.fromkeys(groups, "true"), "check sidebar disclosure controls")
     for control in (*groups, "sharedStackSide", "linearTools", "linearValue", "linearIndex", "linearButtons", "pickModes", "pickMax", "pickMin", "candidateLegend", "insertionSentinel", "sentinelValue",
-                    "insertionGuide", "insertionRanges", "adjustedBounds", "pendingBounds", "editor", "plot", "narration", "play", "prev", "next",
+                    "quickPanel", "quickDiagram", "quickStatus", "insertionGuide", "insertionRanges", "adjustedBounds", "pendingBounds", "editor", "plot", "narration", "play", "prev", "next",
                     "radixModes", "radixLSD", "radixMSD", "distInLabel", "distAuxLabel", "distOutLabel", "externalDownload", "mergeFan", "distPanel", "distMeta", "distIn", "distAux", "distOut", "cmpLabel",
                     "mergeTree", "mergeMeta", "mergePhase", "mergeBounds", "mergeRead",
                     "records", "source", "watch", "copy", "download", "gamePage", "slots"):
@@ -608,8 +608,10 @@ def check_native(engines):
             check_sort_cases(folder, lang, engines[lang], run)
             rows = run(ROOT / f"sort-algorithms.{lang}")
             require(len(rows) == len(VARIANTS), f"{lang} bundle output")
-            insert = [49, 38, 65, 97, 76, 13, 27, 49]
-            examples = {"InsertSort": insert, "BinaryInsertSort": insert, "ShellSort": insert + [55, 4]}
+            textbook = [49, 38, 65, 97, 76, 13, 27, 49]
+            examples = dict.fromkeys(("BubbleSort", "BubbleSortRightToLeft", "QuickSort",
+                                      "InsertSort", "BinaryInsertSort"), textbook)
+            examples["ShellSort"] = textbook + [55, 4]
             for row in rows:
                 name, *values = row.split()
                 expected = sorted(examples.get(name, SAMPLE), reverse=name == "MinHeapSort")
