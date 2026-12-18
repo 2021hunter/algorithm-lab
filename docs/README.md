@@ -8,6 +8,7 @@
 | 新增排序、改变比较顺序或轮次 | [代码与交互](implementation.md) | 两种语言同输入逐步核对，编译导出程序 |
 | 编辑器、记录、变量、代码展示或下载 | [代码与交互](implementation.md)、[界面与布局](interface.md) | 回放定位、切换语言、放大、复制和下载 |
 | 外部排序、线索二叉树、并查集、哈夫曼树、线性结构、数组与矩阵、串操作与匹配、拓扑排序、关键路径 | [演示规范与样例](practice.md) | 冻结与解冻、败者树、最佳归并树、多趟归并、线索、双亲数组、顺序表扩容、链表指针与游标、地址推导、压缩存储、快速转置、链栈与链式队列、双端队列、出栈序列判断、队列回绕、共享栈空间复用、后缀求值、括号配对、运算符出栈、预处理、时间表、环、多个合法结果、双语代码与回放 |
+| 考研综合 | [二叉树综合](tree.md#二叉树综合)、[排序对比与复杂度速查](implementation.md#排序对比与复杂度速查) | 层序统计与结构判定、双路同步、原始编号、复杂度口径与演示入口 |
 | 分页挑战 | [代码与交互](implementation.md)、[界面与布局](interface.md) | 预装状态、自动命中、策略、撤销和结算 |
 | 查找算法 | [查找算法](search.md)、[界面与布局](interface.md) | 哨兵、分块索引、折半判定树、搜索树删除与再平衡、五种查找的 ASL |
 | 二叉树遍历、三序互推与森林 | [树与遍历](tree.md)、[界面与布局](interface.md) | 递归和非递归遍历、森林与二叉树互转、辅助栈与队列状态、随机出题、两种方向的推导回放与错误输入 |
@@ -78,6 +79,10 @@
 | [串替换](../string-replace-preview.png) | 核对本轮匹配范围与已写入的替换串 |
 | [稀疏矩阵乘法](../sparse-mul-preview.png) | 核对参与乘法的两项、累加器和输出 |
 | [快速转置](../fast-transpose-preview.png) | 核对列计数、行起点与输出三元组 |
+| [层次统计](../tree-stats-preview.png) / [相似性](../tree-similar-preview.png) | 队列边界、实际层宽和首个结构差异 |
+| [稳定性](../stability-preview.png) / [同步与性能](../sort-race-preview.png) | 重复项的原始位置和两侧累计操作次数 |
+| [复杂度速查](../complexity-preview.png) | 关键词、分组和计算条件 |
+| [scripts/check_comparison.mjs](../scripts/check_comparison.mjs) | 用 Node.js 核对内嵌排序模块的事件、编号和源码行 |
 | [侧栏分组预览](../sidebar-preview.png) | 收起排序和查找分组，展开树与图，标记当前实验所在分组 |
 | [sort-preview.png](../sort-preview.png) / [tree-preview.png](../tree-preview.png) / [rebuild-preview.png](../rebuild-preview.png) / [tree-width-preview.png](../tree-width-preview.png) / [preview.png](../preview.png) | 排序菜单、层序遍历、三序互推、大树宽度与独立分页画面的视觉对照图 |
 | [scripts/check_spec.py](../scripts/check_spec.py) | 本地检查入口和可选原生编译测试 |

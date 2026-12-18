@@ -2188,7 +2188,104 @@ static int CompressRows(const Row& src,int n,int m,Row& triples,Row& start) {
   return t;
 }
 
+// @core treeStats
+// T 从 1 开始，0 表示空。队列只保存非空结点的下标。
+int TreeStats(const Row& T, int n, Row& Q, Row& stats) {
+  int front = 0, rear = 0, height = 0, width = 0, count = 0;
+  if (n && T[1]) Q[rear++] = 1;
+  STEP(tsInit,front,rear,0,0);
+  while (front < rear) {
+    int size = rear - front;
+    ++height;
+    if (size > width) width = size;
+    STEP(tsLevel,height,width,size,count);
+    for (int k = 0; k < size; ++k) {
+      int i = Q[front++];
+      ++count;
+      STEP(tsVisit,i,front,rear,count);
+      for (int j = 2*i; j <= 2*i+1; ++j) {
+        if (j <= n && T[j]) {
+          Q[rear++] = j;
+          STEP(tsPush,j,front,rear,i);
+        }
+      }
+    }
+  }
+  stats[0] = height; stats[1] = width; stats[2] = count;
+  STEP(tsDone,height,width,count,0);
+  return count;
+}
+// @end
+
+// @core isComplete
+// 根在 T[1]，0 表示空位。
+int IsComplete(const Row& T, int n) {
+  int gap = 0;
+  STEP(tcInit,n,0,0,0);
+  for (int i = 1; i <= n; ++i) {
+    STEP(tcRead,i,gap,0,0);
+    if (!T[i]) {
+      if (!gap) gap = i;
+      STEP(tcGap,i,gap,0,0);
+    } else if (gap) {
+      STEP(tcFail,i,gap,0,0);
+      return 0;
+    }
+  }
+  STEP(tcDone,n,gap,0,0);
+  return 1;
+}
+// @end
+
+// @core commonAncestor
+// p、q 为两个已有结点的层序下标，根的下标为 1。
+int CommonAncestor(int p, int q) {
+  STEP(caInit,p,q,0,0);
+  while (p != q) {
+    STEP(caCompare,p,q,0,0);
+    if (p > q) {
+      p /= 2;
+      STEP(caLeft,p,q,0,0);
+    } else {
+      q /= 2;
+      STEP(caRight,p,q,0,0);
+    }
+  }
+  STEP(caDone,p,q,0,0);
+  return p;
+}
+// @end
+
+// @core treeSimilar
+// 两棵树用相同的层序下标，0 表示空，缺失的尾项视为空位。
+int Similar(const Row& A, int n, const Row& B, int m) {
+  int end = n > m ? n : m;
+  STEP(simInit,n,m,0,0);
+  for (int i = 1; i <= end; ++i) {
+    int x = i <= n && A[i];
+    int y = i <= m && B[i];
+    STEP(simRead,i,x,y,0);
+    if (x != y) {
+      STEP(simFail,i,x,y,0);
+      return 0;
+    }
+  }
+  STEP(simDone,end,0,0,0);
+  return 1;
+}
+// @end
+
 int run(int id, int n, int m, int mode) {
+  if (id>=48 && id<=51) {
+    if (n<0 || n>63 || m<0 || m>63) return -1;
+    if (id==48) return TreeStats(r[0],n,r[2],r[3]);
+    if (id==49) return IsComplete(r[0],n);
+    if (id==50) {
+      if (m<1 || m>n || mode<1 || mode>n || !r[0][m] || !r[0][mode]) return -1;
+      return CommonAncestor(m,mode);
+    }
+    return Similar(r[0],n,r[1],m);
+  }
   if (id>=39 && id<=42) return PointerLesson(id,n,m,mode);
   if (id>=43 && id<=45) {
     if (n<0 || n>64 || m<0 || m>(id==43?65:64) || mode<0 || mode>64) return -1;
@@ -3175,6 +3272,44 @@ static void checkStrings(void) {
   assert(run(45,0,1,2)==0);
 }
 
+static void checkTreeApps(void) {
+  clearRows();
+  assert(run(48,0,0,0)==0 && run(49,0,0,0)==1 && run(51,0,0,0)==1);
+  assert(run(50,0,0,0)==-1);
+  for (int n=1;n<=63;++n) {
+    r[0][n]=n;
+    r[1][n]=64-n;
+    assert(run(48,n,0,0)==n && run(49,n,0,0)==1);
+    assert(run(51,n,n,0)==1 && run(51,n,n-1,0)==0);
+    int h=0,w=0;
+    for (int first=1;first<=n;first*=2) {
+      int layer=n-first+1;
+      if (layer>first) layer=first;
+      if (w<layer) w=layer;
+      ++h;
+    }
+    assert(r[3][0]==h && r[3][1]==w && r[3][2]==n);
+    for (int p=1;p<=n;++p) {
+      int visited[64]={0};
+      for (int a=p;a;a/=2) visited[a]=1;
+      int b=n;
+      while (!visited[b]) b/=2;
+      assert(run(50,n,p,n)==b && run(50,n,n,p)==b);
+    }
+  }
+  r[0][32]=0;
+  assert(run(48,63,0,0)==62 && r[3][0]==6 && r[3][1]==31);
+  assert(run(49,63,0,0)==0 && run(50,63,32,1)==-1 && run(51,63,63,0)==0);
+  r[1][32]=0;
+  assert(run(51,63,63,0)==1);
+  clearRows();
+  for (int i=1;i<=63;i=i*2+1) r[0][i]=1;
+  assert(run(48,63,0,0)==6 && r[3][0]==6 && r[3][1]==1);
+  assert(run(49,63,0,0)==0 && run(50,63,7,63)==7);
+  clearRows();
+  puts("OK: tree stats, completeness, common ancestors and similarity");
+}
+
 static void checkSparseOps(void) {
   unsigned seed=31;
   for (int n=1;n<=8;++n) for (int m=1;m<=8;++m)
@@ -3208,6 +3343,7 @@ int main(void) {
   checkPointerLessons();
   checkStrings();
   checkSparseOps();
+  checkTreeApps();
   checkAnalysis();
   checkGraphStorage();
   checkTreeLessons();

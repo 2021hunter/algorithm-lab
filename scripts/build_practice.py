@@ -60,7 +60,8 @@ def views(source):
                 if tag in {"gsEnd", "bpTest", "bpEnd", "ccTest", "ccExit", "ccEnd",
                            "scTest", "scCheck", "scEnd", "cyTest", "cyFound", "cyEnd", "ctEnd"}:
                     offset = 1
-                if tag in {"rvEnd", "mgCompare", "mgRest", "mgEnd", "mdEnd",
+                if tag in {"tsDone", "tcRead", "tcFail", "tcDone", "caInit", "caCompare",
+                           "caDone", "simRead", "simFail", "simDone", "rvEnd", "mgCompare", "mgRest", "mgEnd", "mdEnd",
                            "lcEntry", "lcNone", "stDone", "stCheck", "saTest",
                            "saDone", "smTest", "smDone"}:
                     offset = 1

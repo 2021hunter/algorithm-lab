@@ -166,7 +166,8 @@ def check_page():
             "iterPre", "iterIn", "iterPost", "toBinary", "toForest",
             "adjMatrix", "adjList", "orthogonal", "multiList", "weightedMatrix", "weightedList",
             "bfsPath", "components", "scc", "cycle", "cuts",
-            "reverseList", "mergeLists", "listMiddle", "listCycle", "substring", "concat", "replace", "sparseAdd", "sparseMul"},
+            "reverseList", "mergeLists", "listMiddle", "listCycle", "substring", "concat", "replace", "sparseAdd", "sparseMul",
+            "treeStats", "isComplete", "commonAncestor", "treeSimilar"},
             "rebuild using scripts/build_practice.py")
     for key, view in views.items():
         for lang in ("code", "cpp"):
@@ -180,7 +181,8 @@ def check_page():
                 "array2D", "symmetric", "triangle", "tridiagonal", "triples", "crossList", "fastTranspose",
                 "linkedStack", "linkedQueue", "deque", "stackOrder",
                 "iterativeTree", "forest", "forestWalk", "graphStorage", "weightedStorage",
-                "bfsPath", "components", "cycle", "cuts", "listLab", "strings", "sparseOps"):
+                "bfsPath", "components", "cycle", "cuts", "listLab", "strings", "sparseOps",
+                "treeApps", "sortCompare", "complexity"):
         require(markup.ids.count(key + "Link") == 1, f"check {key} link")
     print(f"OK: practice WebAssembly header and {len(views)} paired tutorial views")
     require("function loserValue(" in page and ".extGraph path.infinity" in page
@@ -196,7 +198,7 @@ def check_page():
         require(marker in page, f"missing optimal merge animation marker {marker}")
     for marker in ("function expressionNodes(", "function drawExpression(", ".exprNode.current", "后序遍历 · 左 → 右 → 根"):
         require(marker in page, f"missing expression tree marker {marker}")
-    groups = ("algoNav", "externalNav", "searchNav", "treeNav", "stackNav", "matrixNav", "stringNav")
+    groups = ("algoNav", "externalNav", "searchNav", "treeNav", "stackNav", "matrixNav", "stringNav", "examNav")
     require(markup.nav_groups == dict.fromkeys(groups, "true"), "check sidebar disclosure controls")
     for control in (*groups, "sharedStackSide", "linearTools", "linearValue", "linearIndex", "linearButtons", "pickModes", "pickMax", "pickMin", "candidateLegend", "insertionSentinel", "sentinelValue",
                     "insertionGuide", "insertionRanges", "adjustedBounds", "pendingBounds", "editor", "plot", "narration", "play", "prev", "next",
@@ -204,7 +206,7 @@ def check_page():
                     "mergeTree", "mergeMeta", "mergePhase", "mergeBounds", "mergeRead",
                     "records", "source", "watch", "copy", "download", "gamePage", "slots"):
         require(markup.ids.count(control) == 1, f"missing or duplicate #{control}")
-    for control in ("roundSelect", "speed", "treeSpeed", "mode"):
+    for control in ("roundSelect", "speed", "treeSpeed", "mode", "compareLeft", "compareRight", "costCategory"):
         require(markup.selects.get(control), f"check accessible select #{control}")
     for token in (".col.shellGroup small", ".col.inGroup small", "querySelector('small').style.setProperty('--groupHue'"):
         require(token in page, f"check Shell sort group colors: {token}")

@@ -12,6 +12,15 @@
 
 排序、查找、线性结构、数组与矩阵、串、树与图的「参考代码」右上角都可以切换 C 和 C++。放大代码后也能切换，当前步骤和高亮保持同步。树与图的两种语言共用同一组演示步骤，复制时只取所选语言的核心函数。完整的 [树与图 C++17 示例](tree-graph-algorithms.cpp) 可单独编译运行。
 
+## 考研综合
+
+- [高度、宽度与结点数](https://2021hunter.github.io/algorithm-lab/#treeStats)按层观察队列。[完全二叉树判定](https://2021hunter.github.io/algorithm-lab/#isComplete)检查第一个空位之后还有没有结点。
+- [最近公共祖先](https://2021hunter.github.io/algorithm-lab/#commonAncestor)展示两个结点各自的上移路径。[二叉树相似性](https://2021hunter.github.io/algorithm-lab/#treeSimilar)并排标出两棵树第一次不匹配的位置。
+- [排序稳定性](https://2021hunter.github.io/algorithm-lab/#stability)保留原始编号。[同步与性能](https://2021hunter.github.io/algorithm-lab/#sortRace)可任选两种排序，使用相同数据同步回放，比较实际操作次数。点击算法名切换对应的代码与解释。
+- [复杂度速查](https://2021hunter.github.io/algorithm-lab/#complexity)可按类别、算法名或缩写搜索，点击表内名称打开演示。
+
+![相等元素的原始编号](stability-preview.png)
+
 ## 线性结构
 
 - [链栈](https://2021hunter.github.io/algorithm-lab/#linkedStack)和[链式队列](https://2021hunter.github.io/algorithm-lab/#linkedQueue)使用同一组操作。跟踪 top、front 和 rear，比较后进先出与先进先出。
