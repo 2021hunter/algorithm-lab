@@ -164,7 +164,8 @@ def check_page():
             "array2D", "packedMatrix", "triples", "crossList", "fastTranspose",
             "linkedStack", "linkedQueue", "deque", "stackOrder",
             "iterPre", "iterIn", "iterPost", "toBinary", "toForest",
-            "adjMatrix", "adjList", "orthogonal", "multiList"},
+            "adjMatrix", "adjList", "orthogonal", "multiList", "weightedMatrix", "weightedList",
+            "bfsPath", "components", "scc", "cycle", "cuts"},
             "rebuild using scripts/build_practice.py")
     for key, view in views.items():
         for lang in ("code", "cpp"):
@@ -177,7 +178,8 @@ def check_page():
                 "seqList", "doubleList", "circleList", "doubleCircle", "cursorList",
                 "array2D", "symmetric", "triangle", "tridiagonal", "triples", "crossList", "fastTranspose",
                 "linkedStack", "linkedQueue", "deque", "stackOrder",
-                "iterativeTree", "forest", "forestWalk", "graphStorage"):
+                "iterativeTree", "forest", "forestWalk", "graphStorage", "weightedStorage",
+                "bfsPath", "components", "cycle", "cuts"):
         require(markup.ids.count(key + "Link") == 1, f"check {key} link")
     print(f"OK: practice WebAssembly header and {len(views)} paired tutorial views")
     require("function loserValue(" in page and ".extGraph path.infinity" in page

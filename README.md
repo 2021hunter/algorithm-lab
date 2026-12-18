@@ -125,6 +125,16 @@
 
 在「树与图 → 图的存储」中，用同一组边对照[邻接矩阵](https://2021hunter.github.io/algorithm-lab/#adjMatrix)、[邻接表](https://2021hunter.github.io/algorithm-lab/#adjList)、[十字链表](https://2021hunter.github.io/algorithm-lab/#orthogonal)和[邻接多重表](https://2021hunter.github.io/algorithm-lab/#multiList)。每条边单独演示一轮。试着点击默认图的 C，再切换表示法，观察它的邻接点如何从矩阵中的一行变成一条链。详见[图的存储与遍历](docs/graph.md)。
 
+## 图分析
+
+- 在[带权邻接矩阵](https://2021hunter.github.io/algorithm-lab/#weightedMatrix)和[带权邻接表](https://2021hunter.github.io/algorithm-lab/#weightedList)之间切换，查看零权边 AC 与负权边 CD 如何存储。
+- [BFS 最短路径](https://2021hunter.github.io/algorithm-lab/#bfsPath)按边数求距离。先从 A 到 F，再选 G 观察不可达的情况。
+- 用同一组边对比[无向连通分量](https://2021hunter.github.io/algorithm-lab/#components)和[强连通分量](https://2021hunter.github.io/algorithm-lab/#scc)，查看有向图中哪些顶点能互相到达。
+- [环路检测](https://2021hunter.github.io/algorithm-lab/#cycle)会标出找到的第一个环。[关节点与桥](https://2021hunter.github.io/algorithm-lab/#cuts)展示如何通过 DFS 树判断哪些点和边会影响连通性。
+- [逆拓扑排序](https://2021hunter.github.io/algorithm-lab/#reverseTopo)从零出度顶点开始，逐轮移除入边并更新前驱。
+
+详见[图的存储、遍历和分析](docs/graph.md)。
+
 ## 图遍历与生成树
 
 选择「树与图 → 图遍历」，在原图左上角切换无向图和有向图，再对比广度优先与深度优先。无向图中 `AB` 可双向通行，有向图中 `AB` 表示 A → B。可自行输入边，或选好顶点数、首个起点和起点数后随机生成。出现多棵树时，点击「遍历起点」中的字母即可跳转。左侧观察原图，右侧查看树边是如何逐条加入的。试试在默认图中比较顶点 E 的双亲。详见[图遍历与生成树](docs/graph.md)与 [C11 源码](graph-traversal.c)。

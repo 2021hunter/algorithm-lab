@@ -1679,8 +1679,246 @@ int AdjMultiList(int n, int m, const Row& from, const Row& to,
 }
 // @end
 
+// @core weightedMatrix
+int WeightedMatrix(int n, int m, int directed, const Row& from,
+                   const Row& to, const Row& weight, Row& adj) {
+  const int INF = 1000000;
+  for (int i=0; i<n*n; ++i)
+    adj[i] = i/n == i%n ? 0 : INF;
+  STEP(gsStart,-1,-1,-1,0);
+  for (int e=0; e<m; ++e) {
+    int u = from[e], v = to[e];
+    STEP(gsEdge,e,u,v,0);
+    adj[u*n+v] = weight[e];
+    STEP(gsCell,e,u,v,0);
+    if (!directed) {
+      adj[v*n+u] = weight[e];
+      STEP(gsMirror,e,u,v,0);
+    }
+  }
+  STEP(gsEnd,m,-1,-1,0);
+  return directed ? m : 2*m;
+}
+// @end
+
+// @core weightedList
+int WeightedList(int n, int m, int directed, const Row& from,
+                 const Row& to, const Row& weight, Row& firstarc,
+                 Row& adjvex, Row& cost, Row& nextarc) {
+  int count = 0;
+  for (int i=0; i<n; ++i) firstarc[i] = 0;
+  STEP(gsStart,-1,-1,-1,0);
+  for (int e=0; e<m; ++e) {
+    int u = from[e], v = to[e];
+    STEP(gsEdge,e,u,v,count);
+    for (int k=0; k<(directed ? 1 : 2); ++k) {
+      int a = k ? v : u, b = k ? u : v;
+      int p = ++count;
+      adjvex[p] = b;
+      STEP(gsAdj,e,a,b,p);
+      cost[p] = weight[e];
+      STEP(gsWeight,e,a,b,p);
+      nextarc[p] = firstarc[a];
+      STEP(gsNext,e,a,b,p);
+      firstarc[a] = p;
+      STEP(gsHead,e,a,b,p);
+    }
+  }
+  STEP(gsEnd,m,-1,-1,count);
+  return count;
+}
+// @end
+
+// @core bfsPath
+int BFSMinDistance(const Row& edge, int n, int source,
+                   Row& dist, Row& prev, Row& queue) {
+  for (int v=0; v<n; ++v) dist[v] = prev[v] = -1;
+  int head = 0, tail = 0;
+  dist[source] = 0;
+  queue[tail++] = source;
+  STEP(bpInit,source,-1,head,tail);
+  while (head < tail) {
+    int u = queue[head++];
+    STEP(bpTake,u,-1,head,tail);
+    for (int v=0; v<n; ++v) {
+      if (!edge[u*n+v]) continue;
+      STEP(bpTest,u,v,head,tail);
+      if (dist[v] != -1) continue;
+      dist[v] = dist[u] + 1;
+      prev[v] = u;
+      STEP(bpSet,u,v,head,tail);
+      queue[tail++] = v;
+      STEP(bpPush,u,v,head,tail);
+    }
+  }
+  STEP(bpEnd,-1,-1,head,tail);
+  return tail;
+}
+// @end
+
+// @core components
+void MarkComponent(const Row& edge, int n, int u, int id, Row& group) {
+  group[u] = id;
+  STEP(ccVisit,u,-1,id,0);
+  for (int v=0; v<n; ++v) {
+    if (!edge[u*n+v]) continue;
+    STEP(ccTest,u,v,id,0);
+    if (!group[v]) MarkComponent(edge,n,v,id,group);
+  }
+  STEP(ccExit,u,-1,id,0);
+  return;
+}
+
+int Components(const Row& edge, int n, Row& group) {
+  int count = 0;
+  for (int u=0; u<n; ++u) group[u] = 0;
+  STEP(ccInit,-1,-1,0,0);
+  for (int u=0; u<n; ++u) {
+    if (group[u]) continue;
+    ++count;
+    STEP(ccRoot,u,-1,count,0);
+    MarkComponent(edge,n,u,count,group);
+  }
+  STEP(ccEnd,-1,-1,count,0);
+  return count;
+}
+// @end
+
+// @core scc
+// dfn 为发现次序。已访问且未归组的顶点仍在栈内。
+void Tarjan(const Row& edge, int n, int u, Row& dfn, Row& low,
+            Row& group, Row& stack, int *top, int *clock, int *count) {
+  dfn[u] = low[u] = ++*clock;
+  stack[(*top)++] = u;
+  STEP(scEnter,u,-1,*top,*count);
+  for (int v=0; v<n; ++v) {
+    if (!edge[u*n+v]) continue;
+    STEP(scTest,u,v,*top,*count);
+    if (!dfn[v]) {
+      Tarjan(edge,n,v,dfn,low,group,stack,top,clock,count);
+      if (low[v] < low[u]) low[u] = low[v];
+      STEP(scBack,u,v,*top,*count);
+    } else if (!group[v]) {
+      if (dfn[v] < low[u]) low[u] = dfn[v];
+      STEP(scLink,u,v,*top,*count);
+    }
+  }
+  STEP(scCheck,u,-1,*top,*count);
+  if (low[u] == dfn[u]) {
+    ++*count;
+    int v;
+    do {
+      v = stack[--*top];
+      group[v] = *count;
+      STEP(scPop,u,v,*top,*count);
+    } while (v != u);
+  }
+}
+
+int StrongComponents(const Row& edge, int n, Row& dfn, Row& low,
+                     Row& group, Row& stack) {
+  int clock = 0, top = 0, count = 0;
+  for (int u=0; u<n; ++u) dfn[u] = low[u] = group[u] = 0;
+  STEP(scInit,-1,-1,0,0);
+  for (int u=0; u<n; ++u)
+    if (!dfn[u])
+      Tarjan(edge,n,u,dfn,low,group,stack,&top,&clock,&count);
+  STEP(scEnd,-1,-1,0,count);
+  return count;
+}
+// @end
+
+// @core cycle
+// 0 未访问，1 在当前路径上，2 已退出。
+int CycleDFS(const Row& edge, int n, int directed, int u,
+             int parent, Row& color, Row& path, int depth) {
+  path[depth] = u;
+  color[u] = 1;
+  STEP(cyEnter,u,parent,depth,0);
+  for (int v=0; v<n; ++v) {
+    if (!edge[u*n+v]) continue;
+    STEP(cyTest,u,v,depth,parent);
+    if (!directed && v == parent) continue;
+    if (color[v] == 1) {
+      STEP(cyFound,u,v,depth,0);
+      return 1;
+    }
+    if (!color[v] && CycleDFS(edge,n,directed,v,u,color,path,depth+1))
+      return 1;
+  }
+  color[u] = 2;
+  STEP(cyExit,u,parent,depth,0);
+  return 0;
+}
+
+int HasCycle(const Row& edge, int n, int directed, Row& color, Row& path) {
+  for (int u=0; u<n; ++u) color[u] = 0;
+  STEP(cyInit,-1,-1,0,0);
+  for (int u=0; u<n; ++u)
+    if (!color[u] && CycleDFS(edge,n,directed,u,-1,color,path,0))
+      return 1;
+  STEP(cyEnd,-1,-1,0,0);
+  return 0;
+}
+// @end
+
+// @core cuts
+void CutDFS(const Row& edge, int n, int u, int parent,
+            Row& dfn, Row& low, Row& cut, Row& bridge, int *clock) {
+  int children = 0;
+  dfn[u] = low[u] = ++*clock;
+  STEP(ctEnter,u,parent,children,0);
+  for (int v=0; v<n; ++v) {
+    if (!edge[u*n+v] || v == parent) continue;
+    if (!dfn[v]) {
+      ++children;
+      STEP(ctDown,u,v,children,parent);
+      CutDFS(edge,n,v,u,dfn,low,cut,bridge,clock);
+      if (low[v] < low[u]) low[u] = low[v];
+      STEP(ctBack,u,v,children,parent);
+      if (parent != -1 && low[v] >= dfn[u]) {
+        cut[u] = 1;
+        STEP(ctPoint,u,v,children,parent);
+      }
+      if (low[v] > dfn[u]) {
+        bridge[u*n+v] = bridge[v*n+u] = 1;
+        STEP(ctBridge,u,v,children,parent);
+      }
+    } else {
+      if (dfn[v] < low[u]) low[u] = dfn[v];
+      STEP(ctLink,u,v,children,parent);
+    }
+  }
+  if (parent == -1 && children >= 2) cut[u] = 1;
+  STEP(ctExit,u,parent,children,0);
+}
+
+int FindCuts(const Row& edge, int n, Row& dfn, Row& low,
+             Row& cut, Row& bridge) {
+  int clock = 0;
+  for (int i=0; i<n*n; ++i) bridge[i] = 0;
+  for (int i=0; i<n; ++i) dfn[i] = low[i] = cut[i] = 0;
+  STEP(ctInit,-1,-1,0,0);
+  for (int u=0; u<n; ++u)
+    if (!dfn[u]) CutDFS(edge,n,u,-1,dfn,low,cut,bridge,&clock);
+  STEP(ctEnd,-1,-1,0,0);
+  return clock;
+}
+// @end
+
 int run(int id, int n, int m, int mode) {
-  if (id>=28 && id<=31) {
+  if (id>=34 && id<=38) {
+    if (n<1 || n>12 || mode<0 || mode>1) return -1;
+    if (id==34) {
+      if (m<0 || m>=n) return -1;
+      return BFSMinDistance(r[0],n,m,r[1],r[2],r[3]);
+    }
+    if (id==35) return Components(r[0],n,r[3]);
+    if (id==36) return StrongComponents(r[0],n,r[1],r[2],r[3],r[4]);
+    if (id==37) return HasCycle(r[0],n,mode,r[1],r[2]);
+    return FindCuts(r[0],n,r[1],r[2],r[3],r[4]);
+  }
+  if (id>=28 && id<=33) {
     if (n<1 || n>12 || m<0 || m>n*(n-1) || mode<0 || mode>1) return -1;
     if ((id==30 && !mode) || (id==31 && mode)) return -1;
     int seen[144]={0};
@@ -1690,6 +1928,8 @@ int run(int id, int n, int m, int mode) {
       seen[u*n+v]=1;
       if (!mode) seen[v*n+u]=1;
     }
+    if (id==32) return WeightedMatrix(n,m,mode,r[0],r[1],r[8],r[2]);
+    if (id==33) return WeightedList(n,m,mode,r[0],r[1],r[8],r[2],r[4],r[9],r[6]);
     if (id==28) return AdjMatrix(n,m,mode,r[0],r[1],r[2]);
     if (id==29) return AdjList(n,m,mode,r[0],r[1],r[2],r[4],r[6]);
     if (id==30) return OrthogonalList(n,m,r[0],r[1],r[2],r[3],r[4],r[5],r[6],r[7]);
@@ -2413,6 +2653,26 @@ static void checkGraphStore(int n, int m, int directed) {
     if (!directed) {matrix[v*n+u]=1; ++degree[v];}
   }
   int count=directed?m:2*m;
+  for (int e=0;e<m;++e) r[8][e]=e%3==0?0:e%3==1?-999:999;
+  assert(run(32,n,m,directed)==count);
+  int expected[144];
+  for (int i=0;i<n*n;++i) expected[i]=i/n==i%n?0:1000000;
+  for (int e=0;e<m;++e) {
+    int u=r[0][e],v=r[1][e];
+    expected[u*n+v]=r[8][e];
+    if (!directed) expected[v*n+u]=r[8][e];
+  }
+  for (int i=0;i<n*n;++i) assert(r[2][i]==expected[i]);
+  assert(run(33,n,m,directed)==count);
+  for (int i=0;i<n;++i) {
+    int len=0;
+    for (int p=r[2][i];p;p=r[6][p]) {
+      assert(p>0 && p<=count && r[6][p]<p);
+      assert(expected[i*n+r[4][p]]==r[9][p]);
+      ++len;
+    }
+    assert(len==degree[i]);
+  }
   assert(run(28,n,m,directed)==count);
   for (int j=0;j<n*n;++j) assert(r[2][j]==matrix[j]);
   assert(run(29,n,m,directed)==count);
@@ -2443,6 +2703,102 @@ static void checkGraphStore(int n, int m, int directed) {
   }
   for (int p=1;p<=m;++p) assert(visits[p]==2);
 }
+// 用可达性、删除顶点和删除边独立核对 DFS 的结果。
+static int countWithout(int n, int skip, int a, int b) {
+  int seen[12]={0}, q[12], count=0;
+  for (int i=0; i<n; ++i) {
+    if (seen[i] || i==skip) continue;
+    ++count;
+    int h=0,t=0;
+    q[t++]=i; seen[i]=1;
+    while (h<t) {
+      int u=q[h++];
+      for (int v=0; v<n; ++v) {
+        if (v==skip || seen[v] || !r[0][u*n+v]) continue;
+        if ((u==a && v==b) || (u==b && v==a)) continue;
+        q[t++]=v; seen[v]=1;
+      }
+    }
+  }
+  return count;
+}
+
+static void verifyAnalysis(int n,int directed) {
+  int d[144], edges=0, cycle=0;
+  for (int i=0;i<n*n;++i) {
+    d[i]=r[0][i]?1:99;
+    edges+=r[0][i];
+  }
+  for (int k=0;k<n;++k)
+    for (int i=0;i<n;++i)
+      for (int j=0;j<n;++j)
+        if (d[i*n+k]+d[k*n+j]<d[i*n+j])
+          d[i*n+j]=d[i*n+k]+d[k*n+j];
+  for (int i=0;i<n;++i) {
+    if (d[i*n+i]<99) cycle=1;
+    int reached=run(34,n,i,directed);
+    for (int j=0;j<n;++j) {
+      int len=i==j?0:d[i*n+j]==99?-1:d[i*n+j], p=r[2][j];
+      assert(r[1][j]==len);
+      if (len>=0) --reached;
+      if (len>0) assert(p>=0 && p<n && r[0][p*n+j] && r[1][p]==len-1);
+      else assert(p==-1);
+    }
+    assert(!reached);
+  }
+  int c=run(directed?36:35,n,0,directed);
+  for (int i=0;i<n;++i) {
+    assert(r[3][i]>=1 && r[3][i]<=c);
+    for (int j=0;j<n;++j)
+      assert((r[3][i]==r[3][j])==(i==j || (d[i*n+j]<99 && d[j*n+i]<99)));
+  }
+  if (!directed) {
+    assert(c==countWithout(n,-1,-1,-1));
+    cycle=edges/2 > n-c;
+    assert(run(38,n,0,0)==n);
+    for (int i=0;i<n;++i) {
+      assert(r[3][i]==(countWithout(n,i,-1,-1)>c));
+      for (int j=0;j<n;++j)
+        assert(r[4][i*n+j]==(countWithout(n,-1,i,j)>c));
+    }
+  } else {
+    assert(run(2,n,0,2)==!cycle);
+    if (!cycle) {
+      int pos[12];
+      for (int i=0;i<n;++i) pos[r[3][i]]=i;
+      for (int i=0;i<n*n;++i)
+        if (r[0][i]) assert(pos[i/n]>pos[i%n]);
+    }
+  }
+  assert(run(37,n,0,directed)==cycle);
+}
+
+static void checkAnalysis(void) {
+  for (int dir=0;dir<=1;++dir) {
+    for (int n=1;n<=(dir?4:5);++n) {
+      int bits=n*(n-1)/(dir?1:2);
+      for (int mask=0;mask<(1<<bits);++mask) {
+        clearRows();
+        int bit=0;
+        for (int a=0;a<n;++a) for (int b=0;b<n;++b) {
+          if (a==b || (!dir && b<a)) continue;
+          if (mask & (1<<bit++)) {
+            r[0][a*n+b]=1;
+            if (!dir) r[0][b*n+a]=1;
+          }
+        }
+        verifyAnalysis(n,dir);
+      }
+    }
+    clearRows();
+    for (int i=0;i<144;++i) r[0][i]=(i/12!=i%12);
+    verifyAnalysis(12,dir);
+  }
+  clearRows();
+  assert(run(34,3,3,0)==-1);
+  puts("OK: weighted storage, BFS paths, components, SCC, cycles, cuts, bridges and reverse topology");
+}
+
 static void checkGraphStorage(void) {
   clearRows();
   for (int directed=0;directed<=1;++directed) {
@@ -2476,6 +2832,7 @@ static void checkGraphStorage(void) {
 }
 
 int main(void) {
+  checkAnalysis();
   checkGraphStorage();
   checkTreeLessons();
   checkQueueLessons();

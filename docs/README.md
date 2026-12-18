@@ -16,6 +16,7 @@
 | B 树与 B+ 树 | [多路查找树](multiway.md)、[界面与布局](interface.md) | 阶数、路径、分裂、借位、合并、缩根、最大值索引与叶子链 |
 | 红黑树 | [红黑树](red-black.md)、[界面与布局](interface.md) | 插入、删除、查找、黑高、旋转与代码同步 |
 | 图的存储 | [图的四种表示法](graph.md)、[演示规范](practice.md) | 矩阵、邻接表、十字链表、邻接多重表与按边回放 |
+| 图分析 | [图分析与手算样例](graph.md)、[交互规范](interface.md) | 带权存储、BFS 距离、连通分量、强连通分量、判环、关节点、桥与逆拓扑 |
 | 图遍历 | [图遍历与生成树](graph.md)、[界面与布局](interface.md) | 有向图与无向图切换、队列、递归栈、两种生成树、孤立顶点和森林 |
 | 最小生成树 | [Prim 与 Kruskal](mst.md)、[界面与布局](interface.md) | 代价更新、并查集判环、最小总权值、非连通图和代码同步 |
 | 最短路径 | [带权图与最短路径](paths.md)、[界面与布局](interface.md) | 方向、前驱、距离矩阵、负权环与路径还原 |
@@ -53,6 +54,11 @@
 | [graph-preview.png](../graph-preview.png) | 多个遍历起点与生成森林 |
 | [建树预览](../red-black-preview.png) / [查找预览](../rb-lookup-preview.png) / [删除预览](../rb-delete-preview.png) | 红黑树双红冲突、空叶、查找路径与删除修复 |
 | [storage-preview.png](../storage-preview.png) | 孩子兄弟表示法的视觉对照图 |
+| [带权矩阵](../weighted-matrix-preview.png) / [带权邻接表](../weighted-list-preview.png) | 零权、负权与无边 |
+| [BFS 最短路径](../bfs-path-preview.png) | 源点、终点、前驱与不可达顶点 |
+| [连通分量](../components-preview.png) / [强连通分量](../scc-preview.png) | 同一张图的两种划分 |
+| [判环](../cycle-preview.png) / [关节点与桥](../cuts-preview.png) | 闭合路径和连通性 |
+| [逆拓扑](../reverse-topo-preview.png) | 零出度队列与逆拓扑序列 |
 | [邻接矩阵](../graph-matrix-preview.png) | 无向边的对称写入 |
 | [邻接表](../adj-list-preview.png) | 两个端点分别头插 |
 | [十字链表](../orthogonal-preview.png) | 通过弧尾和弧头分别查看出链、入链 |
