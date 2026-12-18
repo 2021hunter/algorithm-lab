@@ -220,7 +220,7 @@ def check_page():
                     "mergeTree", "mergeMeta", "mergePhase", "mergeBounds", "mergeRead",
                     "records", "source", "watch", "copy", "download", "gamePage", "slots"):
         require(markup.ids.count(control) == 1, f"missing or duplicate #{control}")
-    for control in ("roundSelect", "speed", "treeSpeed", "mode", "compareLeft", "compareRight", "costCategory"):
+    for control in ("sortPreset", "roundSelect", "speed", "treeSpeed", "mode", "compareLeft", "compareRight", "costCategory"):
         require(markup.selects.get(control), f"check accessible select #{control}")
     for token in (".col.shellGroup small", ".col.inGroup small", "querySelector('small').style.setProperty('--groupHue'"):
         require(token in page, f"check Shell sort group colors: {token}")
@@ -608,9 +608,12 @@ def check_native(engines):
             check_sort_cases(folder, lang, engines[lang], run)
             rows = run(ROOT / f"sort-algorithms.{lang}")
             require(len(rows) == len(VARIANTS), f"{lang} bundle output")
+            insert = [49, 38, 65, 97, 76, 13, 27, 49]
+            examples = {"InsertSort": insert, "BinaryInsertSort": insert, "ShellSort": insert + [55, 4]}
             for row in rows:
-                require(list(map(float, row.split()[1:])) == sorted(SAMPLE, reverse=row.split()[0] == "MinHeapSort"),
-                        f"{lang} incorrect sample output")
+                name, *values = row.split()
+                expected = sorted(examples.get(name, SAMPLE), reverse=name == "MinHeapSort")
+                require(list(map(float, values)) == expected, f"{lang}/{name} incorrect sample output")
             for key, template in engines[lang]["code"].items():
                 file = Path(folder) / f"{key}.{lang}"
                 values = INTEGER_CUSTOM if key in engines[lang]["distribution"]["ids"] else CUSTOM

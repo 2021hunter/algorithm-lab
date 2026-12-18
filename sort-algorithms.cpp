@@ -106,8 +106,11 @@ void BinaryInsertSort(ElemType A[], int n) {
   }
 }
 
-void ShellSort(ElemType A[], int n) {
-  for (int dk = n / 2; dk >= 1; dk /= 2) {
+void ShellSort(ElemType A[], int n, int fixed) {
+  const int gaps[] = {5, 3, 1, 0};  // 0 表示增量序列结束
+  int k = 0;
+  for (int dk = fixed ? gaps[0] : n / 2; dk >= 1;
+       dk = fixed ? gaps[++k] : dk / 2) {
     for (int i = dk + 1; i <= n; ++i) {
       if (A[i] < A[i - dk]) {
         A[0] = A[i];
@@ -388,7 +391,7 @@ int main() {
   }
   {
     std::cout << "InsertSort  ";
-    ElemType A[] = {0, 42, 18, 67, 35, 82, 54, 26, 73, 48, 91, 31, 60};
+    ElemType A[] = {0, 49, 38, 65, 97, 76, 13, 27, 49};
     const int n = (int)(sizeof A / sizeof A[0]) - 1;
     InsertSort(A, n);
     for (int i = 1; i <= n; ++i)
@@ -397,7 +400,7 @@ int main() {
   }
   {
     std::cout << "BinaryInsertSort  ";
-    ElemType A[] = {0, 42, 18, 67, 35, 82, 54, 26, 73, 48, 91, 31, 60};
+    ElemType A[] = {0, 49, 38, 65, 97, 76, 13, 27, 49};
     const int n = (int)(sizeof A / sizeof A[0]) - 1;
     BinaryInsertSort(A, n);
     for (int i = 1; i <= n; ++i)
@@ -406,9 +409,9 @@ int main() {
   }
   {
     std::cout << "ShellSort  ";
-    ElemType A[] = {0, 42, 18, 67, 35, 82, 54, 26, 73, 48, 91, 31, 60};
+    ElemType A[] = {0, 49, 38, 65, 97, 76, 13, 27, 49, 55, 4};
     const int n = (int)(sizeof A / sizeof A[0]) - 1;
-    ShellSort(A, n);
+    ShellSort(A, n, 1);
     for (int i = 1; i <= n; ++i)
       std::cout << A[i] << ' ';
     std::cout << '\n';

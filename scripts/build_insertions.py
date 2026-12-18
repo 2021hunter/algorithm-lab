@@ -21,7 +21,7 @@ HOOKS = {
         ("place", "A[low] = A[0];", "after", "i low A[0]"),
     ],
     "shellSort": [
-        ("gap", "for (int dk =", "after", "dk n"),
+        ("gap", "dk = fixed ? gaps[++k]", "after", "dk n fixed"),
         ("pair", "if (A[i] < A[i - dk])", "before", "dk i A[i] A[i-dk]"),
         ("keep", "A[0] = A[i];", "after", "dk i A[0]"),
         ("move", "A[j + dk] = A[j];", "after", "dk i j A[0] A[j]"),
@@ -41,6 +41,8 @@ def sources(lang, engine):
         start = bundle.index("void " + name + "(")
         core = bundle[start:bundle.index("\n}", start) + 2].splitlines()
         main = [line.replace("InsertSort(", name + "(") for line in lines[last:]]
+        if key == "shellSort":
+            main = [line.replace("ShellSort(A, n);", "ShellSort(A, n, 0);") for line in main]
         programs[key] = ("\n".join(lines[:first] + core + main), [first, first + len(core)])
         observed = core.copy()
         for tag, statement, when, args in HOOKS[key]:
@@ -59,15 +61,19 @@ def sources(lang, engine):
 
 def compile_module(lang, functions, linker, entrypoints=FUNCTIONS.values(), base=1, element_type="double"):
     compiler, standard = ("clang", "c11") if lang == "c" else ("clang++", "c++17")
+    entrypoints = list(entrypoints)
+    mode = ", int fixed" if "ShellSort" in entrypoints else ""
+    calls = [f"  if (id == {i}) {fn}(data, n{', fixed' if fn == 'ShellSort' else ''});"
+             for i, fn in enumerate(entrypoints)]
     source = f"""
 typedef {element_type} ElemType;
 extern void report(int, int, double, double, double, double, double, double);
 static ElemType data[65];
 ElemType *address(void) {{ return data + {base}; }}
 """ + functions + """
-void run(int id, int n) {
+void run(int id, int n""" + mode + """) {
   if (n < 2 || n > 64) return;
-""" + "\n".join(f"  if (id == {i}) {fn}(data, n);" for i, fn in enumerate(entrypoints)) + """
+""" + "\n".join(calls) + """
 }
 """
     if lang == "cpp":
