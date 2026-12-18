@@ -459,32 +459,25 @@ select+svg{transition:transform .16s ease,color .16s ease}
  #roundSelect option span:first-child{min-width:56px;white-space:nowrap;font-weight:550}
  #roundSelect option span+span{font-size:12px;color:var(--menu-muted);font-weight:400}
  #roundSelect option:checked span+span{color:var(--menu-active)}
- #sortPreset::picker(select){inline-size:min(440px,calc(100vw - 24px));position-area:bottom span-left}
+ #sortPreset::picker(select){inline-size:min(440px,calc(100vw - 24px));position-area:bottom span-right}
  #sortPreset option{display:grid;grid-template-columns:56px minmax(0,1fr) auto}
  #sortPreset option span+span{font:12px/1.6 var(--mono);color:var(--menu-muted)}
  #sortPreset option:checked span+span{color:inherit}
 }
-#editor:has(#presetBox:not([hidden])){grid-template-columns:minmax(0,1fr) auto auto auto;gap:12px}
-#presetBox{height:40px;justify-content:center;min-width:102px}
-@media(max-width:750px),(min-width:981px) and (max-width:1080px){
- #editor:has(#presetBox:not([hidden])){grid-template-columns:auto 1fr auto;gap:9px}
- #editor:has(#presetBox:not([hidden])) .numbers{grid-column:1/-1}
- #editor:has(#presetBox:not([hidden])) .sizing{justify-content:center}
- #presetBox{height:35px}
+#editor .numbers:has(#presetBox:not([hidden])){container:sequence / inline-size;padding-left:0;gap:5px}
+#editor .numbers:has(#presetBox:not([hidden]))>.ico{display:none}
+#presetBox{
+ flex:none;justify-content:center;gap:5px;height:100%;padding:0 11px 0 13px;
+ border:0;border-radius:9px 0 0 9px;box-shadow:none;background:transparent;color:#545965;
 }
-@media(max-width:520px){
- #editor:has(#presetBox:not([hidden])) #values{font-size:clamp(11px,3.2vw,14px)}
- #editor:has(#presetBox:not([hidden])) .numbers{padding-left:9px;gap:4px}
- #editor:has(#presetBox:not([hidden])) .numbers>.ico{display:none}
-}
-@media(max-width:430px){
- #editor:has(#presetBox:not([hidden])){gap:6px}
- #presetBox{min-width:0;padding-inline:7px}
- #editor:has(#presetBox:not([hidden])) .sizing>span{display:none}
- #editor:has(#presetBox:not([hidden])) #random{padding-inline:8px}
-}
-@media(max-width:355px){
- #editor:has(#presetBox:not([hidden])) #random .ico{display:none}
+#presetBox::after{content:"";position:absolute;right:0;top:9px;bottom:9px;width:1px;background:var(--menu-line)}
+#presetBox:is(:hover,:focus-within){background:#f6f7f9;color:var(--menu-fg)}
+#presetLabel{min-width:52px;text-align:center;pointer-events:none}
+#presetBox:not([hidden])+#values{padding-left:5px}
+@container sequence (max-width:490px){
+ #presetLabel{display:none}
+ #presetBox{width:36px;padding:0}
+ #presetBox:not([hidden])+#values{padding-left:2px;font-size:clamp(11px,3.35cqi,14px);word-spacing:-.18em}
 }
 @media(max-width:750px){
  :is(#speed,#treeSpeed){width:73px;padding:0 22px 0 9px;font-size:12px}
@@ -2161,8 +2154,9 @@ button.planRow{border-radius:0;min-height:40px;padding:6px 0;color:#374356;font:
  <main id="sortLab">
  <header><div class="heading"><h1 id="algoTitle"></h1><button id="mobileChoose" aria-label="更换排序算法"><i data-ico="down"></i></button><span id="english"></span></div><div class="treeSwitch" id="pickModes" role="group" aria-label="每轮选择方式" hidden><button id="pickMax" title="每轮将最大值放到右端" aria-pressed="true">选大</button><button id="pickMin" title="每轮将最小值放到左端" aria-pressed="false">选小</button></div><div class="treeSwitch" id="radixModes" role="group" aria-label="基数排序方式" hidden><button id="radixLSD" aria-pressed="true">低位优先 LSD</button><button id="radixMSD" aria-pressed="false">高位优先 MSD</button></div><div class="treeSwitch" id="heapModes" role="group" aria-label="堆类型" hidden><button id="heapMax" aria-pressed="true">大根堆</button><button id="heapMin" aria-pressed="false">小根堆</button></div><button id="explain" class="soft"><i data-ico="book"></i>算法说明</button></header>
  <form id="editor" novalidate>
-  <div class="numbers"><i data-ico="array"></i><input id="values" autocomplete="off" spellcheck="false" aria-label="输入数组，使用逗号或空格分隔" placeholder="输入数字，用逗号或空格分隔"><button id="edit" type="button" title="编辑数组" aria-label="编辑数组" class="plain"><i data-ico="edit"></i></button><button id="apply" type="submit" hidden>应用</button></div>
-  <label id="presetBox" class="roundPicker" hidden><span id="presetLabel"></span><select id="sortPreset" aria-label="选择示例序列"></select><i data-ico="down"></i></label>
+  <div class="numbers"><i data-ico="array"></i>
+   <label id="presetBox" class="roundPicker" title="选择示例序列" hidden><span id="presetLabel"></span><select id="sortPreset" aria-label="选择示例序列"></select><i data-ico="down"></i></label>
+   <input id="values" autocomplete="off" spellcheck="false" aria-label="输入数组，使用逗号或空格分隔" placeholder="输入数字，用逗号或空格分隔"><button id="edit" type="button" title="编辑数组" aria-label="编辑数组" class="plain"><i data-ico="edit"></i></button><button id="apply" type="submit" hidden>应用</button></div>
   <div class="sizing"><span>长度</span><div class="stepper"><button id="dec" type="button" aria-label="减少一个数字"><i data-ico="minus"></i></button><input type="number" id="size" aria-label="数组长度" min="2" max="64"><button type="button" id="inc" aria-label="增加一个数字"><i data-ico="plus"></i></button></div></div>
   <button id="random" type="button" class="outline"><i data-ico="shuffle"></i>随机生成</button>
  </form>
