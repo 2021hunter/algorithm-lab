@@ -110,13 +110,33 @@ for(const lang of ['c','cpp']){
     assert.deepEqual([...run.steps.at(-1).values],[13,27,38,49,49,65,76,97]);
   }
   const heap=trace('heapSort',maxHeapSample,lang);
+  assert.deepEqual(Array.from(heap.rounds,r=>r.heapComparisons),[9,4,3,2,3,2,1,0]);
+  assert.deepEqual(Array.from(heap.steps.filter(s=>s.round===1&&s.tag==='ht'),s=>s.buildRoot),[4,3,2,1]);
+  for(const id of ['heapSort','minHeapSort']){
+    for(const items of [[2,1],[1,4,3,2],maxHeapSample,[0,-1,0,-1],Array(64).fill(7)]){
+      const {steps,rounds}=trace(id,items,lang);
+      let total=0;
+      for(const r of rounds){
+        let count=0;
+        for(const s of steps.slice(r.start,r.stop)){
+          if(s.tag==='hc'||s.tag==='hk')++count;
+          assert.equal(s.roundComparisons,count);
+          assert.equal(s.comparisons,total+count);
+        }
+        assert.equal(r.heapComparisons,count);
+        total+=count;
+      }
+      assert.equal(rounds.at(-1).heapComparisons,0);
+      assert.equal(total,steps.at(-1).comparisons);
+    }
+  }
   assert.equal(heap.steps[1].label,'A[0] ← 09');
   assert.equal(heap.steps[2].label,'09 < 32');
   assert.deepEqual([...heap.steps.find(s=>s.tag==='heapBuilt').values],[87,45,78,32,17,65,53,9]);
   assert.deepEqual([...heap.steps.at(-1).values],[9,17,32,45,53,65,78,87]);
   assert(heap.code.includes('53, 17, 78, 9, 45, 65, 87, 32'));
 }
-console.log('OK: selection and max-heap defaults, padded labels and numeric exports');
+console.log('OK: selection and heap defaults, per-round comparisons, padded labels and numeric exports');
 
 let count=0,frames=0,seed=97;
 for(const [id,meta] of Object.entries(algorithms)){
