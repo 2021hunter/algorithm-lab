@@ -16,8 +16,8 @@
 | [数组与矩阵](guides/matrices.md) | 压缩存储、快速转置、稀疏矩阵运算 |
 | [串](guides/strings.md) | 码点下标、替换范围、BF 与 KMP |
 | [外部排序](guides/external.md) | 工作区、初始段、归并路数与读写统计 |
-| [树与集合](guides/trees.md) | 非递归遍历、森林转换、线索、并查集与哈夫曼编码 |
-| [图](guides/graphs.md) | 存储、连通性、拓扑排序与关键路径 |
+| [树与集合](guides/trees.md) | 非递归遍历、森林转换、双向线索遍历、前缀式、并查集与哈夫曼编码 |
+| [图](guides/graphs.md) | 存储、连通性、欧拉路径、生成树唯一性、Bellman-Ford、传递闭包、拓扑排序与关键路径 |
 | [考研综合](guides/exam.md) | 二叉树统计、判定和最近公共祖先 |
 
 排序对比直接使用已有的排序模块。其事件与原始编号映射见[排序对比与复杂度速查](implementation.md#排序对比与复杂度速查)。

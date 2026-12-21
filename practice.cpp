@@ -139,7 +139,8 @@ int IndexBF(const Row& S, int n, const Row& T, int m) {
 
 // @core topo
 int TopoSort(const Row& edge, int n, int reverse,
-             Row& degree, Row& queue, Row& order) {
+             Row& degree, Row& queue, Row& order, int *unique) {
+  *unique = 1;
   int head = 0, tail = 0, count = 0;
   for (int v = 0; v < n; ++v) {
     degree[v] = 0;
@@ -149,6 +150,10 @@ int TopoSort(const Row& edge, int n, int reverse,
   }
   STEP(ready,head,tail,0,0);
   while (head < tail) {
+    if (tail-head > 1 && *unique) {
+      *unique = 0;
+      STEP(choice,head,tail,queue[head],queue[head+1]);
+    }
     int u = queue[head++];
     order[count++] = u;
     STEP(output,u,head,tail,count);
@@ -162,7 +167,7 @@ int TopoSort(const Row& edge, int n, int reverse,
       }
     }
   }
-  STEP(sorted,count,n,0,0);
+  STEP(sorted,count,n,*unique,0);
   return count == n;
 }
 // @end
@@ -185,14 +190,22 @@ int Visit(const Row& edge, int n, int u, Row& color, Row& order, Row& state) {
   return 1;
 }
 
-int TopoDFS(const Row& edge, int n, Row& color, Row& order) {
+int TopoDFS(const Row& edge, int n, Row& color, Row& order, int *unique) {
   Row state;
   state[0] = n;
   for (int u = 0; u < n; ++u) color[u] = 0;
   STEP(dfsInit,n,0,0,0);
   for (int u = 0; u < n; ++u)
     if (!color[u] && !Visit(edge,n,u,color,order,state)) return 0;
-  STEP(sorted,n,n,0,0);
+  *unique = 1;
+  for (int i = 1; i < n; ++i) {
+    if (!edge[order[i-1]*n+order[i]]) {
+      *unique = 0;
+      STEP(missing,order[i-1],order[i],0,0);
+      break;
+    }
+  }
+  STEP(sorted,n,n,*unique,0);
   return 1;
 }
 // @end
@@ -335,7 +348,38 @@ int Next(int p, int order) {
   return First(T[f].right, order);
 }
 
-int ThreadTree(int root, int order, Row& out) {
+int Last(int p, int order) {
+  if (order == 2) return p;
+  while (!T[p].rtag || (order == 0 && !T[p].ltag)) {
+    STEP(tlast,p,!T[p].rtag?T[p].right:T[p].left,0,0);
+    p = !T[p].rtag ? T[p].right : T[p].left;
+  }
+  return p;
+}
+
+int Previous(int p, int order) {
+  if (order == 2 && !T[p].rtag) {
+    STEP(tbackRight,p,T[p].right,0,0);
+    return T[p].right;
+  }
+  if (T[p].ltag) {
+    STEP(tbackLink,p,T[p].left,0,0);
+    return T[p].left;
+  }
+  if (order != 0) {
+    STEP(tbackLeft,p,T[p].left,0,0);
+    return Last(T[p].left, order);
+  }
+  int f = T[p].parent;
+  if (f && !T[f].ltag && T[f].left != p) {
+    STEP(tbackOther,p,T[f].left,f,0);
+    return Last(T[f].left, order);
+  }
+  STEP(tbackUp,p,f,0,0);
+  return f;
+}
+
+int ThreadTree(int root, int order, int reverse, Row& out) {
   STEP(tbegin,root,0,0,0);
   int last = Thread(root, 0, order);
   if (!T[last].right) {
@@ -344,11 +388,11 @@ int ThreadTree(int root, int order, Row& out) {
   }
   int count = 0;
   STEP(tstart,root,0,0,0);
-  int p = First(root, order);
+  int p = reverse ? Last(root, order) : First(root, order);
   while (p) {
     out[count++] = p;
     STEP(tread,p,count,0,0);
-    p = Next(p, order);
+    p = reverse ? Previous(p, order) : Next(p, order);
   }
   STEP(tdone,last,count,0,0);
   return count;
@@ -2275,7 +2319,228 @@ int Similar(const Row& A, int n, const Row& B, int m) {
 }
 // @end
 
+// @core mstUnique
+// tree 表示已选最小生成树，w 中 1000000 表示无边。
+int UniqueMST(const Row& w, const Row& tree, int n, int count, Row& parent) {
+  STEP(muInit,n,count,0,0);
+  if (count != n-1) {
+    STEP(muForest,count,n,0,0);
+    return -1;
+  }
+  for (int a = 0; a < n; ++a)
+    for (int b = a+1; b < n; ++b) {
+      if (tree[a*n+b] || w[a*n+b] == 1000000) continue;
+      STEP(muChord,a,b,0,0);
+      int queue[12], head = 0, tail = 0;
+      for (int i = 0; i < n; ++i) parent[i] = -1;
+      parent[a] = a;
+      queue[tail++] = a;
+      while (head < tail && parent[b] < 0) {
+        int u = queue[head++];
+        for (int v = 0; v < n; ++v)
+          if (tree[u*n+v] && parent[v] < 0) {
+            parent[v] = u;
+            queue[tail++] = v;
+          }
+      }
+      if (parent[b] < 0) return -1;
+      int x = b;
+      for (int v = b; v != a; v = parent[v]) {
+        if (w[v*n+parent[v]] > w[x*n+parent[x]]) x = v;
+        STEP(muPath,a,b,v,x);
+      }
+      STEP(muTest,a,b,x,parent[x]);
+      if (w[a*n+b] == w[x*n+parent[x]]) {
+        STEP(muSwap,a,b,x,parent[x]);
+        return 0;
+      }
+    }
+  STEP(muDone,0,0,0,0);
+  return 1;
+}
+// @end
+
+// @core bellmanFord
+int BellmanFord(int n, int m, int source, const Row& from, const Row& to,
+                const Row& w, Row& dist, Row& prev, Row& bad) {
+  const int INF = 1000000;
+  for (int v = 0; v < n; ++v) {
+    dist[v] = INF;
+    prev[v] = -1;
+    bad[v] = 0;
+  }
+  dist[source] = 0;
+  STEP(bfInit,source,0,0,0);
+  for (int pass = 1; pass < n; ++pass) {
+    int changed = 0;
+    STEP(bfPass,pass,0,0,0);
+    for (int i = 0; i < m; ++i) {
+      int u = from[i], v = to[i];
+      STEP(bfTry,i,u,v,pass);
+      if (dist[u] == INF || dist[u]+w[i] >= dist[v]) continue;
+      dist[v] = dist[u]+w[i];
+      prev[v] = u;
+      STEP(bfSet,i,u,v,pass);
+      changed = 1;
+    }
+    if (!changed) {
+      STEP(bfStop,pass,0,0,0);
+      break;
+    }
+  }
+  int found = 0;
+  STEP(bfCheck,0,0,0,0);
+  for (int i = 0; i < m; ++i) {
+    int u = from[i], v = to[i];
+    if (dist[u] != INF && dist[u]+w[i] < dist[v]) {
+      found = bad[v] = 1;
+      STEP(bfCycle,i,u,v,0);
+    }
+  }
+  for (int pass = 1; found && pass < n; ++pass) {
+    int changed = 0;
+    for (int i = 0; i < m; ++i)
+      if (bad[from[i]] && !bad[to[i]]) {
+        bad[to[i]] = changed = 1;
+        STEP(bfSpread,i,from[i],to[i],pass);
+      }
+    if (!changed) break;
+  }
+  STEP(bfDone,found,0,0,0);
+  return !found;
+}
+// @end
+
+// @core euler
+// 返回途经顶点数，0 表示不存在欧拉路径。out 按退栈顺序保存。
+int Euler(const Row& edge, int n, int directed, Row& stack, Row& out,
+          Row& used, Row& deg, Row& in) {
+  int m = 0, first = -1, start = -1, plus = 0, minus = 0, odd = 0;
+  for (int u = 0; u < n; ++u) {
+    deg[u] = in[u] = 0;
+    for (int v = 0; v < n; ++v) {
+      deg[u] += edge[u*n+v];
+      in[u] += edge[v*n+u];
+      used[u*n+v] = 0;
+    }
+    m += deg[u];
+    if (deg[u] && first < 0) first = u;
+  }
+  if (!directed) m /= 2;
+  STEP(euInit,m,0,0,0);
+  for (int u = 0; u < n; ++u) {
+    if (directed) {
+      int diff = deg[u]-in[u];
+      if (diff == 1) { ++plus; start = u; }
+      else if (diff == -1) ++minus;
+      else if (diff) {
+        STEP(euDiff,u,diff,0,0);
+        return 0;
+      }
+    } else if (deg[u]%2) {
+      if (!odd) start = u;
+      ++odd;
+    }
+  }
+  if (directed ? (plus != minus || plus > 1) : (odd != 0 && odd != 2)) {
+    STEP(euFail,odd,plus,minus,0);
+    return 0;
+  }
+  if (start < 0) start = first < 0 ? 0 : first;
+  int top = 0, size = 0, next[12] = {0};
+  stack[top++] = start;
+  STEP(euStart,start,top,0,0);
+  while (top) {
+    int u = stack[top-1];
+    while (next[u] < n && (!edge[u*n+next[u]] || used[u*n+next[u]])) ++next[u];
+    if (next[u] < n) {
+      int v = next[u]++;
+      used[u*n+v] = 1;
+      if (!directed) used[v*n+u] = 1;
+      stack[top++] = v;
+      STEP(euPush,u,v,top,size);
+    } else {
+      --top;
+      out[size++] = u;
+      STEP(euPop,u,0,top,size);
+    }
+  }
+  if (size != m+1) {
+    STEP(euSplit,size,m,0,0);
+    return 0;
+  }
+  STEP(euDone,size,out[0],start,0);
+  return size;
+}
+// @end
+
+// @core closure
+void Warshall(Row& reach, int n, int reflexive) {
+  if (reflexive)
+    for (int i = 0; i < n; ++i) reach[i*n+i] = 1;
+  STEP(wInit,reflexive,0,0,0);
+  for (int k = 0; k < n; ++k) {
+    STEP(wPass,k,0,0,0);
+    for (int i = 0; i < n; ++i) {
+      if (!reach[i*n+k]) continue;
+      for (int j = 0; j < n; ++j) {
+        if (reach[k*n+j] && !reach[i*n+j]) {
+          reach[i*n+j] = 1;
+          STEP(wAdd,k,i,j,0);
+        }
+      }
+    }
+  }
+  STEP(wDone,n,0,0,0);
+  return;
+}
+// @end
+
+// @core prefix
+// 结点编号从 1 开始。out 保存前序访问的结点编号。
+int Prefix(int root, const Row& left, const Row& right, Row& stack, Row& out) {
+  int top = 0, count = 0;
+  stack[top++] = root;
+  STEP(pxInit,root,top,count,0);
+  while (top) {
+    int p = stack[--top];
+    out[count++] = p;
+    STEP(pxEmit,p,top,count,0);
+    if (right[p]) {
+      stack[top++] = right[p];
+      STEP(pxRight,right[p],top,count,p);
+    }
+    if (left[p]) {
+      stack[top++] = left[p];
+      STEP(pxLeft,left[p],top,count,p);
+    }
+  }
+  STEP(pxDone,0,top,count,0);
+  return count;
+}
+// @end
+
 int run(int id, int n, int m, int mode) {
+  if (id==56) {
+    if (n<1 || n>64) return -1;
+    int root=PostfixLesson(n);
+    if (root<1) return -1;
+    return Prefix(root,r[3],r[4],r[6],r[7]);
+  }
+  if (id>=52 && id<=55) {
+    if (n<1 || n>12) return -1;
+    if (id==52) return UniqueMST(r[0],r[1],n,m,r[2]);
+    if (id==53) {
+      if (m<0 || m>132 || mode<0 || mode>=n) return -1;
+      for(int i=0;i<m;i++)
+        if(r[0][i]<0 || r[0][i]>=n || r[1][i]<0 || r[1][i]>=n ||
+           r[2][i]<-999 || r[2][i]>999) return -1;
+      return BellmanFord(n,m,mode,r[0],r[1],r[2],r[3],r[4],r[5]);
+    }
+    if (id==54) return Euler(r[0],n,mode,r[1],r[2],r[3],r[4],r[5]);
+    Warshall(r[0],n,mode);
+    return 1;
+  }
   if (id>=48 && id<=51) {
     if (n<0 || n>63 || m<0 || m>63) return -1;
     if (id==48) return TreeStats(r[0],n,r[2],r[3]);
@@ -2474,7 +2739,7 @@ int run(int id, int n, int m, int mode) {
       T[i].right = 2*i+1 <= n && r[0][2*i+1] ? 2*i+1 : 0;
       T[i].ltag = T[i].rtag = 0;
     }
-    return ThreadTree(1,mode,r[1]);
+    return ThreadTree(1,mode,m!=0,r[1]);
   }
   (void)mode;
   if (id == 0 && n >= 2 && n <= 12 && m >= 0 && m <= 20) {
@@ -2490,8 +2755,8 @@ int run(int id, int n, int m, int mode) {
     return IndexKMP(r[0],n,r[1],m,r[mode+1]);
   }
   if (id == 2 && n >= 1 && n <= 12) {
-    if (mode == 1) return TopoDFS(r[0],n,r[1],r[3]);
-    return TopoSort(r[0],n,mode==2,r[1],r[2],r[3]);
+    if (mode == 1) return TopoDFS(r[0],n,r[1],r[3],&r[4][0]);
+    return TopoSort(r[0],n,mode==2,r[1],r[2],r[3],&r[4][0]);
   }
   if (id == 3 && n >= 1 && n <= 12) {
     int cost = CriticalPath(r[0],n,r[1],r[2],r[3],r[4],r[5]);
@@ -2538,6 +2803,8 @@ static void checkThreads(void) {
         assert(T[p].left==(T[p].ltag?(j?r[2][j-1]:0):2*p));
         assert(T[p].right==(T[p].rtag?(j+1<len?r[2][j+1]:0):2*p+1));
       }
+      assert(run(4,15,1,mode)==len);
+      for(int j=0;j<len;++j) assert(r[1][j]==r[2][len-1-j]);
     }
   }
   clearRows();
@@ -3339,7 +3606,100 @@ static void checkSparseOps(void) {
   puts("OK: list pointers, strings, sparse addition and multiplication");
 }
 
+static void checkGraphExtensions(void) {
+  clearRows();
+  // a-b-c, with negative weights and a possible exchange.
+  for(int i=0;i<9;i++) r[0][i]=1000000;
+  r[0][1]=r[0][3]=-4;
+  r[0][5]=r[0][7]=-2;
+  r[1][1]=r[1][3]=r[1][5]=r[1][7]=1;
+  assert(run(52,3,2,0)==1);
+  r[0][2]=r[0][6]=-2;
+  assert(run(52,3,2,0)==0);
+  r[0][2]=r[0][6]=0;
+  assert(run(52,3,2,0)==1);
+  assert(run(52,3,1,0)==-1);
+  assert(run(52,1,0,0)==1);
+
+  clearRows();
+  int from[]={0,1,2,2,4,5},to[]={1,2,1,3,5,4},wt[]={1,-2,1,0,-2,1};
+  for(int i=0;i<6;++i) {
+    r[0][i]=from[i];r[1][i]=to[i];r[2][i]=wt[i];
+  }
+  assert(!run(53,6,6,0));
+  for(int i=0;i<6;++i) assert(r[5][i]==(i>=1 && i<=3));
+  assert(run(53,6,6,3) && r[3][3]==0 && r[3][0]==1000000);
+  r[2][2]=2;
+  assert(run(53,6,6,0) && r[3][3]==-1 && r[4][3]==2 && r[3][4]==1000000);
+  assert(run(53,6,6,6)==-1);
+  assert(run(53,1,0,0) && !r[3][0]);
+
+  clearRows();
+  assert(run(54,1,0,0)==1);
+  r[0][1]=r[0][8]=r[0][12]=1;
+  assert(run(54,6,0,1)==4 && r[2][0]==r[2][3]);
+  r[0][22]=r[0][29]=r[0][33]=1;
+  assert(!run(54,6,0,1)); // Two disconnected cycles.
+  r[0][6]=r[0][13]=r[0][2]=r[0][27]=r[0][34]=r[0][23]=1;
+  assert(!run(54,6,0,0));
+  r[0][15]=r[0][20]=1;
+  assert(run(54,6,0,0)==8);
+  for(int i=7;i>0;--i) {
+    int a=r[2][i],b=r[2][i-1];
+    assert(r[0][a*6+b]);
+    r[0][a*6+b]=r[0][b*6+a]=0;
+  }
+  clearRows();
+  r[0][1]=r[0][2]=r[0][3]=1;
+  assert(!run(54,4,0,1));
+  r[0][4]=r[0][8]=r[0][12]=1;
+  assert(!run(54,4,0,0));
+
+  // All loop-free digraphs on four vertices. Count valid permutations
+  // independently and compare Warshall with a traversal from every vertex.
+  for(int mask=0;mask<4096;++mask) {
+    clearRows();
+    int k=0,orders=0;
+    for(int i=0;i<16;++i) if(i%5) r[0][i]=(mask>>k++)&1;
+    for(int a=0;a<4;++a) for(int b=0;b<4;++b) if(a!=b)
+      for(int c=0;c<4;++c) if(c!=a && c!=b) {
+        int d=6-a-b-c;
+        if(!r[0][4*b+a] && !r[0][4*c+a] && !r[0][4*c+b] &&
+           !r[0][4*d+a] && !r[0][4*d+b] && !r[0][4*d+c]) ++orders;
+      }
+    for(int mode=0;mode<3;++mode) {
+      assert(run(2,4,0,mode)==(orders>0));
+      if(orders) assert(r[4][0]==(orders==1));
+    }
+    int expected[16]={0};
+    for(int a=0;a<4;++a) {
+      int queue[5]={a},head=0,tail=1;
+      while(head<tail) {
+        int u=queue[head++];
+        for(int v=0;v<4;++v) if(r[0][4*u+v] && !expected[4*a+v]) {
+          expected[4*a+v]=1;
+          queue[tail++]=v;
+        }
+      }
+    }
+    assert(run(55,4,0,0)==1);
+    for(int i=0;i<16;++i) assert(r[0][i]==expected[i]);
+    assert(run(55,4,0,1)==1);
+    for(int i=0;i<16;++i) assert(r[0][i]==(i%5==0 || expected[i]));
+  }
+  clearRows();
+  int tokens[]={-1,'-',-3,'*',-5},source[]={1,0,3,2,4};
+  for(int i=0;i<5;++i) r[0][i]=tokens[i];
+  assert(run(56,5,0,0)==5);
+  for(int i=0;i<5;++i) assert(r[5][r[7][i]]==source[i]);
+  assert(run(56,2,0,0)==-1);
+  assert(run(56,1,0,0)==1 && r[7][0]==1);
+  clearRows();
+  puts("OK: reverse threads, prefix, MST uniqueness, Bellman-Ford, Euler, closure and topology uniqueness");
+}
+
 int main(void) {
+  checkGraphExtensions();
   checkPointerLessons();
   checkStrings();
   checkSparseOps();

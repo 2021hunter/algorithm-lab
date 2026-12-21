@@ -11,8 +11,8 @@
 | [线性结构](guides/linear.md) | 追踪链表指针、核对出栈序列、计算后缀表达式 |
 | [数组与矩阵](guides/matrices.md) | 推导压缩地址、转置三元组、按行累加非零乘积 |
 | [串](guides/strings.md) | 从替换中的重叠匹配过渡到 BF、KMP 与 nextval |
-| [树与集合](guides/trees.md) | 三序互推、线索化、森林转换、并查集和哈夫曼编码 |
-| [图](guides/graphs.md) | 从存储和遍历到最小生成树、最短路径与关键路径 |
+| [树与集合](guides/trees.md) | 三序互推、双向线索遍历、表达式树、森林转换、并查集和哈夫曼编码 |
+| [图](guides/graphs.md) | 存储与遍历、欧拉路径、最小生成树、最短路径、传递闭包、拓扑排序与关键路径 |
 | [查找算法](guides/search.md) | 比较查找长度，跟踪搜索树调整和散列冲突 |
 | [内部排序](guides/sorting.md) | 对比轮次、分组、堆调整以及稳定性 |
 | [外部排序](guides/external.md) | 从置换选择到多路归并，计算读写次数 |

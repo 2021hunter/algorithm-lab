@@ -65,6 +65,10 @@ def views(source):
                            "lcEntry", "lcNone", "stDone", "stCheck", "saTest",
                            "saDone", "smTest", "smDone"}:
                     offset = 1
+                if tag in {"muInit","muTest","muForest","muSwap","muDone","bfTry","bfStop","bfDone",
+                           "euDiff","euFail","euSplit","euDone","wPass","wDone","pxDone",
+                           "tlast","tbackRight","tbackLink","tbackLeft","tbackUp","tbackOther"}:
+                    offset = 1
                 if tag == "lkeep":
                     offset = -4
                 if tag in {"ready", "earlyInit", "ninsert", "ndelete"}:
