@@ -1,0 +1,165 @@
+// Each section is a teaching function. ^ and > mark events before and after a line.
+// @merge
+void MergeSort(ElemType A[], int n) {
+    ElemType B[64];
+    for (int width = 1; width < n; width *= 2) {
+        for (int low = 0; low + width < n; low += 2 * width) {
+            int mid = low + width - 1;
+            int high = low + 2 * width - 1;
+            if (high >= n) high = n - 1;
+            for (int p = low; p <= high; ++p)
+                B[p] = A[p];
+            int i = low, j = mid + 1, k = low; // >mt width low mid high i j k
+            while (i <= mid && j <= high) {
+                if (B[i] <= B[j]) { // ^mc i j k B[i] B[j]
+                    A[k++] = B[i++]; // >ml i j k
+                } else {
+                    A[k++] = B[j++]; // >mr i j k
+                }
+            }
+            while (i <= mid) {
+                A[k++] = B[i++]; // >mx i j k
+            }
+            while (j <= high) {
+                A[k++] = B[j++]; // >my i j k
+            }
+        }
+    }
+}
+// @choose
+int ChoosePivot(ElemType A[], int low, int high, int mode) {
+    int mid = (low + high) / 2; // >choose low high mid mode
+    if (mode == 0) return low;
+    if (mode == 1) return mid;
+    if (mode == 2) return high;
+    int x = low, y = mid, z = high, t;
+    if (A[x] > A[y]) { t = x; x = y; y = t; } // ^median x y
+    if (A[y] > A[z]) { t = y; y = z; z = t; } // ^median y z
+    if (A[x] > A[y]) { t = x; x = y; y = t; } // ^median x y
+    return y;
+}
+
+void Swap(ElemType A[], int i, int j) {
+    ElemType t = A[i];
+    A[i] = A[j];
+    A[j] = t;
+}
+// @hole
+int Partition(ElemType A[], int low, int high, int mode) {
+    int p = ChoosePivot(A, low, high, mode); // >picked low high p A[p]
+    if (p != low) {
+        Swap(A, low, p); // >pivotSwap low high p
+    }
+    ElemType pivot = A[low]; // >qp low high pivot
+    while (low < high) {
+        while (low < high) {
+            if (A[high] < pivot) break; // ^qr low high pivot
+            --high;
+        }
+        if (low < high) {
+            A[low] = A[high]; // >qa low high pivot
+        }
+        while (low < high) {
+            if (A[low] > pivot) break; // ^ql low high pivot
+            ++low;
+        }
+        if (low < high) {
+            A[high] = A[low]; // >qb low high pivot
+        }
+    }
+    A[low] = pivot; // >qf low high pivot
+    return low;
+}
+// @exchange
+int Partition(ElemType A[], int low, int high, int mode) {
+    int p = ChoosePivot(A, low, high, mode); // >picked low high p A[p]
+    if (p != low) {
+        Swap(A, low, p); // >pivotSwap low high p
+    }
+    int first = low;
+    ElemType pivot = A[first]; // >qp low high pivot
+    while (low < high) {
+        while (low < high) {
+            if (A[high] < pivot) break; // ^qr low high pivot
+            --high;
+        }
+        while (low < high) {
+            if (A[low] > pivot) break; // ^ql low high pivot
+            ++low;
+        }
+        if (low < high) {
+            Swap(A, low, high); // >cross low high pivot
+        }
+    }
+    if (first != low) {
+        Swap(A, first, low); // >restore first low high pivot
+    }
+    return low; // ^qf low high pivot
+}
+// @recurse
+void QuickSort(ElemType A[], int low, int high, int mode) {
+    if (low < high) {
+        int p = Partition(A, low, high, mode);
+        QuickSort(A, low, p - 1, mode);
+        QuickSort(A, p + 1, high, mode);
+    }
+}
+// @shell
+void ShellSort(ElemType A[], int n, const int gaps[], int count) {
+    for (int t = 0; t < count; ++t) {
+        int dk = gaps[t]; // >gap dk n
+        for (int i = dk + 1; i <= n; ++i) {
+            if (A[i] < A[i - dk]) { // ^pair dk i A[i] A[i-dk]
+                A[0] = A[i]; // >keep dk i A[0]
+                int j = i - dk;
+                do {
+                    A[j + dk] = A[j]; // >move dk i j A[0] A[j]
+                    j -= dk;
+                    if (j <= 0) break;
+                } while (A[0] < A[j]); // ^scan dk i j A[0] A[j]
+                A[j + dk] = A[0]; // >fill dk i j A[0]
+            }
+        }
+    }
+}
+// @build
+void AdjustDown(ElemType A[], int k, int len, int minHeap) {
+    A[0] = A[k]; // >ht k len A[0]
+    for (int i = 2 * k; i <= len; i *= 2) {
+        if (i < len) {
+            if (minHeap ? A[i] > A[i+1] : A[i] < A[i+1]) ++i; // ^hc k i len A[0]
+        }
+        if (minHeap ? A[0] <= A[i] : A[0] >= A[i]) break; // ^hk k i len A[0]
+        A[k] = A[i]; // >hm k i len A[0]
+        k = i;
+    }
+    A[k] = A[0]; // >hw k len A[0]
+}
+
+void BuildHeap(ElemType A[], int len, int minHeap) {
+    for (int k = len / 2; k >= 1; --k) // ^beginHeap len
+        AdjustDown(A, k, len, minHeap);
+} // ^heapBuilt len
+// @insert
+int HeapInsert(ElemType A[], int len, ElemType value, int minHeap) {
+    if (len >= 64) return len;
+    int k = len + 1; // >append k value
+    A[0] = value; // >upHold k A[0]
+    while (k > 1) {
+        int p = k / 2;
+        if (minHeap ? A[p] <= A[0] : A[p] >= A[0]) break; // ^upCheck k p A[0]
+        A[k] = A[p]; // >upMove k p A[0]
+        k = p;
+    }
+    A[k] = A[0]; // >upPlace k A[0]
+    return len + 1;
+}
+// @delete
+int DeleteTop(ElemType A[], int len, int minHeap) {
+    if (len == 0) return 0;
+    // 堆顶出堆后由末项补位。
+    A[1] = A[len--]; // ^remove len A[1]
+    if (len > 1) // ^replace len
+        AdjustDown(A, 1, len, minHeap);
+    return len;
+}

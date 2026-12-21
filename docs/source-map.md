@@ -10,6 +10,7 @@
 
 | 内容 | 脚本 |
 | --- | --- |
+| [排序扩展源码](../scripts/sort_modes.c.in)与双语言模式 | [构建](../scripts/build_sort_modes.py) · [回归](../scripts/check_sort_modes.mjs) |
 | 简单选择的选小与选大 | [build_selection.py](../scripts/build_selection.py) |
 | 折半插入、希尔排序 | [build_insertions.py](../scripts/build_insertions.py) |
 | 大根堆与小根堆 | [build_heap_sort.py](../scripts/build_heap_sort.py) |

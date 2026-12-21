@@ -2126,6 +2126,47 @@ button.planRow{border-radius:0;min-height:40px;padding:6px 0;color:#374356;font:
 #dagData .acts th{min-width:34px}
 #dagData .acts table{min-width:242px}
 #dagData .acts:empty{display:none}
+#sortLab .topline{flex-wrap:wrap;gap:10px}
+#sortTools,#sortTools>*,#sortTools label,#quickWays>.treeSwitch{display:flex;align-items:center}
+#sortTools,#sortTools>*:not(.treeSwitch){flex-wrap:wrap;gap:12px}
+#sortTools{margin:0 0 14px;color:#656972;font-size:13px}
+#sortTools label{gap:8px}
+#sortTools :is(input,select,.outline){border:1px solid #dce0e6;border-radius:9px;background:white;height:34px;padding:0 10px;color:var(--text);font-size:13px}
+#sortTools select{font-weight:500;cursor:pointer}
+#sortTools .treeSwitch button{white-space:nowrap}
+#gapValues{width:148px}
+#heapKey{width:90px}
+#sortTools input{font-family:var(--mono)}
+#gapNote{font-size:12px;color:#687386}
+#summaryPanel{margin-top:14px;overflow:hidden}
+#summaryPanel summary{display:flex;gap:10px;align-items:center;padding:15px 19px;font-size:14px;font-weight:600;cursor:pointer;list-style:none}
+#summaryPanel summary::-webkit-details-marker{display:none}
+#summaryPanel summary .ico{height:15px;width:15px;color:#777e8a;transform:rotate(-90deg)}
+#summaryPanel[open] summary .ico{transform:none}
+#summaryInfo{margin-left:auto;font-size:12px;color:#707680;font-weight:400}
+#summaryScroll{overflow:auto;max-height:345px;overscroll-behavior:contain}
+#summaryPanel table{border-collapse:separate;border-spacing:0;min-width:100%;text-align:right;white-space:nowrap;font:13px var(--mono)}
+#summaryPanel :is(td,th){border-top:1px solid #eceff3;padding:10px 16px}
+#summaryPanel th{position:sticky;top:0;background:#f7f8fa;color:#636978;font:500 12px system-ui}
+#summaryPanel :is(th,td):nth-child(-n+2){text-align:left}
+#summaryPanel td:first-child{position:sticky;left:0;background:inherit}
+#summaryPanel th:first-child{left:0;z-index:2}
+#summaryBody tr{cursor:pointer;background:white}
+#summaryBody tr:hover{background:#f6f8fb}
+#summaryBody tr[aria-current]{color:#1e55af;background:#ecf3ff}
+#summaryBody tr:last-child{font-weight:600;cursor:default;background:#f7f8fa}
+#summaryBody button{font-size:13px;font-weight:600}
+#summaryNote{font-size:12px;color:#69707c;margin:12px 18px;line-height:1.6}
+@media(max-width:600px){
+ #sortTools .treeSwitch button{padding:0 10px}
+ #sortTools,#sortTools>*:not(.treeSwitch){gap:8px}
+ #summaryPanel :is(td,th){padding:9px 10px}
+ #summaryPanel summary{padding:13px}
+}
+
+@supports (appearance:base-select){
+ #sortTools select::picker-icon{display:block;content:"⌄";color:#707681;margin-left:10px}
+}
 </style>
 </head>
 <body>
@@ -2201,9 +2242,42 @@ button.planRow{border-radius:0;min-height:40px;padding:6px 0;color:#374356;font:
   <div class="sizing"><span>长度</span><div class="stepper"><button id="dec" type="button" aria-label="减少一个数字"><i data-ico="minus"></i></button><input type="number" id="size" aria-label="数组长度" min="2" max="64"><button type="button" id="inc" aria-label="增加一个数字"><i data-ico="plus"></i></button></div></div>
   <button id="random" type="button" class="outline"><i data-ico="shuffle"></i>随机生成</button>
  </form>
+ <div id="sortTools" hidden>
+  <div id="mergeWays" class="treeSwitch" role="group" aria-label="归并方式" hidden>
+   <button data-way="recursive" aria-pressed="true">递归归并</button>
+   <button data-way="merge" aria-pressed="false">自底向上</button>
+  </div>
+  <div id="quickWays" hidden>
+   <div class="treeSwitch" role="group" aria-label="划分方式">
+    <button data-way="hole" aria-pressed="true">挖坑填数</button>
+    <button data-way="exchange" aria-pressed="false">双指针交换</button>
+   </div>
+   <label>枢轴<select id="pivotMethod" aria-label="枢轴选择策略">
+    <option value="0">首元素</option><option value="1">中间元素</option>
+    <option value="2">末元素</option><option value="3">三数取中</option>
+   </select></label>
+  </div>
+  <form id="gapWays" hidden>
+   <label>增量<select id="gapMethod" aria-label="增量策略">
+    <option value="auto">自动</option><option value="book">教材 5 → 3 → 1</option>
+    <option value="half">逐次折半</option><option value="custom">自定义</option>
+   </select></label>
+   <span id="gapNote"></span>
+   <label id="customGaps" hidden><input id="gapValues" aria-label="自定义增量序列" value="5, 3, 1" maxlength="256"><button class="outline">应用增量</button></label>
+  </form>
+  <form id="heapWays" hidden>
+   <div class="treeSwitch" role="group" aria-label="堆操作">
+    <button type="button" data-way="sort" aria-pressed="true">堆排序</button>
+    <button type="button" data-way="insert" aria-pressed="false">插入</button>
+    <button type="button" data-way="delete" aria-pressed="false">删除堆顶</button>
+   </div>
+   <label id="heapKeyBox" hidden>新值<input id="heapKey" aria-label="待插入的值" value="96" maxlength="16"><button class="outline">应用</button></label>
+   <button type="button" id="jumpOperation" class="soft" hidden>跳到操作</button>
+  </form>
+ </div>
  <div id="warning" role="alert" hidden></div>
  <section class="card visual">
-  <div class="topline"><div class="metrics"><span><span id="cmpLabel">比较</span> <b id="countCmp"></b></span><span id="heapRoundMetric" hidden title="本轮已比较次数 / 本轮比较总次数">本轮比较 <b id="heapRoundCmp"></b> <b id="heapRoundTotal"></b></span><span>写入 <b id="countWrites"></b></span><span id="quickPivot" class="sortTemp" hidden><span id="pivotLabel">暂存首元素</span> <b id="pivotValue"></b></span>
+  <div class="topline"><div class="metrics"><span><span id="cmpLabel">比较</span> <b id="countCmp"></b></span><span id="heapRoundMetric" hidden title="本轮已比较次数 / 本轮比较总次数">本轮比较 <b id="heapRoundCmp"></b> <b id="heapRoundTotal"></b></span><span>移动 <b id="countMoves"></b></span><span>写入 <b id="countWrites"></b></span><span id="quickPivot" class="sortTemp" hidden><span id="pivotLabel">暂存首元素</span> <b id="pivotValue"></b></span>
     <span id="insertionSentinel" class="sortTemp" hidden><span aria-hidden="true">💂</span> 哨兵 A[0] <b id="sentinelValue"></b></span></div>
    <div class="legend"><span><i></i><span id="readLegend">比较中</span></span><span><i></i><span id="writeLegend">交换 / 写入</span></span><span><i></i><span id="sortedLegend">已就位</span></span><span id="candidateLegend" hidden><i></i><span id="candidateLabel">当前最小</span> <b id="candidateValue"></b></span></div>
   </div>
@@ -2217,7 +2291,7 @@ button.planRow{border-radius:0;min-height:40px;padding:6px 0;color:#374356;font:
   </div>
   <div id="insertionGuide" hidden></div>
   <div id="heapPane" hidden>
-   <div id="heapMeta"><span id="heapPhase"></span><span>待排 <b id="heapSize"></b></span><span id="heapOrder"></span><span id="heapHeld">暂存 A[0]<b id="heapTemp"></b></span></div>
+   <div id="heapMeta"><span id="heapPhase"></span><span><span id="heapSizeLabel">待排</span> <b id="heapSize"></b></span><span id="heapOrder"></span><span id="heapHeld">暂存 A[0]<b id="heapTemp"></b></span></div>
    <div id="heapStage" tabindex="0" aria-label="堆的完全二叉树"><div id="heapTree" role="img"></div></div>
   </div>
   <div id="mergeMeta" hidden><strong id="mergePhase"></strong><span id="mergeBounds"></span><span id="mergeRead"></span></div>
@@ -2244,6 +2318,13 @@ button.planRow{border-radius:0;min-height:40px;padding:6px 0;color:#374356;font:
    <label class="speed"><select aria-label="播放速度" id="speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select><i data-ico="down"></i></label>
   </div>
  </section>
+ <details class="card" id="summaryPanel">
+  <summary><i data-ico="down"></i>逐轮汇总 <span id="summaryInfo"></span></summary>
+  <div id="summaryScroll" tabindex="0" role="region" aria-label="逐轮结果与操作次数">
+   <table><thead id="summaryHead"></thead><tbody id="summaryBody"></tbody></table>
+  </div>
+  <p id="summaryNote"></p>
+ </details>
  <div class="details">
   <section class="card recordCard">
    <div class="panelhead"><h2><i data-ico="history"></i>步骤记录</h2><span id="totalSteps"></span></div>
@@ -3349,7 +3430,7 @@ function attachQuickTree(steps,rounds){
  let nodes=[root],active=0,depth=1,frame;
  steps.forEach((s,at)=>{
   const {low,high}=s.vars;
-  if(s.tag==='qp'){
+  if(s.tag==='choose'||(s.tag==='qp'&&rounds[s.round-1].start===at)){
    active=nodes.findIndex(n=>n.low===low&&n.high===high);
    const node=nodes[active],round=rounds[s.round-1];
    round.label='第 '+node.depth+' 层 · '+round.label;
@@ -3372,22 +3453,28 @@ function attachQuickTree(steps,rounds){
   s.tree=frame;
  });
 }
+const sortModes={"merge": {"code": {"c": "#include <stdio.h>\ntypedef double ElemType;\n\nvoid MergeSort(ElemType A[], int n) {\n    ElemType B[64];\n    for (int width = 1; width < n; width *= 2) {\n        for (int low = 0; low + width < n; low += 2 * width) {\n            int mid = low + width - 1;\n            int high = low + 2 * width - 1;\n            if (high >= n) high = n - 1;\n            for (int p = low; p <= high; ++p)\n                B[p] = A[p];\n            int i = low, j = mid + 1, k = low;\n            while (i <= mid && j <= high) {\n                if (B[i] <= B[j]) {\n                    A[k++] = B[i++];\n                } else {\n                    A[k++] = B[j++];\n                }\n            }\n            while (i <= mid) {\n                A[k++] = B[i++];\n            }\n            while (j <= high) {\n                A[k++] = B[j++];\n            }\n        }\n    }\n}\n\nint main(void) {\n    ElemType A[65] = {INPUT};\n    int n = LENGTH;\n    MergeSort(A, n);\n    for (int i = 0; i < n + 0; ++i)\n        printf(\"%.15g \", A[i]);\n    return 0;\n}\n", "cpp": "#include <iostream>\n#include <iomanip>\nusing ElemType = double;\n\nvoid MergeSort(ElemType A[], int n) {\n    ElemType B[64];\n    for (int width = 1; width < n; width *= 2) {\n        for (int low = 0; low + width < n; low += 2 * width) {\n            const auto mid = low + width - 1;\n            int high = low + 2 * width - 1;\n            if (high >= n) high = n - 1;\n            for (int p = low; p <= high; ++p)\n                B[p] = A[p];\n            int i = low, j = mid + 1, k = low;\n            while (i <= mid && j <= high) {\n                if (B[i] <= B[j]) {\n                    A[k++] = B[i++];\n                } else {\n                    A[k++] = B[j++];\n                }\n            }\n            while (i <= mid) {\n                A[k++] = B[i++];\n            }\n            while (j <= high) {\n                A[k++] = B[j++];\n            }\n        }\n    }\n}\n\nint main(void) {\n    ElemType A[65] = {INPUT};\n    int n = LENGTH;\n    MergeSort(A, n);\n    for (int i = 0; i < n + 0; ++i)\n        std::cout << std::setprecision(15) << A[i] << ' ';\n    return 0;\n}\n"}, "core": {"c": "void MergeSort(ElemType A[], int n) {\n    ElemType B[64];\n    for (int width = 1; width < n; width *= 2) {\n        for (int low = 0; low + width < n; low += 2 * width) {\n            int mid = low + width - 1;\n            int high = low + 2 * width - 1;\n            if (high >= n) high = n - 1;\n            for (int p = low; p <= high; ++p)\n                B[p] = A[p];\n            int i = low, j = mid + 1, k = low;\n            while (i <= mid && j <= high) {\n                if (B[i] <= B[j]) {\n                    A[k++] = B[i++];\n                } else {\n                    A[k++] = B[j++];\n                }\n            }\n            while (i <= mid) {\n                A[k++] = B[i++];\n            }\n            while (j <= high) {\n                A[k++] = B[j++];\n            }\n        }\n    }\n}", "cpp": "void MergeSort(ElemType A[], int n) {\n    ElemType B[64];\n    for (int width = 1; width < n; width *= 2) {\n        for (int low = 0; low + width < n; low += 2 * width) {\n            const auto mid = low + width - 1;\n            int high = low + 2 * width - 1;\n            if (high >= n) high = n - 1;\n            for (int p = low; p <= high; ++p)\n                B[p] = A[p];\n            int i = low, j = mid + 1, k = low;\n            while (i <= mid && j <= high) {\n                if (B[i] <= B[j]) {\n                    A[k++] = B[i++];\n                } else {\n                    A[k++] = B[j++];\n                }\n            }\n            while (i <= mid) {\n                A[k++] = B[i++];\n            }\n            while (j <= high) {\n                A[k++] = B[j++];\n            }\n        }\n    }\n}"}, "events": [["mt", ["width", "low", "mid", "high", "i", "j", "k"]], ["mc", ["i", "j", "k", "B[i]", "B[j]"]], ["ml", ["i", "j", "k"]], ["mr", ["i", "j", "k"]], ["mx", ["i", "j", "k"]], ["my", ["i", "j", "k"]]], "binary": {"c": "AGFzbQEAAAABHQRgCX9/fHx8fHx8fABgAAF/YAJ/fwBgA39/fAF/Ag4BA2VudgZyZXBvcnQAAAMFBAEBAgMFAwEAAgYIAX8BQYCABAsHJwQGbWVtb3J5AgAHYWRkcmVzcwABCmluY3JlbWVudHMAAgNydW4ABAq4CAQIAEGAgISAAAsIAEGQhISAAAuQCAQFfwF8En8FfCOAgICAAEGABGsiAiSAgICAAAJAIAFBAkgNAEEBIQMDQCADQQR0IQRBACADQQF0IgVrIQYgA7chByACIQhBACEJIAAhCkEAIQsgBSEMQQAhDQNAIA0iDiAFaiINIAEgDSABSBsiD0F/aiEQIAEgDCABIAxIGyERIA4gA2oiEkF/aiETAkAgDiAPTg0AIAYgC2wgEWoiFEF/aiEVIA4hFgJAIBRBA3FFDQBBACAJIBFqQQNxayEXQQAhGCAKIRYgCCEUA0AgFCAWKwMAOQMAIBZBCGohFiAUQQhqIRQgFyAYQX9qIhhHDQALIA4gGGshFgsgFUEDSQ0AIBZBA3QhFSARIBZrIRkgAiEYIAAhFwNAIBggFWoiFiAXIBVqIhQrAwA5AwAgFkEIaiAUQQhqKwMAOQMAIBZBEGogFEEQaisDADkDACAWQRhqIBRBGGorAwA5AwAgF0EgaiEXIBhBIGohGCAZQXxqIhkNAAsLQQBBCiAHIA63IhogE7cgELcgGiAStyAaEICAgIAAAkACQCADQQFODQAgEiEWIA4hFAwBCyASIRYgDiEUIAohGCASIA9ODQADQEEBQQwgDrciGyAWtyIcIBS3IAIgDkEDdGorAwAiGiACIBZBA3RqKwMAIh1EAAAAAAAAAABEAAAAAAAAAAAQgICAgAAgFEEBaiIUtyEeAkACQCAaIB1lRQ0AIBggGjkDAEECQQ0gDkEBaiIOtyAcIB5EAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAAAQgICAgAAMAQsgGCAdOQMAQQNBDyAbIBZBAWoiFrcgHkQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAABCAgICAAAsgDiASTg0BIBhBCGohGCAWIA9IDQALCwJAIA4gEk4NACAAIBRBA3RqIRggAiAOQQN0aiEXIBa3IRoDQCAYIBcrAwA5AwBBBEETIA5BAWoiDrcgGiAUQQFqIhS3RAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAIBdBCGohFyAYQQhqIRggDiASSA0ACwsCQCAWIA9ODQAgFEEBaiEYIAAgFEEDdGohFCACIBZBA3RqIRcgDrchGgNAIBQgFysDADkDAEEFQRYgGiAWQQFqIha3IBi3RAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAIBdBCGohFyAUQQhqIRQgGEEBaiEYIBEgFkcNAAsLIAkgBWshCSAKIARqIQogCCAEaiEIIAtBAWohCyAMIAVqIQwgDSADaiABSA0ACyAFIQMgBSABSA0ACwsgAkGABGokgICAgAALEgBBgICEgAAgABCDgICAACAACw==", "cpp": "AGFzbQEAAAABHQRgCX9/fHx8fHx8fABgAAF/YAJ/fwBgA39/fAF/Ag4BA2VudgZyZXBvcnQAAAMFBAEBAgMFAwEAAgYIAX8BQYCABAsHJwQGbWVtb3J5AgAHYWRkcmVzcwABCmluY3JlbWVudHMAAgNydW4ABAq4CAQIAEGAgoSAAAsIAEGAgISAAAuQCAQFfwF8En8FfCOAgICAAEGABGsiAiSAgICAAAJAIAFBAkgNAEEBIQMDQCADQQR0IQRBACADQQF0IgVrIQYgA7chByACIQhBACEJIAAhCkEAIQsgBSEMQQAhDQNAIA0iDiAFaiINIAEgDSABSBsiD0F/aiEQIAEgDCABIAxIGyERIA4gA2oiEkF/aiETAkAgDiAPTg0AIAYgC2wgEWoiFEF/aiEVIA4hFgJAIBRBA3FFDQBBACAJIBFqQQNxayEXQQAhGCAKIRYgCCEUA0AgFCAWKwMAOQMAIBZBCGohFiAUQQhqIRQgFyAYQX9qIhhHDQALIA4gGGshFgsgFUEDSQ0AIBZBA3QhFSARIBZrIRkgAiEYIAAhFwNAIBggFWoiFiAXIBVqIhQrAwA5AwAgFkEIaiAUQQhqKwMAOQMAIBZBEGogFEEQaisDADkDACAWQRhqIBRBGGorAwA5AwAgF0EgaiEXIBhBIGohGCAZQXxqIhkNAAsLQQBBCiAHIA63IhogE7cgELcgGiAStyAaEICAgIAAAkACQCADQQFODQAgEiEWIA4hFAwBCyASIRYgDiEUIAohGCASIA9ODQADQEEBQQwgDrciGyAWtyIcIBS3IAIgDkEDdGorAwAiGiACIBZBA3RqKwMAIh1EAAAAAAAAAABEAAAAAAAAAAAQgICAgAAgFEEBaiIUtyEeAkACQCAaIB1lRQ0AIBggGjkDAEECQQ0gDkEBaiIOtyAcIB5EAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAAAQgICAgAAMAQsgGCAdOQMAQQNBDyAbIBZBAWoiFrcgHkQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAABCAgICAAAsgDiASTg0BIBhBCGohGCAWIA9IDQALCwJAIA4gEk4NACAAIBRBA3RqIRggAiAOQQN0aiEXIBa3IRoDQCAYIBcrAwA5AwBBBEETIA5BAWoiDrcgGiAUQQFqIhS3RAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAIBdBCGohFyAYQQhqIRggDiASSA0ACwsCQCAWIA9ODQAgFEEBaiEYIAAgFEEDdGohFCACIBZBA3RqIRcgDrchGgNAIBQgFysDADkDAEEFQRYgGiAWQQFqIha3IBi3RAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAIBdBCGohFyAUQQhqIRQgGEEBaiEYIBEgFkcNAAsLIAkgBWshCSAKIARqIQogCCAEaiEIIAtBAWohCyAMIAVqIQwgDSADaiABSA0ACyAFIQMgBSABSA0ACwsgAkGABGokgICAgAALEgBBgIKEgAAgABCDgICAACAACw=="}}, "hole": {"code": {"c": "#include <stdio.h>\ntypedef double ElemType;\n\nint ChoosePivot(ElemType A[], int low, int high, int mode) {\n    int mid = (low + high) / 2;\n    if (mode == 0) return low;\n    if (mode == 1) return mid;\n    if (mode == 2) return high;\n    int x = low, y = mid, z = high, t;\n    if (A[x] > A[y]) { t = x; x = y; y = t; }\n    if (A[y] > A[z]) { t = y; y = z; z = t; }\n    if (A[x] > A[y]) { t = x; x = y; y = t; }\n    return y;\n}\n\nvoid Swap(ElemType A[], int i, int j) {\n    ElemType t = A[i];\n    A[i] = A[j];\n    A[j] = t;\n}\n\nint Partition(ElemType A[], int low, int high, int mode) {\n    int p = ChoosePivot(A, low, high, mode);\n    if (p != low) {\n        Swap(A, low, p);\n    }\n    ElemType pivot = A[low];\n    while (low < high) {\n        while (low < high) {\n            if (A[high] < pivot) break;\n            --high;\n        }\n        if (low < high) {\n            A[low] = A[high];\n        }\n        while (low < high) {\n            if (A[low] > pivot) break;\n            ++low;\n        }\n        if (low < high) {\n            A[high] = A[low];\n        }\n    }\n    A[low] = pivot;\n    return low;\n}\n\nvoid QuickSort(ElemType A[], int low, int high, int mode) {\n    if (low < high) {\n        int p = Partition(A, low, high, mode);\n        QuickSort(A, low, p - 1, mode);\n        QuickSort(A, p + 1, high, mode);\n    }\n}\n\nint main(void) {\n    ElemType A[65] = {INPUT};\n    int n = LENGTH;\n    QuickSort(A, 0, n - 1, MODE);\n    for (int i = 0; i < n + 0; ++i)\n        printf(\"%.15g \", A[i]);\n    return 0;\n}\n", "cpp": "#include <iostream>\n#include <iomanip>\nusing ElemType = double;\n\nint ChoosePivot(ElemType A[], int low, int high, int mode) {\n    const auto mid = (low + high) / 2;\n    if (mode == 0) return low;\n    if (mode == 1) return mid;\n    if (mode == 2) return high;\n    int x = low, y = mid, z = high, t;\n    if (A[x] > A[y]) { t = x; x = y; y = t; }\n    if (A[y] > A[z]) { t = y; y = z; z = t; }\n    if (A[x] > A[y]) { t = x; x = y; y = t; }\n    return y;\n}\n\nvoid Swap(ElemType A[], int i, int j) {\n    ElemType t = A[i];\n    A[i] = A[j];\n    A[j] = t;\n}\n\nint Partition(ElemType A[], int low, int high, int mode) {\n    int p = ChoosePivot(A, low, high, mode);\n    if (p != low) {\n        Swap(A, low, p);\n    }\n    const auto pivot = A[low];\n    while (low < high) {\n        while (low < high) {\n            if (A[high] < pivot) break;\n            --high;\n        }\n        if (low < high) {\n            A[low] = A[high];\n        }\n        while (low < high) {\n            if (A[low] > pivot) break;\n            ++low;\n        }\n        if (low < high) {\n            A[high] = A[low];\n        }\n    }\n    A[low] = pivot;\n    return low;\n}\n\nvoid QuickSort(ElemType A[], int low, int high, int mode) {\n    if (low < high) {\n        int p = Partition(A, low, high, mode);\n        QuickSort(A, low, p - 1, mode);\n        QuickSort(A, p + 1, high, mode);\n    }\n}\n\nint main(void) {\n    ElemType A[65] = {INPUT};\n    int n = LENGTH;\n    QuickSort(A, 0, n - 1, MODE);\n    for (int i = 0; i < n + 0; ++i)\n        std::cout << std::setprecision(15) << A[i] << ' ';\n    return 0;\n}\n"}, "core": {"c": "int ChoosePivot(ElemType A[], int low, int high, int mode) {\n    int mid = (low + high) / 2;\n    if (mode == 0) return low;\n    if (mode == 1) return mid;\n    if (mode == 2) return high;\n    int x = low, y = mid, z = high, t;\n    if (A[x] > A[y]) { t = x; x = y; y = t; }\n    if (A[y] > A[z]) { t = y; y = z; z = t; }\n    if (A[x] > A[y]) { t = x; x = y; y = t; }\n    return y;\n}\n\nvoid Swap(ElemType A[], int i, int j) {\n    ElemType t = A[i];\n    A[i] = A[j];\n    A[j] = t;\n}\n\nint Partition(ElemType A[], int low, int high, int mode) {\n    int p = ChoosePivot(A, low, high, mode);\n    if (p != low) {\n        Swap(A, low, p);\n    }\n    ElemType pivot = A[low];\n    while (low < high) {\n        while (low < high) {\n            if (A[high] < pivot) break;\n            --high;\n        }\n        if (low < high) {\n            A[low] = A[high];\n        }\n        while (low < high) {\n            if (A[low] > pivot) break;\n            ++low;\n        }\n        if (low < high) {\n            A[high] = A[low];\n        }\n    }\n    A[low] = pivot;\n    return low;\n}\n\nvoid QuickSort(ElemType A[], int low, int high, int mode) {\n    if (low < high) {\n        int p = Partition(A, low, high, mode);\n        QuickSort(A, low, p - 1, mode);\n        QuickSort(A, p + 1, high, mode);\n    }\n}", "cpp": "int ChoosePivot(ElemType A[], int low, int high, int mode) {\n    const auto mid = (low + high) / 2;\n    if (mode == 0) return low;\n    if (mode == 1) return mid;\n    if (mode == 2) return high;\n    int x = low, y = mid, z = high, t;\n    if (A[x] > A[y]) { t = x; x = y; y = t; }\n    if (A[y] > A[z]) { t = y; y = z; z = t; }\n    if (A[x] > A[y]) { t = x; x = y; y = t; }\n    return y;\n}\n\nvoid Swap(ElemType A[], int i, int j) {\n    ElemType t = A[i];\n    A[i] = A[j];\n    A[j] = t;\n}\n\nint Partition(ElemType A[], int low, int high, int mode) {\n    int p = ChoosePivot(A, low, high, mode);\n    if (p != low) {\n        Swap(A, low, p);\n    }\n    const auto pivot = A[low];\n    while (low < high) {\n        while (low < high) {\n            if (A[high] < pivot) break;\n            --high;\n        }\n        if (low < high) {\n            A[low] = A[high];\n        }\n        while (low < high) {\n            if (A[low] > pivot) break;\n            ++low;\n        }\n        if (low < high) {\n            A[high] = A[low];\n        }\n    }\n    A[low] = pivot;\n    return low;\n}\n\nvoid QuickSort(ElemType A[], int low, int high, int mode) {\n    if (low < high) {\n        int p = Partition(A, low, high, mode);\n        QuickSort(A, low, p - 1, mode);\n        QuickSort(A, p + 1, high, mode);\n    }\n}"}, "events": [["choose", ["low", "high", "mid", "mode"]], ["median", ["x", "y"]], ["median", ["y", "z"]], ["median", ["x", "y"]], ["picked", ["low", "high", "p", "A[p]"]], ["pivotSwap", ["low", "high", "p"]], ["qp", ["low", "high", "pivot"]], ["qr", ["low", "high", "pivot"]], ["qa", ["low", "high", "pivot"]], ["ql", ["low", "high", "pivot"]], ["qb", ["low", "high", "pivot"]], ["qf", ["low", "high", "pivot"]]], "binary": {"c": "AGFzbQEAAAABJwVgCX9/fHx8fHx8fABgAAF/YAR/f39/AX9gBH9/f38AYAN/f3wBfwIOAQNlbnYGcmVwb3J0AAADBwYBAQICAwQFAwEAAgcnBAZtZW1vcnkCAAdhZGRyZXNzAAEKaW5jcmVtZW50cwACA3J1bgAGCqsJBggAQYCAhIAACwgAQZCEhIAAC/gCBAJ8AX8BfAF/QQBBAiABtyIEIAK3IgUgAiABakECbSIGtyIHIAO3RAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAAkACQAJAAkAgAw4DAwABAgsgBg8LIAIPC0EBQQcgBCAHRAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAQQJBCCABIAYgACABQQN0aisDACAAIAZBA3RqKwMAZCIIGyIDtyAFRAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAQQNBCSAGIAEgCBsiAbcgAiADIAAgA0EDdGorAwAgACACQQN0aisDAGQbIgK3RAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAIAEgAiAAIAFBA3RqKwMAIAAgAkEDdGorAwBkGyEBCyABC8UFAwN8AX8BfEEEQRQgAbciBCACtyIFIAAgASACIAMQg4CAgAAiA7ciBiAAIANBA3RqIgcrAwBEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAAAQgICAgAACQCADIAFGDQAgACABQQN0aiIDKwMAIQggAyAHKwMAOQMAIAcgCDkDAEEFQRYgBCAFIAZEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAAAQgICAgAALQQZBGCAEIAUgACABQQN0aisDACIGRAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAAkAgASACTg0AA0AgACACQQN0aiEDIAG3IQQCQAJAA0BBB0EbIAQgArciBSAGRAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAIAMrAwAiCCAGYw0BIANBeGohAyABIAJBf2oiAkgNAAwCCwsgACABQQN0aiAIOQMAQQhBHyAEIAUgBkQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAABCAgICAAAsCQAJAIAEgAk4NACAAIAFBA3RqIQMgArchBAJAA0BBCUEiIAG3IgUgBCAGRAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAIAMrAwAiCCAGZA0BIANBCGohAyACIAFBAWoiAUcNAAsgAiEBDAILIAAgAkEDdGogCDkDAEEKQSYgBSAEIAZEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAAAQgICAgAALIAEgAkgNAQsLIAK3IQUgAbchBAsgACABQQN0aiAGOQMAQQtBKSAEIAUgBkQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAABCAgICAACABCzwBAX8CQCABIAJODQADQCAAIAEgACABIAIgAxCEgICAACIEQX9qIAMQhYCAgAAgBEEBaiIBIAJIDQALCwsZAEGAgISAAEEAIABBf2ogARCFgICAACAACw==", "cpp": "AGFzbQEAAAABJwVgCX9/fHx8fHx8fABgAAF/YAR/f39/AX9gBH9/f38AYAN/f3wBfwIOAQNlbnYGcmVwb3J0AAADBwYBAQICAwQFAwEAAgcnBAZtZW1vcnkCAAdhZGRyZXNzAAEKaW5jcmVtZW50cwACA3J1bgAGCqsJBggAQYCChIAACwgAQYCAhIAAC/gCBAJ8AX8BfAF/QQBBAiABtyIEIAK3IgUgAiABakECbSIGtyIHIAO3RAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAAkACQAJAAkAgAw4DAwABAgsgBg8LIAIPC0EBQQcgBCAHRAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAQQJBCCABIAYgACABQQN0aisDACAAIAZBA3RqKwMAZCIIGyIDtyAFRAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAQQNBCSAGIAEgCBsiAbcgAiADIAAgA0EDdGorAwAgACACQQN0aisDAGQbIgK3RAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAIAEgAiAAIAFBA3RqKwMAIAAgAkEDdGorAwBkGyEBCyABC8UFAwN8AX8BfEEEQRQgAbciBCACtyIFIAAgASACIAMQg4CAgAAiA7ciBiAAIANBA3RqIgcrAwBEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAAAQgICAgAACQCADIAFGDQAgACABQQN0aiIDKwMAIQggAyAHKwMAOQMAIAcgCDkDAEEFQRYgBCAFIAZEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAAAQgICAgAALQQZBGCAEIAUgACABQQN0aisDACIGRAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAAkAgASACTg0AA0AgACACQQN0aiEDIAG3IQQCQAJAA0BBB0EbIAQgArciBSAGRAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAIAMrAwAiCCAGYw0BIANBeGohAyABIAJBf2oiAkgNAAwCCwsgACABQQN0aiAIOQMAQQhBHyAEIAUgBkQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAABCAgICAAAsCQAJAIAEgAk4NACAAIAFBA3RqIQMgArchBAJAA0BBCUEiIAG3IgUgBCAGRAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAIAMrAwAiCCAGZA0BIANBCGohAyACIAFBAWoiAUcNAAsgAiEBDAILIAAgAkEDdGogCDkDAEEKQSYgBSAEIAZEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAAAQgICAgAALIAEgAkgNAQsLIAK3IQUgAbchBAsgACABQQN0aiAGOQMAQQtBKSAEIAUgBkQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAABCAgICAACABCzwBAX8CQCABIAJODQADQCAAIAEgACABIAIgAxCEgICAACIEQX9qIAMQhYCAgAAgBEEBaiIBIAJIDQALCwsZAEGAgoSAAEEAIABBf2ogARCFgICAACAACw=="}}, "exchange": {"code": {"c": "#include <stdio.h>\ntypedef double ElemType;\n\nint ChoosePivot(ElemType A[], int low, int high, int mode) {\n    int mid = (low + high) / 2;\n    if (mode == 0) return low;\n    if (mode == 1) return mid;\n    if (mode == 2) return high;\n    int x = low, y = mid, z = high, t;\n    if (A[x] > A[y]) { t = x; x = y; y = t; }\n    if (A[y] > A[z]) { t = y; y = z; z = t; }\n    if (A[x] > A[y]) { t = x; x = y; y = t; }\n    return y;\n}\n\nvoid Swap(ElemType A[], int i, int j) {\n    ElemType t = A[i];\n    A[i] = A[j];\n    A[j] = t;\n}\n\nint Partition(ElemType A[], int low, int high, int mode) {\n    int p = ChoosePivot(A, low, high, mode);\n    if (p != low) {\n        Swap(A, low, p);\n    }\n    int first = low;\n    ElemType pivot = A[first];\n    while (low < high) {\n        while (low < high) {\n            if (A[high] < pivot) break;\n            --high;\n        }\n        while (low < high) {\n            if (A[low] > pivot) break;\n            ++low;\n        }\n        if (low < high) {\n            Swap(A, low, high);\n        }\n    }\n    if (first != low) {\n        Swap(A, first, low);\n    }\n    return low;\n}\n\nvoid QuickSort(ElemType A[], int low, int high, int mode) {\n    if (low < high) {\n        int p = Partition(A, low, high, mode);\n        QuickSort(A, low, p - 1, mode);\n        QuickSort(A, p + 1, high, mode);\n    }\n}\n\nint main(void) {\n    ElemType A[65] = {INPUT};\n    int n = LENGTH;\n    QuickSort(A, 0, n - 1, MODE);\n    for (int i = 0; i < n + 0; ++i)\n        printf(\"%.15g \", A[i]);\n    return 0;\n}\n", "cpp": "#include <iostream>\n#include <iomanip>\nusing ElemType = double;\n\nint ChoosePivot(ElemType A[], int low, int high, int mode) {\n    const auto mid = (low + high) / 2;\n    if (mode == 0) return low;\n    if (mode == 1) return mid;\n    if (mode == 2) return high;\n    int x = low, y = mid, z = high, t;\n    if (A[x] > A[y]) { t = x; x = y; y = t; }\n    if (A[y] > A[z]) { t = y; y = z; z = t; }\n    if (A[x] > A[y]) { t = x; x = y; y = t; }\n    return y;\n}\n\nvoid Swap(ElemType A[], int i, int j) {\n    ElemType t = A[i];\n    A[i] = A[j];\n    A[j] = t;\n}\n\nint Partition(ElemType A[], int low, int high, int mode) {\n    int p = ChoosePivot(A, low, high, mode);\n    if (p != low) {\n        Swap(A, low, p);\n    }\n    const auto first = low;\n    const auto pivot = A[first];\n    while (low < high) {\n        while (low < high) {\n            if (A[high] < pivot) break;\n            --high;\n        }\n        while (low < high) {\n            if (A[low] > pivot) break;\n            ++low;\n        }\n        if (low < high) {\n            Swap(A, low, high);\n        }\n    }\n    if (first != low) {\n        Swap(A, first, low);\n    }\n    return low;\n}\n\nvoid QuickSort(ElemType A[], int low, int high, int mode) {\n    if (low < high) {\n        int p = Partition(A, low, high, mode);\n        QuickSort(A, low, p - 1, mode);\n        QuickSort(A, p + 1, high, mode);\n    }\n}\n\nint main(void) {\n    ElemType A[65] = {INPUT};\n    int n = LENGTH;\n    QuickSort(A, 0, n - 1, MODE);\n    for (int i = 0; i < n + 0; ++i)\n        std::cout << std::setprecision(15) << A[i] << ' ';\n    return 0;\n}\n"}, "core": {"c": "int ChoosePivot(ElemType A[], int low, int high, int mode) {\n    int mid = (low + high) / 2;\n    if (mode == 0) return low;\n    if (mode == 1) return mid;\n    if (mode == 2) return high;\n    int x = low, y = mid, z = high, t;\n    if (A[x] > A[y]) { t = x; x = y; y = t; }\n    if (A[y] > A[z]) { t = y; y = z; z = t; }\n    if (A[x] > A[y]) { t = x; x = y; y = t; }\n    return y;\n}\n\nvoid Swap(ElemType A[], int i, int j) {\n    ElemType t = A[i];\n    A[i] = A[j];\n    A[j] = t;\n}\n\nint Partition(ElemType A[], int low, int high, int mode) {\n    int p = ChoosePivot(A, low, high, mode);\n    if (p != low) {\n        Swap(A, low, p);\n    }\n    int first = low;\n    ElemType pivot = A[first];\n    while (low < high) {\n        while (low < high) {\n            if (A[high] < pivot) break;\n            --high;\n        }\n        while (low < high) {\n            if (A[low] > pivot) break;\n            ++low;\n        }\n        if (low < high) {\n            Swap(A, low, high);\n        }\n    }\n    if (first != low) {\n        Swap(A, first, low);\n    }\n    return low;\n}\n\nvoid QuickSort(ElemType A[], int low, int high, int mode) {\n    if (low < high) {\n        int p = Partition(A, low, high, mode);\n        QuickSort(A, low, p - 1, mode);\n        QuickSort(A, p + 1, high, mode);\n    }\n}", "cpp": "int ChoosePivot(ElemType A[], int low, int high, int mode) {\n    const auto mid = (low + high) / 2;\n    if (mode == 0) return low;\n    if (mode == 1) return mid;\n    if (mode == 2) return high;\n    int x = low, y = mid, z = high, t;\n    if (A[x] > A[y]) { t = x; x = y; y = t; }\n    if (A[y] > A[z]) { t = y; y = z; z = t; }\n    if (A[x] > A[y]) { t = x; x = y; y = t; }\n    return y;\n}\n\nvoid Swap(ElemType A[], int i, int j) {\n    ElemType t = A[i];\n    A[i] = A[j];\n    A[j] = t;\n}\n\nint Partition(ElemType A[], int low, int high, int mode) {\n    int p = ChoosePivot(A, low, high, mode);\n    if (p != low) {\n        Swap(A, low, p);\n    }\n    const auto first = low;\n    const auto pivot = A[first];\n    while (low < high) {\n        while (low < high) {\n            if (A[high] < pivot) break;\n            --high;\n        }\n        while (low < high) {\n            if (A[low] > pivot) break;\n            ++low;\n        }\n        if (low < high) {\n            Swap(A, low, high);\n        }\n    }\n    if (first != low) {\n        Swap(A, first, low);\n    }\n    return low;\n}\n\nvoid QuickSort(ElemType A[], int low, int high, int mode) {\n    if (low < high) {\n        int p = Partition(A, low, high, mode);\n        QuickSort(A, low, p - 1, mode);\n        QuickSort(A, p + 1, high, mode);\n    }\n}"}, "events": [["choose", ["low", "high", "mid", "mode"]], ["median", ["x", "y"]], ["median", ["y", "z"]], ["median", ["x", "y"]], ["picked", ["low", "high", "p", "A[p]"]], ["pivotSwap", ["low", "high", "p"]], ["qp", ["low", "high", "pivot"]], ["qr", ["low", "high", "pivot"]], ["ql", ["low", "high", "pivot"]], ["cross", ["low", "high", "pivot"]], ["restore", ["first", "low", "high", "pivot"]], ["qf", ["low", "high", "pivot"]]], "binary": {"c": "AGFzbQEAAAABJwVgCX9/fHx8fHx8fABgAAF/YAR/f39/AX9gBH9/f38AYAN/f3wBfwIOAQNlbnYGcmVwb3J0AAADBwYBAQICAwQFAwEAAgcnBAZtZW1vcnkCAAdhZGRyZXNzAAEKaW5jcmVtZW50cwACA3J1bgAGCtcJBggAQYCAhIAACwgAQZCEhIAAC/gCBAJ8AX8BfAF/QQBBAiABtyIEIAK3IgUgAiABakECbSIGtyIHIAO3RAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAAkACQAJAAkAgAw4DAwABAgsgBg8LIAIPC0EBQQcgBCAHRAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAQQJBCCABIAYgACABQQN0aisDACAAIAZBA3RqKwMAZCIIGyIDtyAFRAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAQQNBCSAGIAEgCBsiAbcgAiADIAAgA0EDdGorAwAgACACQQN0aisDAGQbIgK3RAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAIAEgAiAAIAFBA3RqKwMAIAAgAkEDdGorAwBkGyEBCyABC/EFBgN8AX8BfAF/AXwBf0EEQRQgAbciBCACtyIFIAAgASACIAMQg4CAgAAiA7ciBiAAIANBA3RqIgcrAwBEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAAAQgICAgAACQCADIAFGDQAgACABQQN0aiIDKwMAIQggAyAHKwMAOQMAIAcgCDkDAEEFQRYgBCAFIAZEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAAAQgICAgAALQQZBGSAEIAUgACABQQN0aiIJKwMAIgZEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAAAQgICAgAACQAJAAkACQCABIAJIDQAgASEHDAELIAEhBwNAIAAgAkEDdGohAyAHtyEFAkADQEEHQRwgBSACtyAGRAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAIAMrAwAgBmMNASADQXhqIQMgByACQX9qIgJIDQALCwJAAkAgByACTg0AIAAgB0EDdGohAyACtyEFAkADQEEIQSAgB7ciCCAFIAZEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAAAQgICAgAAgAysDACIKIAZkDQEgA0EIaiEDIAIgB0EBaiIHRw0ACyACIQcMAgsgAyAAIAJBA3RqIgsrAwA5AwAgCyAKOQMAQQlBJCAIIAUgBkQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAABCAgICAAAsgByACSA0BCwsgASAHRw0BCyACtyEFIAe3IQgMAQsgCSsDACEFIAkgACAHQQN0aiIDKwMAOQMAIAMgBTkDAEEKQSggBCAHtyIIIAK3IgUgBkQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAABCAgICAAAtBC0EqIAggBSAGRAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAIAcLPAEBfwJAIAEgAk4NAANAIAAgASAAIAEgAiADEISAgIAAIgRBf2ogAxCFgICAACAEQQFqIgEgAkgNAAsLCxkAQYCAhIAAQQAgAEF/aiABEIWAgIAAIAAL", "cpp": "AGFzbQEAAAABJwVgCX9/fHx8fHx8fABgAAF/YAR/f39/AX9gBH9/f38AYAN/f3wBfwIOAQNlbnYGcmVwb3J0AAADBwYBAQICAwQFAwEAAgcnBAZtZW1vcnkCAAdhZGRyZXNzAAEKaW5jcmVtZW50cwACA3J1bgAGCtcJBggAQYCChIAACwgAQYCAhIAAC/gCBAJ8AX8BfAF/QQBBAiABtyIEIAK3IgUgAiABakECbSIGtyIHIAO3RAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAAkACQAJAAkAgAw4DAwABAgsgBg8LIAIPC0EBQQcgBCAHRAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAQQJBCCABIAYgACABQQN0aisDACAAIAZBA3RqKwMAZCIIGyIDtyAFRAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAQQNBCSAGIAEgCBsiAbcgAiADIAAgA0EDdGorAwAgACACQQN0aisDAGQbIgK3RAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAIAEgAiAAIAFBA3RqKwMAIAAgAkEDdGorAwBkGyEBCyABC/EFBgN8AX8BfAF/AXwBf0EEQRQgAbciBCACtyIFIAAgASACIAMQg4CAgAAiA7ciBiAAIANBA3RqIgcrAwBEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAAAQgICAgAACQCADIAFGDQAgACABQQN0aiIDKwMAIQggAyAHKwMAOQMAIAcgCDkDAEEFQRYgBCAFIAZEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAAAQgICAgAALQQZBGSAEIAUgACABQQN0aiIJKwMAIgZEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAAAQgICAgAACQAJAAkACQCABIAJIDQAgASEHDAELIAEhBwNAIAAgAkEDdGohAyAHtyEFAkADQEEHQRwgBSACtyAGRAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAIAMrAwAgBmMNASADQXhqIQMgByACQX9qIgJIDQALCwJAAkAgByACTg0AIAAgB0EDdGohAyACtyEFAkADQEEIQSAgB7ciCCAFIAZEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAAAQgICAgAAgAysDACIKIAZkDQEgA0EIaiEDIAIgB0EBaiIHRw0ACyACIQcMAgsgAyAAIAJBA3RqIgsrAwA5AwAgCyAKOQMAQQlBJCAIIAUgBkQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAABCAgICAAAsgByACSA0BCwsgASAHRw0BCyACtyEFIAe3IQgMAQsgCSsDACEFIAkgACAHQQN0aiIDKwMAOQMAIAMgBTkDAEEKQSggBCAHtyIIIAK3IgUgBkQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAABCAgICAAAtBC0EqIAggBSAGRAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAIAcLPAEBfwJAIAEgAk4NAANAIAAgASAAIAEgAiADEISAgIAAIgRBf2ogAxCFgICAACAEQQFqIgEgAkgNAAsLCxkAQYCChIAAQQAgAEF/aiABEIWAgIAAIAAL"}}, "shell": {"code": {"c": "#include <stdio.h>\ntypedef double ElemType;\n\nvoid ShellSort(ElemType A[], int n, const int gaps[], int count) {\n    for (int t = 0; t < count; ++t) {\n        int dk = gaps[t];\n        for (int i = dk + 1; i <= n; ++i) {\n            if (A[i] < A[i - dk]) {\n                A[0] = A[i];\n                int j = i - dk;\n                do {\n                    A[j + dk] = A[j];\n                    j -= dk;\n                    if (j <= 0) break;\n                } while (A[0] < A[j]);\n                A[j + dk] = A[0];\n            }\n        }\n    }\n}\n\nint main(void) {\n    ElemType A[65] = {0, INPUT};\n    int n = LENGTH;\n    const int gaps[] = {GAPS};\n    ShellSort(A, n, gaps, COUNT);\n    for (int i = 1; i < n + 1; ++i)\n        printf(\"%.15g \", A[i]);\n    return 0;\n}\n", "cpp": "#include <iostream>\n#include <iomanip>\nusing ElemType = double;\n\nvoid ShellSort(ElemType A[], int n, const int gaps[], int count) {\n    for (int t = 0; t < count; ++t) {\n        const auto dk = gaps[t];\n        for (int i = dk + 1; i <= n; ++i) {\n            if (A[i] < A[i - dk]) {\n                A[0] = A[i];\n                int j = i - dk;\n                do {\n                    A[j + dk] = A[j];\n                    j -= dk;\n                    if (j <= 0) break;\n                } while (A[0] < A[j]);\n                A[j + dk] = A[0];\n            }\n        }\n    }\n}\n\nint main(void) {\n    ElemType A[65] = {0, INPUT};\n    int n = LENGTH;\n    const int gaps[] = {GAPS};\n    ShellSort(A, n, gaps, COUNT);\n    for (int i = 1; i < n + 1; ++i)\n        std::cout << std::setprecision(15) << A[i] << ' ';\n    return 0;\n}\n"}, "core": {"c": "void ShellSort(ElemType A[], int n, const int gaps[], int count) {\n    for (int t = 0; t < count; ++t) {\n        int dk = gaps[t];\n        for (int i = dk + 1; i <= n; ++i) {\n            if (A[i] < A[i - dk]) {\n                A[0] = A[i];\n                int j = i - dk;\n                do {\n                    A[j + dk] = A[j];\n                    j -= dk;\n                    if (j <= 0) break;\n                } while (A[0] < A[j]);\n                A[j + dk] = A[0];\n            }\n        }\n    }\n}", "cpp": "void ShellSort(ElemType A[], int n, const int gaps[], int count) {\n    for (int t = 0; t < count; ++t) {\n        const auto dk = gaps[t];\n        for (int i = dk + 1; i <= n; ++i) {\n            if (A[i] < A[i - dk]) {\n                A[0] = A[i];\n                int j = i - dk;\n                do {\n                    A[j + dk] = A[j];\n                    j -= dk;\n                    if (j <= 0) break;\n                } while (A[0] < A[j]);\n                A[j + dk] = A[0];\n            }\n        }\n    }\n}"}, "events": [["gap", ["dk", "n"]], ["pair", ["dk", "i", "A[i]", "A[i-dk]"]], ["keep", ["dk", "i", "A[0]"]], ["move", ["dk", "i", "j", "A[0]", "A[j]"]], ["scan", ["dk", "i", "j", "A[0]", "A[j]"]], ["fill", ["dk", "i", "j", "A[0]"]]], "binary": {"c": "AGFzbQEAAAABHwRgCX9/fHx8fHx8fABgAAF/YAR/f39/AGADf398AX8CDgEDZW52BnJlcG9ydAAAAwUEAQECAwUDAQACBycEBm1lbW9yeQIAB2FkZHJlc3MAAQppbmNyZW1lbnRzAAIDcnVuAAQKkgUECABBiICEgAALCABBkISEgAAL4gQIAXwCfwF8Bn8BfAN/AnwEfwJAIANBAUgNACABtyEEQQAhBQNAQQBBAyACIAVBAnRqKAIAIga3IgcgBEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAABCAgICAAAJAIAYgAU4NAEEAIAZrIQhBCCEJIAZBA3QiCkEIaiELQQggCmshDCAGIQ0DQEEBQQUgByANQQFqIg23Ig4gACANQQN0aiIPKwMAIAAgDSAGayIQQQN0aiIRKwMARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAAkAgDysDACISIBErAwBjRQ0AIAAgEjkDAEECQQYgByAOIBJEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAAAQgICAgAAgESsDACETIAshESAJIQ8gDCEUAkADQCAAIBFqIBM5AwBBA0EJIAcgDiAQtyAAKwMAIAAgD2oiFSsDAEQAAAAAAAAAAEQAAAAAAAAAABCAgICAACAAKwMAIRIgCCAQaiIWQQFIDQEgECAGayEQQQRBDCAHIA4gFrggEiAAIBRqIhcrAwBEAAAAAAAAAABEAAAAAAAAAAAQgICAgAAgESAKayERIA8gCmshDyAUIAprIRQgACsDACISIBcrAwAiE2MNAAsLIBUgEjkDAEEFQQ0gByAOIBa3IAArAwBEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAAAQgICAgAALIAtBCGohCyAJQQhqIQkgDEEIaiEMIA0gAUcNAAsLIAVBAWoiBSADRw0ACwsLGgBBgICEgAAgAEGQhISAACABEIOAgIAAIAAL", "cpp": "AGFzbQEAAAABHwRgCX9/fHx8fHx8fABgAAF/YAR/f39/AGADf398AX8CDgEDZW52BnJlcG9ydAAAAwUEAQECAwUDAQACBycEBm1lbW9yeQIAB2FkZHJlc3MAAQppbmNyZW1lbnRzAAIDcnVuAAQKkgUECABBiIKEgAALCABBgICEgAAL4gQIAXwCfwF8Bn8BfAN/AnwEfwJAIANBAUgNACABtyEEQQAhBQNAQQBBAyACIAVBAnRqKAIAIga3IgcgBEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAABCAgICAAAJAIAYgAU4NAEEAIAZrIQhBCCEJIAZBA3QiCkEIaiELQQggCmshDCAGIQ0DQEEBQQUgByANQQFqIg23Ig4gACANQQN0aiIPKwMAIAAgDSAGayIQQQN0aiIRKwMARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAAkAgDysDACISIBErAwBjRQ0AIAAgEjkDAEECQQYgByAOIBJEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAAAQgICAgAAgESsDACETIAshESAJIQ8gDCEUAkADQCAAIBFqIBM5AwBBA0EJIAcgDiAQtyAAKwMAIAAgD2oiFSsDAEQAAAAAAAAAAEQAAAAAAAAAABCAgICAACAAKwMAIRIgCCAQaiIWQQFIDQEgECAGayEQQQRBDCAHIA4gFrggEiAAIBRqIhcrAwBEAAAAAAAAAABEAAAAAAAAAAAQgICAgAAgESAKayERIA8gCmshDyAUIAprIRQgACsDACISIBcrAwAiE2MNAAsLIBUgEjkDAEEFQQ0gByAOIBa3IAArAwBEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAAAQgICAgAALIAtBCGohCyAJQQhqIQkgDEEIaiEMIA0gAUcNAAsLIAVBAWoiBSADRw0ACwsLGgBBgIKEgAAgAEGAgISAACABEIOAgIAAIAAL"}}, "insert": {"code": {"c": "#include <stdio.h>\ntypedef double ElemType;\n\nvoid AdjustDown(ElemType A[], int k, int len, int minHeap) {\n    A[0] = A[k];\n    for (int i = 2 * k; i <= len; i *= 2) {\n        if (i < len) {\n            if (minHeap ? A[i] > A[i+1] : A[i] < A[i+1]) ++i;\n        }\n        if (minHeap ? A[0] <= A[i] : A[0] >= A[i]) break;\n        A[k] = A[i];\n        k = i;\n    }\n    A[k] = A[0];\n}\n\nvoid BuildHeap(ElemType A[], int len, int minHeap) {\n    for (int k = len / 2; k >= 1; --k)\n        AdjustDown(A, k, len, minHeap);\n}\n\nint HeapInsert(ElemType A[], int len, ElemType value, int minHeap) {\n    if (len >= 64) return len;\n    int k = len + 1;\n    A[0] = value;\n    while (k > 1) {\n        int p = k / 2;\n        if (minHeap ? A[p] <= A[0] : A[p] >= A[0]) break;\n        A[k] = A[p];\n        k = p;\n    }\n    A[k] = A[0];\n    return len + 1;\n}\n\nint main(void) {\n    ElemType A[65] = {0, INPUT};\n    int n = LENGTH;\n    BuildHeap(A, n, MODE);\n    n = HeapInsert(A, n, VALUE, MODE);\n    for (int i = 1; i < n + 1; ++i)\n        printf(\"%.15g \", A[i]);\n    return 0;\n}\n", "cpp": "#include <iostream>\n#include <iomanip>\nusing ElemType = double;\n\nvoid AdjustDown(ElemType A[], int k, int len, int minHeap) {\n    A[0] = A[k];\n    for (int i = 2 * k; i <= len; i *= 2) {\n        if (i < len) {\n            if (minHeap ? A[i] > A[i+1] : A[i] < A[i+1]) ++i;\n        }\n        if (minHeap ? A[0] <= A[i] : A[0] >= A[i]) break;\n        A[k] = A[i];\n        k = i;\n    }\n    A[k] = A[0];\n}\n\nvoid BuildHeap(ElemType A[], int len, int minHeap) {\n    for (int k = len / 2; k >= 1; --k)\n        AdjustDown(A, k, len, minHeap);\n}\n\nint HeapInsert(ElemType A[], int len, ElemType value, int minHeap) {\n    if (len >= 64) return len;\n    int k = len + 1;\n    A[0] = value;\n    while (k > 1) {\n        int p = k / 2;\n        if (minHeap ? A[p] <= A[0] : A[p] >= A[0]) break;\n        A[k] = A[p];\n        k = p;\n    }\n    A[k] = A[0];\n    return len + 1;\n}\n\nint main(void) {\n    ElemType A[65] = {0, INPUT};\n    int n = LENGTH;\n    BuildHeap(A, n, MODE);\n    n = HeapInsert(A, n, VALUE, MODE);\n    for (int i = 1; i < n + 1; ++i)\n        std::cout << std::setprecision(15) << A[i] << ' ';\n    return 0;\n}\n"}, "core": {"c": "void AdjustDown(ElemType A[], int k, int len, int minHeap) {\n    A[0] = A[k];\n    for (int i = 2 * k; i <= len; i *= 2) {\n        if (i < len) {\n            if (minHeap ? A[i] > A[i+1] : A[i] < A[i+1]) ++i;\n        }\n        if (minHeap ? A[0] <= A[i] : A[0] >= A[i]) break;\n        A[k] = A[i];\n        k = i;\n    }\n    A[k] = A[0];\n}\n\nvoid BuildHeap(ElemType A[], int len, int minHeap) {\n    for (int k = len / 2; k >= 1; --k)\n        AdjustDown(A, k, len, minHeap);\n}\n\nint HeapInsert(ElemType A[], int len, ElemType value, int minHeap) {\n    if (len >= 64) return len;\n    int k = len + 1;\n    A[0] = value;\n    while (k > 1) {\n        int p = k / 2;\n        if (minHeap ? A[p] <= A[0] : A[p] >= A[0]) break;\n        A[k] = A[p];\n        k = p;\n    }\n    A[k] = A[0];\n    return len + 1;\n}", "cpp": "void AdjustDown(ElemType A[], int k, int len, int minHeap) {\n    A[0] = A[k];\n    for (int i = 2 * k; i <= len; i *= 2) {\n        if (i < len) {\n            if (minHeap ? A[i] > A[i+1] : A[i] < A[i+1]) ++i;\n        }\n        if (minHeap ? A[0] <= A[i] : A[0] >= A[i]) break;\n        A[k] = A[i];\n        k = i;\n    }\n    A[k] = A[0];\n}\n\nvoid BuildHeap(ElemType A[], int len, int minHeap) {\n    for (int k = len / 2; k >= 1; --k)\n        AdjustDown(A, k, len, minHeap);\n}\n\nint HeapInsert(ElemType A[], int len, ElemType value, int minHeap) {\n    if (len >= 64) return len;\n    int k = len + 1;\n    A[0] = value;\n    while (k > 1) {\n        int p = k / 2;\n        if (minHeap ? A[p] <= A[0] : A[p] >= A[0]) break;\n        A[k] = A[p];\n        k = p;\n    }\n    A[k] = A[0];\n    return len + 1;\n}"}, "events": [["ht", ["k", "len", "A[0]"]], ["hc", ["k", "i", "len", "A[0]"]], ["hk", ["k", "i", "len", "A[0]"]], ["hm", ["k", "i", "len", "A[0]"]], ["hw", ["k", "len", "A[0]"]], ["beginHeap", ["len"]], ["heapBuilt", ["len"]], ["append", ["k", "value"]], ["upHold", ["k", "A[0]"]], ["upCheck", ["k", "p", "A[0]"]], ["upMove", ["k", "p", "A[0]"]], ["upPlace", ["k", "A[0]"]]], "binary": {"c": "AGFzbQEAAAABJwVgCX9/fHx8fHx8fABgAAF/YAR/f39/AGAEf398fwF/YAN/f3wBfwIOAQNlbnYGcmVwb3J0AAADBgUBAQIDBAUDAQACBycEBm1lbW9yeQIAB2FkZHJlc3MAAQppbmNyZW1lbnRzAAIDcnVuAAUKsQoFCABBiICEgAALCABBkISEgAAL5wQDA3wCfwJ8IAAgACABQQN0aisDACIEOQMAQQBBAiABtyIFIAK3IgYgBEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAABCAgICAAAJAAkAgAUEBdCIHIAJKDQACQANAIAG3IQQCQAJAAkACQAJAIAcgAkgNACAHIQgMAQtBAUEFIAQgB7ciBSAGIAArAwBEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAAAQgICAgAAgACAHQQN0aiIIKwMAIQkgCEEIaisDACEKAkACQCADRQ0AIAkgCmQNAUECQQcgBCAFIAYgACsDAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAABCAgICAACAHIQgMAwsgCSAKYw0AQQJBByAEIAUgBiAAKwMARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAIAchCAwDCyAHQQFyIQgLQQJBByAEIAi3IgUgBiAAKwMARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAIANFDQELIAArAwAgACAIQQN0aisDACIJZUUNAQwDCyAAKwMAIAAgCEEDdGorAwAiCWYNAgsgACABQQN0aiAJOQMAQQNBCCAEIAUgBiAAKwMARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAIAghASAIQQF0IgcgAkwNAAwDCwsgBCEFCyABIQgLIAAgCEEDdGogACsDACIEOQMAQQRBCyAFIAYgBEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAABCAgICAAAvaAwUBfwF8AX8CfAF/AkAgAUE/TA0AIAEPC0EHQRUgAUEBaiIEtyIFIAJEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAAAQgICAgAAgACACOQMAQQhBFiAFIAJEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAAAQgICAgAAgBCEGAkAgAUEBSA0AIAQhAQJAA0BBCUEZIAG4IgcgAUEBdiIGuCIIIAArAwBEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAAAQgICAgAAgACAGQQN0aisDACECIAArAwAhBQJAAkAgA0UNACACIAVlRQ0BIAEhBgwDCyACIAVmRQ0AIAEhBgwCCyAAIAFBA3RqIAI5AwBBCkEaIAcgCCAAKwMARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAIAFBA0shCSAGIQEgCQ0ACwsgBrghBQsgACAGQQN0aiAAKwMAIgI5AwBBC0EdIAUgAkQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAABCAgICAACAEC9cBAgF8An9BBUEPIAC3IgNEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAAAQgICAgAACQCAAQQJIDQAgAEEBdiEEA0BBgICEgAAgBCAAIAEQg4CAgAAgBEEBSyEFIARBf2ohBCAFDQALC0EGQREgA0QAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAABCAgICAAEGAgISAACAAIAIgARCEgICAAAs=", "cpp": "AGFzbQEAAAABJwVgCX9/fHx8fHx8fABgAAF/YAR/f39/AGAEf398fwF/YAN/f3wBfwIOAQNlbnYGcmVwb3J0AAADBgUBAQIDBAUDAQACBycEBm1lbW9yeQIAB2FkZHJlc3MAAQppbmNyZW1lbnRzAAIDcnVuAAUKsQoFCABBiIKEgAALCABBgICEgAAL5wQDA3wCfwJ8IAAgACABQQN0aisDACIEOQMAQQBBAiABtyIFIAK3IgYgBEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAABCAgICAAAJAAkAgAUEBdCIHIAJKDQACQANAIAG3IQQCQAJAAkACQAJAIAcgAkgNACAHIQgMAQtBAUEFIAQgB7ciBSAGIAArAwBEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAAAQgICAgAAgACAHQQN0aiIIKwMAIQkgCEEIaisDACEKAkACQCADRQ0AIAkgCmQNAUECQQcgBCAFIAYgACsDAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAABCAgICAACAHIQgMAwsgCSAKYw0AQQJBByAEIAUgBiAAKwMARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAIAchCAwDCyAHQQFyIQgLQQJBByAEIAi3IgUgBiAAKwMARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAIANFDQELIAArAwAgACAIQQN0aisDACIJZUUNAQwDCyAAKwMAIAAgCEEDdGorAwAiCWYNAgsgACABQQN0aiAJOQMAQQNBCCAEIAUgBiAAKwMARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAIAghASAIQQF0IgcgAkwNAAwDCwsgBCEFCyABIQgLIAAgCEEDdGogACsDACIEOQMAQQRBCyAFIAYgBEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAABCAgICAAAvaAwUBfwF8AX8CfAF/AkAgAUE/TA0AIAEPC0EHQRUgAUEBaiIEtyIFIAJEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAAAQgICAgAAgACACOQMAQQhBFiAFIAJEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAAAQgICAgAAgBCEGAkAgAUEBSA0AIAQhAQJAA0BBCUEZIAG4IgcgAUEBdiIGuCIIIAArAwBEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAAAQgICAgAAgACAGQQN0aisDACECIAArAwAhBQJAAkAgA0UNACACIAVlRQ0BIAEhBgwDCyACIAVmRQ0AIAEhBgwCCyAAIAFBA3RqIAI5AwBBCkEaIAcgCCAAKwMARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAIAFBA0shCSAGIQEgCQ0ACwsgBrghBQsgACAGQQN0aiAAKwMAIgI5AwBBC0EdIAUgAkQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAABCAgICAACAEC9cBAgF8An9BBUEPIAC3IgNEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAAAQgICAgAACQCAAQQJIDQAgAEEBdiEEA0BBgIKEgAAgBCAAIAEQg4CAgAAgBEEBSyEFIARBf2ohBCAFDQALC0EGQREgA0QAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAABCAgICAAEGAgoSAACAAIAIgARCEgICAAAs="}}, "delete": {"code": {"c": "#include <stdio.h>\ntypedef double ElemType;\n\nvoid AdjustDown(ElemType A[], int k, int len, int minHeap) {\n    A[0] = A[k];\n    for (int i = 2 * k; i <= len; i *= 2) {\n        if (i < len) {\n            if (minHeap ? A[i] > A[i+1] : A[i] < A[i+1]) ++i;\n        }\n        if (minHeap ? A[0] <= A[i] : A[0] >= A[i]) break;\n        A[k] = A[i];\n        k = i;\n    }\n    A[k] = A[0];\n}\n\nvoid BuildHeap(ElemType A[], int len, int minHeap) {\n    for (int k = len / 2; k >= 1; --k)\n        AdjustDown(A, k, len, minHeap);\n}\n\nint DeleteTop(ElemType A[], int len, int minHeap) {\n    if (len == 0) return 0;\n    // 堆顶出堆后由末项补位。\n    A[1] = A[len--];\n    if (len > 1)\n        AdjustDown(A, 1, len, minHeap);\n    return len;\n}\n\nint main(void) {\n    ElemType A[65] = {0, INPUT};\n    int n = LENGTH;\n    BuildHeap(A, n, MODE);\n    n = DeleteTop(A, n, MODE);\n    for (int i = 1; i < n + 1; ++i)\n        printf(\"%.15g \", A[i]);\n    return 0;\n}\n", "cpp": "#include <iostream>\n#include <iomanip>\nusing ElemType = double;\n\nvoid AdjustDown(ElemType A[], int k, int len, int minHeap) {\n    A[0] = A[k];\n    for (int i = 2 * k; i <= len; i *= 2) {\n        if (i < len) {\n            if (minHeap ? A[i] > A[i+1] : A[i] < A[i+1]) ++i;\n        }\n        if (minHeap ? A[0] <= A[i] : A[0] >= A[i]) break;\n        A[k] = A[i];\n        k = i;\n    }\n    A[k] = A[0];\n}\n\nvoid BuildHeap(ElemType A[], int len, int minHeap) {\n    for (int k = len / 2; k >= 1; --k)\n        AdjustDown(A, k, len, minHeap);\n}\n\nint DeleteTop(ElemType A[], int len, int minHeap) {\n    if (len == 0) return 0;\n    // 堆顶出堆后由末项补位。\n    A[1] = A[len--];\n    if (len > 1)\n        AdjustDown(A, 1, len, minHeap);\n    return len;\n}\n\nint main(void) {\n    ElemType A[65] = {0, INPUT};\n    int n = LENGTH;\n    BuildHeap(A, n, MODE);\n    n = DeleteTop(A, n, MODE);\n    for (int i = 1; i < n + 1; ++i)\n        std::cout << std::setprecision(15) << A[i] << ' ';\n    return 0;\n}\n"}, "core": {"c": "void AdjustDown(ElemType A[], int k, int len, int minHeap) {\n    A[0] = A[k];\n    for (int i = 2 * k; i <= len; i *= 2) {\n        if (i < len) {\n            if (minHeap ? A[i] > A[i+1] : A[i] < A[i+1]) ++i;\n        }\n        if (minHeap ? A[0] <= A[i] : A[0] >= A[i]) break;\n        A[k] = A[i];\n        k = i;\n    }\n    A[k] = A[0];\n}\n\nvoid BuildHeap(ElemType A[], int len, int minHeap) {\n    for (int k = len / 2; k >= 1; --k)\n        AdjustDown(A, k, len, minHeap);\n}\n\nint DeleteTop(ElemType A[], int len, int minHeap) {\n    if (len == 0) return 0;\n    // 堆顶出堆后由末项补位。\n    A[1] = A[len--];\n    if (len > 1)\n        AdjustDown(A, 1, len, minHeap);\n    return len;\n}", "cpp": "void AdjustDown(ElemType A[], int k, int len, int minHeap) {\n    A[0] = A[k];\n    for (int i = 2 * k; i <= len; i *= 2) {\n        if (i < len) {\n            if (minHeap ? A[i] > A[i+1] : A[i] < A[i+1]) ++i;\n        }\n        if (minHeap ? A[0] <= A[i] : A[0] >= A[i]) break;\n        A[k] = A[i];\n        k = i;\n    }\n    A[k] = A[0];\n}\n\nvoid BuildHeap(ElemType A[], int len, int minHeap) {\n    for (int k = len / 2; k >= 1; --k)\n        AdjustDown(A, k, len, minHeap);\n}\n\nint DeleteTop(ElemType A[], int len, int minHeap) {\n    if (len == 0) return 0;\n    // 堆顶出堆后由末项补位。\n    A[1] = A[len--];\n    if (len > 1)\n        AdjustDown(A, 1, len, minHeap);\n    return len;\n}"}, "events": [["ht", ["k", "len", "A[0]"]], ["hc", ["k", "i", "len", "A[0]"]], ["hk", ["k", "i", "len", "A[0]"]], ["hm", ["k", "i", "len", "A[0]"]], ["hw", ["k", "len", "A[0]"]], ["beginHeap", ["len"]], ["heapBuilt", ["len"]], ["remove", ["len", "A[1]"]], ["replace", ["len"]]], "binary": {"c": "AGFzbQEAAAABHwRgCX9/fHx8fHx8fABgAAF/YAR/f39/AGADf398AX8CDgEDZW52BnJlcG9ydAAAAwUEAQECAwUDAQACBycEBm1lbW9yeQIAB2FkZHJlc3MAAQppbmNyZW1lbnRzAAIDcnVuAAQK1wgECABBiICEgAALCABBkISEgAAL5wQDA3wCfwJ8IAAgACABQQN0aisDACIEOQMAQQBBAiABtyIFIAK3IgYgBEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAABCAgICAAAJAAkAgAUEBdCIHIAJKDQACQANAIAG3IQQCQAJAAkACQAJAIAcgAkgNACAHIQgMAQtBAUEFIAQgB7ciBSAGIAArAwBEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAAAQgICAgAAgACAHQQN0aiIIKwMAIQkgCEEIaisDACEKAkACQCADRQ0AIAkgCmQNAUECQQcgBCAFIAYgACsDAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAABCAgICAACAHIQgMAwsgCSAKYw0AQQJBByAEIAUgBiAAKwMARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAIAchCAwDCyAHQQFyIQgLQQJBByAEIAi3IgUgBiAAKwMARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAIANFDQELIAArAwAgACAIQQN0aisDACIJZUUNAQwDCyAAKwMAIAAgCEEDdGorAwAiCWYNAgsgACABQQN0aiAJOQMAQQNBCCAEIAUgBiAAKwMARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAIAghASAIQQF0IgcgAkwNAAwDCwsgBCEFCyABIQgLIAAgCEEDdGogACsDACIEOQMAQQRBCyAFIAYgBEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAABCAgICAAAvZAwIBfAJ/QQVBDyAAtyIDRAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAAkACQAJAIABBAkgNACAAQQF2IQQDQEGAgISAACAEIAAgARCDgICAACAEQQFLIQUgBEF/aiEEIAUNAAtBBkERIANEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAAAQgICAgAAMAQtBBkERIANEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAAAQgICAgAAgAA0AQQAhBAwBC0EHQRYgA0EAKwOIgISAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAABCAgICAAEEAIABBA3RBgICEgABqKwMAOQOIgISAAEEIQRcgAEF/aiIEt0QAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAABCAgICAACAAQQNIDQBBgICEgABBASAEIAEQg4CAgAAgBA8LIAQL", "cpp": "AGFzbQEAAAABHwRgCX9/fHx8fHx8fABgAAF/YAR/f39/AGADf398AX8CDgEDZW52BnJlcG9ydAAAAwUEAQECAwUDAQACBycEBm1lbW9yeQIAB2FkZHJlc3MAAQppbmNyZW1lbnRzAAIDcnVuAAQK1wgECABBiIKEgAALCABBgICEgAAL5wQDA3wCfwJ8IAAgACABQQN0aisDACIEOQMAQQBBAiABtyIFIAK3IgYgBEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAABCAgICAAAJAAkAgAUEBdCIHIAJKDQACQANAIAG3IQQCQAJAAkACQAJAIAcgAkgNACAHIQgMAQtBAUEFIAQgB7ciBSAGIAArAwBEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAAAQgICAgAAgACAHQQN0aiIIKwMAIQkgCEEIaisDACEKAkACQCADRQ0AIAkgCmQNAUECQQcgBCAFIAYgACsDAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAABCAgICAACAHIQgMAwsgCSAKYw0AQQJBByAEIAUgBiAAKwMARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAIAchCAwDCyAHQQFyIQgLQQJBByAEIAi3IgUgBiAAKwMARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAIANFDQELIAArAwAgACAIQQN0aisDACIJZUUNAQwDCyAAKwMAIAAgCEEDdGorAwAiCWYNAgsgACABQQN0aiAJOQMAQQNBCCAEIAUgBiAAKwMARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAIAghASAIQQF0IgcgAkwNAAwDCwsgBCEFCyABIQgLIAAgCEEDdGogACsDACIEOQMAQQRBCyAFIAYgBEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAABCAgICAAAvZAwIBfAJ/QQVBDyAAtyIDRAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAARAAAAAAAAAAAEICAgIAAAkACQAJAIABBAkgNACAAQQF2IQQDQEGAgoSAACAEIAAgARCDgICAACAEQQFLIQUgBEF/aiEEIAUNAAtBBkERIANEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAAAQgICAgAAMAQtBBkERIANEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAABEAAAAAAAAAAAQgICAgAAgAA0AQQAhBAwBC0EHQRYgA0EAKwOIgoSAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAABCAgICAAEEAIABBA3RBgIKEgABqKwMAOQOIgoSAAEEIQRcgAEF/aiIEt0QAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAAEQAAAAAAAAAABCAgICAACAAQQNIDQBBgIKEgABBASAEIAEQg4CAgAAgBA8LIAQL"}}};
 const binaries={};
-function trace(id,input,language){
+function trace(id,input,language,options={}){
+ const {mode='',param=0,value=0,gaps=[]}=options;
+ const extra=sortModes[mode],heapOp=mode==='insert'||mode==='delete';
+ const exchanging=mode==='exchange',bottom=mode==='merge';
+ if(mode==='insert'&&input.length>=64)throw Error('堆最多容纳 64 项。');
  const src=engines[language], chunks=[];
- const [offset,limit]=src.view[id];
+ const [offset,limit]=extra?[0,extra.core[language].split('\n').length]:src.view[id];
  for(let k=0;k<input.length;k+=8)chunks.push(input.slice(k,k+8).join(', '));
  const fixed=id==='shellSort'&&shellPresets.includes(input);
- const template=fixed?src.code[id].replace('ShellSort(A, n, 0);','ShellSort(A, n, 1);'):src.code[id];
+ const template=extra?extra.code[language].replace('LENGTH',input.length).replaceAll('MODE',param)
+  .replace('VALUE',value).replace('GAPS',gaps.join(', ')).replace('COUNT',gaps.length):fixed?src.code[id].replace('ShellSort(A, n, 0);','ShellSort(A, n, 1);'):src.code[id];
  const code=template.replace('INPUT',chunks.join(',\n    '));
  const group=['selections','heaps','insertions','distribution'].find(key=>src[key].ids.includes(id));
- const engine=group?src[group]:src,cacheKey=language+(group||'');
- const runId=group?engine.ids.indexOf(id):Object.keys(src.code).indexOf(id);
- const events=group?engine.events:eventKeys;
- const binary=binaries[cacheKey]??=new WebAssembly.Module(Uint8Array.from(atob(engine.binary),s=>s.charCodeAt(0)));
+ const engine=extra||(group?src[group]:src),cacheKey=language+(mode||group||'');
+ const runId=extra?0:group?engine.ids.indexOf(id):Object.keys(src.code).indexOf(id);
+ const events=extra||group?engine.events:eventKeys;
+ const binary=binaries[cacheKey]??=new WebAssembly.Module(Uint8Array.from(atob(extra?extra.binary[language]:engine.binary),s=>s.charCodeAt(0)));
  const api=new WebAssembly.Instance(binary,{env:{report}}).exports;
  const BufferType=group==='distribution'?Int32Array:Float64Array;
- const memory=new BufferType(api.memory.buffer,api.address(),input.length);
+ const memory=new BufferType(api.memory.buffer,api.address(),input.length+(mode==='insert'?1:0));
  memory.set(input);
  const n=input.length,base=baseOf(id),steps=[],settled=new Set(),rounds=[];
  const isMin=id==='minHeapSort',heapName=isMin?'小根堆':'大根堆',extreme=isMin?'小':'大';
@@ -3396,7 +3483,7 @@ function trace(id,input,language){
  let vars={},line=1,comparisons=0,writes=0,a,hole=-1;
  function start(label){rounds.push({start:steps.length,label})}
  function note(type,positions,label,why){
-   const focus=positions.filter(x=>x>=base&&x<base+n).map(x=>x-base);
+   const focus=positions.filter(x=>x>=base&&x<base+a.length).map(x=>x-base);
    steps.push({tag,heapSize,round:rounds.length,vars,line,type,focus,label,why,comparisons,writes,values:a,settled:[...settled],hole:hole<0?-1:hole-base});
  }
  function compare(ids,left,right,why){
@@ -3522,10 +3609,13 @@ function trace(id,input,language){
   }
  }
  function report(event,lineNumber,...params){
-   a=Array.from(memory);line=lineNumber;
+   line=lineNumber;
    const [eventTag,keys]=events[event];tag=eventTag;
    vars=Object.fromEntries(keys.map((name,index)=>[name, name==='flag'?String(!!params[index]):params[index]]));
    const {i,j,k,low,high,mid,pivot,len,dk}=vars;
+   if(tag==='append')heapSize=k;
+   if(tag==='replace')heapSize=len;
+   a=Array.from(heapOp?memory.subarray(0,heapSize):memory);
    if(group==='distribution')return distributionEvent();
    const chosen=vars[indexName];
    switch(tag){
@@ -3542,13 +3632,32 @@ function trace(id,input,language){
       else settled.add(at);
       note('就位',[],params[1]?`A[${at}] = ${a[at]}`:'本轮无交换',params[1]?`本轮${tag==='bf'?'最大':'最小'}值已到最终位置。下一轮不再比较它。`:'flag 为 false，整个待排区间已经有序，提前结束。');break;
     }
+    case 'choose':
+      start('选择枢轴 · ['+low+', '+high+']');
+      note('选取',param===3?[low,mid,high]:[[low,mid,high][param]],['首元素','中间元素','末元素','三数取中'][param],
+       param===3?'比较首、中、末三个位置的值，选中值作为枢轴。只调整候选下标。':'从当前区间选择枢轴，再移到首位。');break;
+    case 'median':{
+      const [x,y]=params;
+      compare([x,y],a[x],a[y],a[x]>a[y]?'交换两个候选下标，保持较小值在前。':'候选顺序正确，不交换下标。');break;
+    }
+    case 'picked':
+      rounds.at(-1).label='枢轴 '+a[vars.p]+' · ['+low+', '+high+']';
+      note('选定',[vars.p],'A['+vars.p+'] = '+a[vars.p],vars.p===low?'枢轴已经在首位。':'将选中的枢轴交换到本段首位。');break;
+    case 'pivotSwap':
+      swap(low,vars.p,'将枢轴换到本段开头，统一划分起点。');break;
+    case 'cross':
+      swap(low,high,'左右指针各找到一个位于错误一侧的元素，交换后继续向中间扫描。');break;
+    case 'restore':
+      swap(vars.first,low,'双指针相遇，将首位枢轴与相遇位置的值交换。');break;
     case 'qp':
-      start(`枢轴 ${pivot} · [${low}, ${high}]`);hole=low;
+      if(!extra)start(`枢轴 ${pivot} · [${low}, ${high}]`);
+      if(exchanging){note('枢轴',[low],'pivot = '+pivot,'枢轴保留在首位，先从右侧寻找小于它的元素。');break}
+      hole=low;
       note('枢轴',[low],`pivot = ${pivot}`,`暂存首元素。先从右端 A[${high}] 向左找比枢轴小的数，填入虚线空位。`);break;
     case 'qr':
-      compare([high],a[high],pivot,a[high]>=pivot?'右侧元素不小于枢轴，high 左移。':'找到比枢轴小的数，下一步填到 low。');break;
+      compare([high],a[high],pivot,a[high]>=pivot?'右侧元素不小于枢轴，high 左移。':exchanging?'找到较小值，改从左侧寻找较大值。':'找到比枢轴小的数，下一步填到 low。');break;
     case 'ql':
-      compare([low],a[low],pivot,a[low]<=pivot?'左侧元素不大于枢轴，low 右移。':'找到比枢轴大的数，下一步填到 high。');break;
+      compare([low],a[low],pivot,a[low]<=pivot?'左侧元素不大于枢轴，low 右移。':exchanging?'找到较大值，与右侧较小值交换。':'找到比枢轴大的数，下一步填到 high。');break;
     case 'qa':case 'qb':{
       const dst=tag==='qa'?low:high,from=tag==='qa'?high:low;
       hole=from;
@@ -3557,7 +3666,9 @@ function trace(id,input,language){
       break;
     }
     case 'qf':
-      hole=-1;++writes;settled.add(low);
+      hole=-1;settled.add(low);
+      if(exchanging){note('就位',[low],'A['+low+'] = '+pivot,'枢轴已就位，左右子区间分别递归排序。');break}
+      ++writes;
       note('就位',[],`A[${low}] ← ${pivot}`,'low 与 high 相遇，枢轴放回空位。左侧都不大于它，右侧都不小于它。');break;
     case 'sp':
       start(`选${sizeWord} · ${side} A[${i}]`);
@@ -3611,6 +3722,13 @@ function trace(id,input,language){
       if(!rounds.at(-1)?.pending){start('');rounds.at(-1).pending=true}
       note('分割',[low,high],`mid = ${mid}`,`拆分成 [${low}, ${mid}] 与 [${mid+1}, ${high}]，分别排序。`);break;
     case 'mt':
+      if(bottom){
+       if(rounds.at(-1)?.width!==vars.width){
+        start('段长 '+vars.width+' → '+vars.width*2);
+        rounds.at(-1).width=vars.width;
+       }
+       note('暂存',[low,high],'归并 ['+low+', '+mid+'] 与 ['+(mid+1)+', '+high+']','先复制到 B，再按序写回。没有配对的尾段保留到下一轮。');break;
+      }
       if(!rounds.at(-1)?.pending)start('');
       rounds.at(-1).label=`归并下标 ${low} 至 ${high}`;rounds.at(-1).pending=false;
       note('暂存',[low,high],`复制到 B[${low}…${high}]`,'将两段有序数据复制到 B，写回 A 时不会覆盖未读取的值。');break;
@@ -3618,6 +3736,24 @@ function trace(id,input,language){
       compare([k],vars['B[i]'],vars['B[j]'],vars['B[i]']<=vars['B[j]']?'辅助数组左段首项较小或相等，先取左段，保持稳定。':'辅助数组右段首项更小，先取右段。');break;
     case 'ml':case 'mr':case 'mx':case 'my':
       write(k-1,({ml:'取左段首项',mr:'取右段首项',mx:'右段已取完，复制左段剩余项',my:'左段已取完，复制右段剩余项'})[tag]+'，写入后 k 加一。');break;
+    case 'append':
+      start('插入 '+vars.value);hole=k;
+      note('插入',[k],'新增 A['+k+']','在堆尾增加一个位置，维持完全二叉树形状。');break;
+    case 'upHold':
+      note('暂存',[k],'A[0] ← '+vars['A[0]'],'保存待插入值，沿父结点向上寻找合适位置。');break;
+    case 'upCheck':{
+      const p=vars.p,v=vars['A[0]'],ok=isMin?a[p-1]<=v:a[p-1]>=v;
+      compare([p,k],a[p-1],v,ok?'父结点满足堆序，可以填入空位。':'父结点不满足堆序，需要下移。');break;
+    }
+    case 'upMove':
+      hole=vars.p;write(k,'父结点下移，空位上移到 A['+hole+']。');break;
+    case 'upPlace':
+      hole=-1;write(k,'将待插入值放入空位，上浮结束。');break;
+    case 'remove':
+      start('删除堆顶 '+keyAt(1));
+      note('删除',[1,len],'移除 '+keyAt(1),'用末结点填补堆顶，然后缩小堆的长度。');break;
+    case 'replace':
+      write(1,len>1?'末项补到根，向下调整以恢复堆序。':'只剩一个结点，已经满足堆序。');break;
     case 'beginHeap':
       start('建立'+heapName);
       note('建堆',[Math.floor(len/2)],'从 A['+Math.floor(len/2)+'] 开始','叶结点本身已经是堆。从最后一个非叶结点开始，依次向前调整到根。');break;
@@ -3649,16 +3785,40 @@ function trace(id,input,language){
 
    }
  }
- if(id==='shellSort')api.run(runId,n,Number(fixed));
+ if(extra){
+  if(gaps.length)new Int32Array(api.memory.buffer,api.increments(),64).set(gaps);
+  heapSize=api.run(n,mode==='shell'?gaps.length:param,value);
+ }else if(id==='shellSort')api.run(runId,n,Number(fixed));
  else api.run(runId,n);
- a=Array.from(memory);hole=-1;
+ a=Array.from(heapOp?memory.subarray(0,heapSize):memory);hole=-1;
  for(let t=0;t<n;t++)settled.add(t);
  vars={n};line=limit-offset;tag='complete';
- if(dist){
+ if(heapOp){
+  settled.clear();vars={len:heapSize};
+  note('完成',[1],mode==='insert'?'插入完成':'删除完成',heapName+'现有 '+heapSize+' 项，堆顶为 '+keyAt(1)+'。');
+ }else if(dist){
   note('完成',[],'升序排列完成','共 '+rounds.length+' 轮，向原数组写入 '+writes+' 次。相等元素保留原先的顺序。');
   steps.at(-1).dist=dist;
  }else note('完成',[],group==='heaps'?(isMin?'降序排列完成':'升序排列完成'):'排序完成',`共 ${rounds.length} 轮，比较 ${comparisons} 次，向数据区写入 ${writes} 次。`);
- rounds.forEach((r,t)=>{r.stop=rounds[t+1]?.start??steps.length});
+ // 移动计入记录暂存、辅助数组复制与写回，交换额外计一次暂存。
+ let moves=0,priorWrites=0;
+ for(const s of steps){
+  moves+=s.writes-priorWrites;
+  priorWrites=s.writes;
+  if(s.type==='交换'||['it','save','keep','ht','upHold','deposit'].includes(s.tag)||
+     (s.tag==='qp'&&!exchanging))moves++;
+  if(s.tag==='mt')moves+=s.vars.high-s.vars.low+1;
+  if(['enqueue','msPush'].includes(s.tag))moves++;
+  s.moves=moves;
+ }
+ rounds.forEach((r,t)=>{
+  r.stop=rounds[t+1]?.start??steps.length;
+  const prev=steps[r.start-1],end=steps[r.stop-1];
+  r.moves=end.moves-(prev?.moves??0);
+  r.comparisons=end.comparisons-(prev?.comparisons??0);
+  r.writes=end.writes-(prev?.writes??0);
+  r.reads=(end.dist?.reads??0)-(prev?.dist?.reads??0);
+ });
  if(group==='heaps'){
   // 轮次区间为 [start, stop)。从累计快照取差，跳步和回退无需另维护计数器。
   for(const r of rounds){
@@ -3676,7 +3836,7 @@ function trace(id,input,language){
   }
  }
  if(id==='quickSort')attachQuickTree(steps,rounds);
- return {steps,rounds,code,coreLines:code.split('\n').slice(offset,limit)};
+ return {steps,rounds,code,coreLines:extra?extra.core[language].split('\n'):code.split('\n').slice(offset,limit)};
 }
 const $ = id => document.getElementById(id);
 const icons={
@@ -3773,7 +3933,14 @@ $('radixModes').onclick=e=>{
  prepare();
  history.replaceState(null,'','#'+variant());
 };
-function sortMeta(){return variant()==='radixMSD'?msdMeta:algorithms[algo]}
+function sortMeta(){
+ const meta=[...(variant()==='radixMSD'?msdMeta:algorithms[algo])];
+ if(config.mode==='merge')meta[5]='从单个元素开始，两两归并相邻有序段，每轮将段长扩大为原来的两倍，直到所有元素有序。';
+ if(config.mode==='shell')meta[5]='当前增量为 '+config.gaps.join(' → ')+'。每轮分别对同组元素直接插入排序，最后以增量 1 完成整体排序。';
+ if(config.mode==='hole'||config.mode==='exchange')meta[5]='每个子区间选择'+['首元素','中间元素','末元素','首、中、末三者的中值'][config.param]+'作枢轴。'+(config.mode==='exchange'?'从右向左找较小项，再从左向右找较大项，交换错位项。相遇后把枢轴换到交点。':'把枢轴暂存，交替从两端寻找元素填补空位，最后将枢轴放回。');
+ if(heapAction())meta[5]='先自底向上建堆，再'+(config.mode==='insert'?'在堆尾增加空位，沿父结点上浮。':'删除堆顶，用末项补根后沿孩子方向下沉。')+'建堆用时 O(n)，单次操作最坏 O(log n)，辅助空间 O(1)。';
+ return meta;
+}
 let heapMin=location.hash==='#minHeapSort';
 $('heapModes').onclick=e=>{
  const button=e.target.closest('button');
@@ -3843,6 +4010,120 @@ $('pickModes').onclick=e=>{
  history.replaceState(null,'','#'+variant());
 };
 let timer=null,playing=false,inGame=false,dirty=false,toastTimer;
+const choices={mergeSort:'recursive',quickSort:'hole',heapSort:'sort'};
+let gapMethod='auto',customGaps=[5,3,1],heapKey=96,config={};
+const heapAction=()=>algo==='heapSort'&&choices.heapSort!=='sort';
+function readGaps(text,n){
+ const tokens=text.trim().split(/\s*[,，、]\s*|\s+/),gaps=tokens.map(Number);
+ if(tokens.some((s,i)=>!/^\d+$/.test(s)||gaps[i]<1||gaps[i]>=(i?gaps[i-1]:n))||gaps.at(-1)!==1)
+  throw Error('增量须为小于数组长度的正整数，严格递减，并以 1 结束。');
+ return gaps;
+}
+function modeConfig(){
+ const n=input.length;
+ if(algo==='mergeSort'&&choices.mergeSort==='merge')return {mode:'merge'};
+ if(algo==='quickSort'){
+  const param=Number($('pivotMethod').value);
+  if(param||choices.quickSort==='exchange')return {mode:choices.quickSort,param};
+ }
+ if(heapAction()){
+  if(n===64&&choices.heapSort==='insert'){
+   choices.heapSort='sort';
+   toast('堆已满，请将数组长度减到 63 或更少再插入。');
+  }else return {mode:choices.heapSort,param:Number(heapMin),value:heapKey};
+ }
+ if(algo==='shellSort'){
+  const matched=shellPresets.some(a=>a.length===n&&a.every((v,i)=>v===input[i]));
+  if(gapMethod==='custom'&&customGaps[0]>=n){
+   gapMethod='auto';toast('数组变短，原增量过大，已恢复自动增量。');
+  }
+  const book=gapMethod==='book'||(gapMethod==='auto'&&matched);
+  const gaps=book?[5,3,1].filter(d=>d<n):[];
+  if(gapMethod==='custom')gaps.push(...customGaps);
+  else if(!book)for(let d=n>>1;d;d>>=1)gaps.push(d);
+  $('gapMethod').value=gapMethod;
+  $('customGaps').hidden=gapMethod!=='custom';
+  $('gapNote').textContent=gapMethod==='custom'?'':(book?'教材增量':'逐次折半')+' · '+gaps.join(' → ');
+  return {mode:'shell',gaps};
+ }
+ return {};
+}
+function syncSortTools(){
+ config=modeConfig();
+ const groups={quickSort:'quickWays',mergeSort:'mergeWays',shellSort:'gapWays',heapSort:'heapWays'};
+ $('sortTools').hidden=!groups[algo];
+ for(const [id,box] of Object.entries(groups)){
+  $(box).hidden=id!==algo;
+  for(const b of $(box).querySelectorAll('[data-way]'))b.setAttribute('aria-pressed',String(b.dataset.way===choices[id]));
+ }
+ $('heapKeyBox').hidden=config.mode!=='insert';
+ $('heapKey').value=heapKey;
+ $('gapValues').value=customGaps.join(', ');
+ $('jumpOperation').hidden=!heapAction();
+ $('heapSizeLabel').textContent=heapAction()?'堆长':'待排';
+}
+$('sortTools').onclick=e=>{
+ const b=e.target.closest('[data-way]');
+ if(!b||b.getAttribute('aria-pressed')==='true'||!commit())return;
+ choices[algo]=b.dataset.way;
+ prepare();
+ if(heapAction())jump(rounds[1].start,true);
+};
+$('jumpOperation').onclick=()=>jump(rounds[1].start,true);
+$('pivotMethod').onchange=()=>{
+ if(commit())prepare();
+ else $('pivotMethod').value=String(config.param??0);
+};
+$('gapMethod').onchange=()=>{
+ if(!commit()){$('gapMethod').value=gapMethod;return}
+ gapMethod=$('gapMethod').value;
+ if(gapMethod==='custom'){
+  if(customGaps[0]>=input.length)customGaps=config.gaps.slice();
+ }
+ prepare();
+ if(gapMethod==='custom')$('gapValues').focus();
+};
+$('gapWays').onsubmit=e=>{
+ e.preventDefault();
+ try{
+  const gaps=readGaps($('gapValues').value,dirty?parseValues($('values').value).length:input.length);
+  if(!commit())return;
+  customGaps=gaps;gapMethod='custom';prepare();
+ }catch(err){stop();message(err.message)}
+};
+$('heapWays').onsubmit=e=>{
+ e.preventDefault();
+ const text=$('heapKey').value.trim();
+ try{
+  if(!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(text))throw Error('请输入一个有效的插入值。');
+  const key=parseValues(text+', 0')[0];
+  if(!commit()||!heapAction())return;
+  heapKey=key;prepare();jump(rounds[1].start,true);
+ }catch(err){stop();message(err.message)}
+};
+for(const field of ['heapKey','gapValues','gapMethod','pivotMethod'])$(field).onfocus=stop;
+function roundInfo(){
+ if(config.mode==='merge')return '段长从 1 开始，每轮翻倍。相邻两段归并，没有配对的段保留到下一轮。';
+ if(heapAction())return '第一轮建堆，第二轮演示一次独立操作。可以跳到操作，也可以回看建堆。';
+ return roundRules[algo==='heapSort'?algo:variant()];
+}
+function buildSummary(){
+ const dist=isDistribution(algo),metric=dist?(algo==='radixSort'?'入桶':'计数'):'比较';
+ $('summaryInfo').textContent=rounds.length+' 轮 · 点击轮次回看';
+ $('summaryHead').innerHTML='<tr><th>轮次</th><th>序列</th><th>'+metric+'</th><th>移动</th><th>写入 A</th></tr>';
+ const sequence=a=>a.map(v=>displayKey(input,v)).join('  ');
+ const row=(title,at,values,stats)=>'<tr data-step="'+at+'"><td><button>'+title+'</button></td><td style="white-space:pre">'+sequence(values)+'</td><td>'+stats[dist?'reads':'comparisons']+'</td><td>'+stats.moves+'</td><td>'+stats.writes+'</td></tr>';
+ const end=steps.at(-1);
+ $('summaryBody').innerHTML=row('初始',0,input,{comparisons:0,reads:0,moves:0,writes:0})+
+  rounds.map((r,i)=>row('第 '+(i+1)+' 轮',r.stop-1,steps[r.stop-1].values,r)).join('')+
+  '<tr><td>合计</td><td></td><td>'+(end.dist?.reads??end.comparisons)+'</td><td>'+end.moves+'</td><td>'+end.writes+'</td></tr>';
+ $('summaryNote').textContent='每行展示轮末的数组 A。移动包含记录暂存、辅助数组复制与写回，交换计 3 次。写入 A 仅计原数组数据区。'+(dist?'计数表、桶指针与下标更新不计移动。':'比较只计关键字比较。');
+}
+$('summaryBody').onclick=e=>{
+ const row=e.target.closest('[data-step]');
+ if(row)jump(Number(row.dataset.step),true);
+};
+
 function toast(text){
  ($('modal').open?$('modal'):document.body).append($('toast'));clearTimeout(toastTimer);$('toast').textContent=text;$('toast').hidden=false;
  toastTimer=setTimeout(()=>$('toast').hidden=true,1800)
@@ -3884,10 +4165,10 @@ function fitPanels(){
 }
 function measure(){
  if($('sortLab').hidden)return;
- const w=$('viewport').clientWidth,n=input.length;
+ const w=$('viewport').clientWidth,n=input.length+(config.mode==='insert'?1:0);
  const font=w/n<30?11:w/n<43?13:15;
  const gap=parseFloat(getComputedStyle($('plot')).columnGap)||4;
- const len=Math.max(...input.map(v=>String(v).length));
+ const len=Math.max(...input.map(v=>String(displayKey(input,v)).length),config.mode==='insert'?String(heapKey).length:0);
  const space=algo==='heapSort'?Math.max(34,len*font*.61+14):Math.max(15,len*font*.61+2);
  $('plot').style.setProperty('--numsize',font+'px');
  $('plot').style.setProperty('--minplot',Math.ceil(space*n+gap*(n-1)+16)+'px')
@@ -3987,7 +4268,7 @@ function heapTransfers(step,back){
  // 负下标指树下的数组格。后退时使用原迁移的逆路径。
  // 长数组的堆尾可能在树图的可视区域外。此时以数组中的同一格作为交换端点。
  const tail=step.tag==='hs'&&!heapPoint(i)?-i:i;
- const paths=({ht:[[k,0]],hm:[[i,k]],hw:[[0,k]],hs:[[1,tail],[tail,1]]})[step.tag]||[];
+ const paths=({replace:[[step.vars.len+1,1]],upMove:[[step.vars.p,k]],upPlace:[[0,k]],ht:[[k,0]],hm:[[i,k]],hw:[[0,k]],hs:[[1,tail],[tail,1]]})[step.tag]||[];
  return paths.map(([a,b])=>{
   const source=back?b:a;
   return {from:heapPoint(source),source,dest:back?a:b};
@@ -4020,21 +4301,19 @@ function flyHeap(paths){
  }
 }
 function drawHeap(s,snap){
- const tree=$('heapTree'),stage=$('heapStage'),n=input.length;
+ const tree=$('heapTree'),stage=$('heapStage'),n=s.values.length;
  const complete=s.type==='完成',held=s.hole>=0;
- $('heapRoundCmp').textContent=s.roundComparisons;
- const total=rounds[s.round-1].heapComparisons;
- $('heapRoundTotal').textContent=total?'/ '+total:'次';
- $('heapPhase').textContent=complete?'排序完成':s.tag==='heapBuilt'?'建堆完成':
-   s.round===1?'建堆 · A['+s.buildRoot+']':['take','hs','shrink'].includes(s.tag)?'取出堆顶':'向下调整';
+
+ $('heapPhase').textContent=complete?(heapAction()?s.label:'排序完成'):s.tag==='heapBuilt'?'建堆完成':
+   s.round===1?'建堆 · A['+s.buildRoot+']':heapAction()?(config.mode==='insert'?'插入 · 上浮':'删除 · 下沉'):['take','hs','shrink'].includes(s.tag)?'取出堆顶':'向下调整';
  $('heapSize').textContent=n-s.settled.length;
- $('heapOrder').textContent=heapMin?'降序':'升序';
- $('heapTemp').textContent=held?displayKey(input,s.vars['A[0]']):'';
+ $('heapOrder').textContent=heapAction()?(heapMin?'小根堆':'大根堆'):heapMin?'降序':'升序';
+ $('heapTemp').textContent=held?displayKey(input,s.vars['A[0]']??s.vars.value):'';
  // 缩堆只改变参与调整的范围，树的布局始终按原数组长度计算。
  const levels=Math.floor(Math.log2(n)),slots=2**levels;
  const mobile=stage.clientWidth<480;
  const font=mobile?12:14,h=mobile?29:36;
- const w=Math.max(h,Math.ceil(Math.max(...input.map(x=>String(x).length))*font*.62+14));
+ const w=Math.max(h,Math.ceil(Math.max(...s.values.map(x=>String(displayKey(input,x)).length))*font*.62+14));
  const width=Math.max(slots*(w+(mobile?5:14)),Math.min(stage.clientWidth,slots*104));
  const pitch=mobile?46:Math.max(48,Math.min(58,215/levels)),height=levels*pitch+h+20;
  Object.assign(tree.style,{width:width+'px',height:height+'px'});
@@ -4137,8 +4416,8 @@ $('quickDiagram').onclick=e=>{
  if(branch)jump(+branch.dataset.at,true);
 };
 function quickRanges(s,plot){
- const quick=algo==='quickSort',active=quick&&s.vars.pivot!==undefined;
- const scanning=active&&s.tag!=='qf';
+ const quick=algo==='quickSort',active=quick&&s.tag!=='complete';
+ const scanning=active&&s.vars.pivot!==undefined&&s.tag!=='qf';
  $('quickRanges').hidden=!quick;
  plot.classList.toggle('quick',quick);
  plot.classList.toggle('quickRound',active);
@@ -4185,7 +4464,26 @@ function buildMergeView(tree,width){
   byRange.set(lo+':'+hi,node);
   return node;
  }
- add(0,n-1,0,null);
+ const bottom=config.mode==='merge';
+ if(bottom){
+  // 逆序读取实际合并区间，尾段轮空时直接接入下一次合并。
+  const cuts=new Map();
+  for(const step of steps)if(step.tag==='mt'){
+   const {low,mid,high}=step.vars;
+   cuts.set(low+':'+high,mid);
+  }
+  function branch(lo,hi,depth,parent){
+   const node=add(lo,hi,depth,parent);
+   if(lo!==hi){
+    const mid=cuts.get(lo+':'+hi);
+    node.split=0;
+    node.left=branch(lo,mid,depth+1,node);
+    node.right=branch(mid+1,hi,depth+1,node);
+   }
+   return node;
+  }
+  branch(0,n-1,0,null);
+ }else add(0,n-1,0,null);
  steps.forEach(({tag,vars:{low,mid,high,k}},at)=>{
   if(tag==='md'){
    active=byRange.get(low+':'+high);
@@ -4238,7 +4536,7 @@ function drawMerge(s,snap,old){
  const writing=source!==null;
  const range=v=>'['+v.lo+', '+v.hi+']';
  const parts=range(left)+' + '+range(right);
- $('mergePhase').textContent=done?'排序完成':split?'分割':'归并';
+ $('mergePhase').textContent=done?'排序完成':config.mode==='merge'?'段长 '+rounds[s.round-1].width:split?'分割':'归并';
  $('mergeBounds').textContent=done?range(active):split?range(active)+' → '+parts:parts+' → '+range(active);
  $('mergeRead').textContent=done?'':split?'mid = '+left.hi:compare?'B['+i+'] 与 B['+j+']':writing?'B['+source+'] → A['+(k-1)+']':'复制到 B';
  tree.querySelector('.mergeFly')?.remove();
@@ -4259,7 +4557,7 @@ function drawMerge(s,snap,old){
   const values=pos>=node.finish?steps[node.finish].values:pos>=node.start?s.values:input;
   for(let p=a;p<=b;p++){
    const cell=el.children[p-a];
-   const vacant=current&&!split&&p>=(k??lo);
+   const vacant=(config.mode==='merge'&&a!==b&&pos<node.start)||(current&&!split&&p>=(k??lo));
    let mark='';
    if(current&&split&&p===right.lo)mark='cut';
    else if(current&&writing&&p===k-1){mark='write';target=cell}
@@ -4421,7 +4719,8 @@ function renderPlot(s,snap,old){
  const heap=algo==='heapSort';
  const paths=heap&&!snap&&Math.abs(old-pos)===1&&!rbReduce.matches?heapTransfers(steps[Math.max(pos,old)],old>pos):[];
  const plot=$('plot'),v=$('viewport');
- const min=Math.min(0,...input),max=Math.max(...input),range=max-min;
+ const scale=config.mode==='insert'?[...input,heapKey]:input;
+ const min=Math.min(0,...scale),max=Math.max(...scale),range=max-min;
  const band=binaryInsertionRange(s);
  const {i:current,dk,low}=s.vars;
  const activeGroup=dk&&current?(current-1)%dk:null;
@@ -4429,8 +4728,10 @@ function renderPlot(s,snap,old){
  const candidate=candidateIndex(s);
  if(Object.hasOwn(pickedMax,algo))$('candidateValue').textContent=candidate===null?'—':s.values[candidate];
  plot.classList.toggle('instant',snap);
- for(let i=0;i<input.length;i++){
+ for(let i=0;i<plot.children.length;i++){
    const node=plot.children[i],value=s.values[i];
+   node.hidden=i>=s.values.length;
+   if(node.hidden)continue;
    node.className='col '+(i===candidate?'candidate':s.focus.includes(i)?theme(s.type):s.settled.includes(i)?'done':'');
    if(band){
     node.classList.toggle('inWindow',i+1>=band.low&&i+1<=band.high);
@@ -4465,13 +4766,15 @@ function controls(){
  $('prev').disabled=pos===0;$('next').disabled=pos===steps.length-1;
  $('play').innerHTML=playing?icon('pause')+'暂停演示':pos===steps.length-1?icon('play')+'重新播放':icon('play')+(pos?'继续演示':'自动演示');
 }
-function heapComparisonText(r){
- return r.heapComparisons===undefined?'':'比较 '+r.heapComparisons+' 次';
+function roundStatText(r){
+ if(r.moves===undefined)return '';
+ const metric=isDistribution(algo)?(algo==='radixSort'?'入桶 ':'计数 ')+r.reads:'比较 '+r.comparisons;
+ return metric+' 次 · 移动 '+r.moves+' 次';
 }
 function roundRecords(rounds,rows){
  return rounds.map((r,i)=>{
    const name=r.name??`第 ${i+1} 轮`;
-   const count=heapComparisonText(r);
+   const count=roundStatText(r);
    const caption=`${name}，${r.label}，${count?count+'，':''}点击跳到第 ${r.start+1} 步`;
    return `<div class="roundGroup" role="group" aria-label="${name}"><button class="roundHead" data-at="${r.start}" title="${esc(caption)}"><strong>${name}</strong><span>${esc(r.label)}</span><small>${count?'<b>'+count+'</b> · ':''}${r.stop-r.start} 步</small></button>${rows.slice(r.start,r.stop).join('')}</div>`;
  }).join('');
@@ -4493,6 +4796,12 @@ function go(index,instant=false){
  if(pos===steps.length-1)stop();
  drawQuickTree(s.tree);
  renderPlot(s,instant||Math.abs(old-pos)>1||+$('speed').value>4,old);
+ $('countMoves').textContent=s.moves;
+ $('heapRoundCmp').textContent=s.comparisons-(steps[rounds[s.round-1].start-1]?.comparisons??0);
+ $('heapRoundTotal').textContent='/ '+rounds[s.round-1].comparisons;
+ const summary=$('summaryBody');
+ summary.querySelector('[aria-current]')?.removeAttribute('aria-current');
+ summary.rows[pos===0?0:s.round].setAttribute('aria-current','step');
  $('countCmp').textContent=s.dist?.reads??s.comparisons;$('countWrites').textContent=s.writes;
  const sentinel=$('insertionSentinel');
  sentinel.hidden=algo!=='insertionSort';
@@ -4505,9 +4814,9 @@ function go(index,instant=false){
  if(!pivot.hidden){
   const placed=s.tag==='qf';
   pivot.classList.toggle('placed',placed);
-  $('pivotLabel').textContent=placed?'枢轴就位':'暂存首元素';
-  $('pivotValue').textContent=s.vars.pivot??'—';
-  pivot.title=s.vars.pivot===undefined?'排序完成，暂存区为空':'本轮枢轴 pivot 取自 A['+steps[rounds[s.round-1].start].vars.low+']';
+  $('pivotLabel').textContent=placed?'枢轴就位':config.mode==='exchange'?'枢轴':config.mode?'暂存枢轴':'暂存首元素';
+  $('pivotValue').textContent=s.vars.pivot??s.vars['A[p]']??'—';
+  pivot.title=s.vars.pivot===undefined?(s.tag==='complete'?'排序完成，暂存区为空':'选择本轮枢轴'):'本轮枢轴 pivot 取自 A['+steps[rounds[s.round-1].start].vars.low+']';
  }
  $('kind').textContent=s.type;$('expression').textContent=s.label;$('reason').textContent=s.why;
  $('narration').dataset.theme=theme(s.type);
@@ -4557,14 +4866,14 @@ document.addEventListener('click',e=>{
   return;
  }
  const frame=pos;
- ({steps,rounds,code,coreLines}=trace(variant(),input,language));
+ ({steps,rounds,code,coreLines}=trace(variant(),input,language,config));
  renderSource();
  go(frame,true);
  if($('modal').open)displayLargeCode();
  else if(playing)schedule()
 });
 function prepare(){
- stop();
+ stop();syncSortTools();
  const merge=algo==='mergeSort',dist=isDistribution(algo);
  $('sortLab').classList.toggle('distribution',dist);
  $('distPanel').hidden=!dist;
@@ -4574,7 +4883,7 @@ function prepare(){
  $('radixLSD').setAttribute('aria-pressed',String(!highFirst));
  $('radixMSD').setAttribute('aria-pressed',String(highFirst));
  $('distPanel').classList.remove('countTables');
- $('heapRoundMetric').hidden=algo!=='heapSort';
+ $('heapRoundMetric').hidden=dist;
  $('cmpLabel').textContent=dist?(algo==='radixSort'?'入桶':'计数'):algo==='heapSort'?'累计比较':'比较';
  $('readLegend').textContent=dist?'读取':'比较中';
  $('sortLab').classList.toggle('merge',merge);
@@ -4603,18 +4912,19 @@ function prepare(){
  $('values').value=sequenceText(input);$('values').scrollLeft=0;$('size').value=input.length;
  $('dec').disabled=input.length===2;$('inc').disabled=input.length===64;
  dirty=false;showPresets();message();$('edit').hidden=false;$('apply').hidden=true;
- ({steps,rounds,code,coreLines}=trace(variant(),input,language));
- $('plot').innerHTML=merge||dist?'':input.map((_,i)=>`<div class="col"><div class="bar"><b></b></div><small>${i+baseOf(algo)}</small></div>`).join('');
- $('viewport').setAttribute('aria-label',msd?'高位优先，本轮输入、数位桶和收集结果，数组下标从 0 开始':algo==='countingSort'?'计数排序表格，列标题为下标或数值':dist?'整数排序过程，数组下标从 0 开始':merge?'二路归并树，向下分割、向上归并，下标从 0 开始':'数组可视化，数字下方为从 '+baseOf(algo)+' 开始的下标');
+ ({steps,rounds,code,coreLines}=trace(variant(),input,language,config));
+ buildSummary();
+ $('plot').innerHTML=merge||dist?'':(config.mode==='insert'?[...input,heapKey]:input).map((_,i)=>`<div class="col"><div class="bar"><b></b></div><small>${i+baseOf(algo)}</small></div>`).join('');
+ $('viewport').setAttribute('aria-label',msd?'高位优先，本轮输入、数位桶和收集结果，数组下标从 0 开始':algo==='countingSort'?'计数排序表格，列标题为下标或数值':dist?'整数排序过程，数组下标从 0 开始':merge?(config.mode==='merge'?'自底向上归并树，每轮段长翻倍':'二路归并树，向下分割、向上归并，下标从 0 开始'):'数组可视化，数字下方为从 '+baseOf(algo)+' 开始的下标');
  $('viewport').scrollLeft=0;measure();
  $('totalSteps').textContent=`共 ${rounds.length} 轮 · ${steps.length} 步`;
- $('roundSelect').innerHTML=rounds.map((r,i)=>`<option value="${i+1}"><span>第 ${i+1} 轮</span> <span>${esc([r.label,heapComparisonText(r)].filter(Boolean).join(' · '))}</span></option>`).join('');
+ $('roundSelect').innerHTML=rounds.map((r,i)=>`<option value="${i+1}"><span>第 ${i+1} 轮</span> <span>${esc([r.label,roundStatText(r)].filter(Boolean).join(' · '))}</span></option>`).join('');
  $('seek').max=steps.length;
  const rows=steps.map((s,i)=>`<button data-at="${i}" class="record" title="${esc(s.why)}"><b>${String(i+1).padStart(2,'0')}</b><span class="tag ${theme(s.type)}">${s.type}</span><span class="desc">${esc(s.label)}</span></button>`);
  $('records').innerHTML=roundRecords(rounds,rows);
  recordRows=$('records').querySelectorAll('.record');
  renderSource();
- $('cost').innerHTML=`<span>平均时间 <b>${meta[2]}</b></span><span>辅助空间 <b>${meta[3]}</b></span><span>${meta[4]?'稳定':'不稳定'}</span>`;
+ $('cost').innerHTML=heapAction()?'<span>建堆 <b>O(n)</b></span><span>操作最坏 <b>O(log n)</b></span><span>辅助空间 <b>O(1)</b></span>':`<span>平均时间 <b>${meta[2]}</b></span><span>辅助空间 <b>${meta[3]}</b></span><span>${meta[4]?'稳定':'不稳定'}</span>`;
  $('source').scrollTop=0;$('source').scrollLeft=0;$('records').scrollTop=0;
  go(0,true)
 }
@@ -4778,7 +5088,8 @@ $('edit').onclick=()=>{
 const row=(label,value)=>`<div class="infoRow"><span>${label}</span><b>${value}</b></div>`;
 $('explain').onclick=()=>{
  const [name,en,avg,mem,stable,why,worst,best]=sortMeta();
- dialog(name+' · '+en,`<p>${why}</p><p><b>轮次划分</b>　${roundRules[algo==='heapSort'?algo:variant()]}</p>${row('最好时间',best)}${row('平均时间',avg)}${row('最坏时间',worst)}${row('辅助空间',mem)}${row('稳定性',stable?'相等元素保持原顺序':'相等元素可能改变顺序')}<p>${baseOf(algo)?'数据从 A[1] 开始，A[0] 为额外的暂存单元。':'数据从 A[0] 开始。'}虚线表示暂时空出的位置。蓝色表示比较或选取，橙色表示交换或写入，绿色表示最终位置已确定。${algo==='heapSort'?'树中的 A[k] 对应数组下标 k，左右孩子下标为 2k 和 2k+1。已就位的节点留在树上，与数组对应位置一起标绿，后续不再参与调整。':'柱高按本组数据缩放，数值越大，柱子越高。'}</p><p>统计关键字比较和对数据区的写入。一次交换计两次写入，写入辅助数组和暂存单元不计。代码参考王道《数据结构》常见写法，ElemType 取 double 以支持小数。复制和下载会保留完整程序，包含当前输入。</p>`)
+ if(heapAction())return dialog(name+' · '+(config.mode==='insert'?'插入':'删除堆顶'),'<p>'+why+'</p><p>'+roundInfo()+'</p>');
+ dialog(name+' · '+en,`<p>${why}</p><p><b>轮次划分</b>　${roundInfo()}</p>${row('最好时间',best)}${row('平均时间',avg)}${row('最坏时间',worst)}${row('辅助空间',mem)}${row('稳定性',stable?'相等元素保持原顺序':'相等元素可能改变顺序')}<p>${baseOf(algo)?'数据从 A[1] 开始，A[0] 为额外的暂存单元。':'数据从 A[0] 开始。'}虚线表示暂时空出的位置。蓝色表示比较或选取，橙色表示交换或写入，绿色表示最终位置已确定。${algo==='heapSort'?'树中的 A[k] 对应数组下标 k，左右孩子下标为 2k 和 2k+1。已就位的节点留在树上，与数组对应位置一起标绿，后续不再参与调整。':'柱高按本组数据缩放，数值越大，柱子越高。'}</p><p>统计关键字比较和对数据区的写入。一次交换计两次写入，写入辅助数组和暂存单元不计。代码参考王道《数据结构》常见写法，ElemType 取 double 以支持小数。复制和下载会保留完整程序，包含当前输入。</p>`)
 };
 $('help').onclick=()=>{
  closeMenu();
