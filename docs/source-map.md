@@ -17,6 +17,10 @@
 | 基数、计数排序 | [build_distribution.py](../scripts/build_distribution.py) |
 | 两侧事件、原始编号和代码行回归 | [check_comparison.mjs](../scripts/check_comparison.mjs) |
 
+## 查找回归
+
+[查找专题测试](../scripts/check_search_modes.mjs) 直接运行离线模块和页面步骤适配器，使用 Node.js 标准库。
+
 ## 其他算法
 
 | 模块 | 源码 | 构建与检查 |

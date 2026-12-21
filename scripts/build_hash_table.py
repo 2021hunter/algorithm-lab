@@ -13,8 +13,9 @@ ROOT = Path(__file__).resolve().parents[1]
 def cpp_source(source):
     text = re.sub(r"#ifdef __wasm__.*?#else\n(.*?)#endif", r"\1", source, flags=re.S)
     text = re.sub(r"#ifdef __wasm__.*?#endif", "", text, flags=re.S)
-    text = re.sub(r"^ *TRACE\(.*?;\n", "", text, flags=re.M)
+    text = re.sub(r"^ *(?:TRACE|RESIZE)\(.*?;\n", "", text, flags=re.M)
     text = text.replace("#define TRACE(...) ((void)0)\n", "").replace("#include <stdbool.h>\n", "")
+    text = text.replace("#define RESIZE(...) ((void)0)\n", "")
     text = text.replace("int j = T.head[a];", "const auto j = T.head[a];")
     text = text.replace("int pos = positions", "const int pos = positions")
     text = text.replace("int delta = offsets", "const int delta = offsets")
@@ -37,7 +38,7 @@ def hash_table_views():
         start = lines.index("// @core " + name) + 1
         core, events = [], {}
         for i in range(start, lines.index("// @end", start)):
-            event = re.match(r"\s*TRACE\((\w+),", lines[i])
+            event = re.match(r"\s*(?:TRACE|RESIZE)\((\w+)", lines[i])
             if not event:
                 if lines[i].strip() != "Measure();":
                     core.append(lines[i])
@@ -46,6 +47,11 @@ def hash_table_views():
             line = len(core) + (tag in {"RANGE", "EMPTY", "HIT", "EXHAUST", "END", "COMPARE"})
             if tag in ("WRITE", "LINK", "PROBE"):
                 line -= 1
+            targets = {"MARK": "T.head[a] = Deleted", "UNLINK": "if (prev == -1)",
+                       "HIT": "if (keys[j] == key)", "OLD": "if (T.cost[i])",
+                       "NEW": "prepare();", "MIGRATED": "if (accessKey("}
+            if tag in targets:
+                line = next(k + 1 for k, text in enumerate(core) if targets[tag] in text)
             events[str(i + 1)] = [tag, line]
         paired = cpp.split("// @core " + name + "\n")[1].split("\n// @end")[0]
         paired = re.sub(r"^ *Measure\(\);\n", "", paired, flags=re.M)
@@ -71,7 +77,9 @@ if __name__ == "__main__":
         subprocess.run([args.linker, "--no-entry", "--allow-undefined", "--strip-all",
                         "--export=values", "--export=start", "--export=digits",
                         "--export=capacity", "--export=sequence", "--export=buckets",
-                        "--export=run", obj, "-o", str(wasm)], check=True)
+                        "--export=build", "--export=appendKey", "--export=removeKey",
+                        "--export=query", "--export=Rehash", "--export=divisor",
+                        "--export=sizeNow", "--export=run", obj, "-o", str(wasm)], check=True)
         binary = base64.b64encode(wasm.read_bytes()).decode()
     (ROOT / "hash_table.cpp").write_text(cpp_source((ROOT / "hash_table.c").read_text()))
     path = ROOT / "index.html"

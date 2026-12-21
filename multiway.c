@@ -178,6 +178,49 @@ void BDelete(int key) {
 }
 // @end
 
+static int matches[MaxOps];
+
+// @core plusRange
+int PlusRange(int low, int high) {
+  Node *p = root;
+  int i = 0, n = 0;
+  while (p) {
+    i = 0;
+    TRACE(ENTER,p,-1,NULL,low);
+    while (i < p->n) {
+      TRACE(LOWER,p,i,NULL,p->key[i]);
+      if (p->key[i] >= low) break;
+      ++i;
+    }
+    if (i == p->n) {
+      TRACE(BEYOND,p,-1,NULL,low);
+      return 0;
+    }
+    if (p->leaf) break;
+    TRACE(DOWN,p,i,p->child[i],low);
+    p = p->child[i];
+  }
+  while (p) {
+    for (; i < p->n; ++i) {
+      TRACE(UPPER,p,i,NULL,p->key[i]);
+      if (p->key[i] > high) {
+        TRACE(STOP,p,i,NULL,n);
+        return n;
+      }
+      matches[n++] = p->key[i];
+      TRACE(ACCEPT,p,i,NULL,p->key[i]);
+    }
+    i = 0;
+    if (!p->next) break;
+    TRACE(FOLLOW,p,-1,p->next,n);
+    p = p->next;
+    TRACE(ARRIVE,p,-1,NULL,n);
+  }
+  TRACE(FINISH,p,-1,NULL,n);
+  return n;
+}
+// @end
+
 // @core plusFind
 Node *PlusSearch(int key, int *pos) {
   Node *p = root;
@@ -412,6 +455,14 @@ int main(void) {
           assert(run(2, x - 31) == !op);
           int probe = pick(MaxOps);
           assert(run(2, probe - 31) == present[probe]);
+          if (kind) {
+            int low = probe - 31, high = low + k % 17, total = 0;
+            int result = PlusRange(low, high);
+            for (int v = 0; v < size; ++v)
+              if (ordered[v] >= low && ordered[v] <= high)
+                assert(matches[total++] == ordered[v]);
+            assert(result == total);
+          }
         }
         assert(!root);
       }

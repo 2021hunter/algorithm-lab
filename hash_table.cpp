@@ -1,6 +1,6 @@
 // 由 scripts/build_hash_table.py 从 hash_table.c 生成。
 // 散列表。head 存输入序号，-1 为空。开放定址每槽一项，拉链法使用 next。
-enum { Max = 31 };
+enum { Max = 31, Deleted = -2 };
 enum { Linear, Square, DoubleHash, Random, Chain };
 enum { Address, Remainder, Analysis, Middle };
 static int keys[Max], m, p, base, method, strategy, places, seed;
@@ -128,12 +128,12 @@ void Measure(void) {
   T.successSum = T.failureSum = T.cases = 0;
   for (int h = 0; h < m; ++h) {
     int depth = 0;
-    for (int j = T.head[h]; j != -1; j = T.next[j]) {
+    for (int j = T.head[h]; j >= 0; j = T.next[j]) {
       if (strategy == Chain) T.cost[j] = ++depth;
       T.successSum += T.cost[j];
     }
     T.failure[h] = 0;
-    if (h >= domain || (method == Address && T.head[h] != -1))
+    if (h >= domain || (method == Address && T.head[h] >= 0))
       continue;
     int limit = strategy == DoubleHash ? m - 1 : 1;
     for (int d = 1; d <= limit; ++d) {
@@ -154,8 +154,10 @@ void Measure(void) {
 // @end
 
 // @core open
+// turn ≥ 0 为插入，-1 为查询，-2 为删除。Deleted 标记已删槽。
 int Probe(const int key, int turn) {
   int h = home(key), length = 0;
+  int vacant = -1, distance = 0;
   int d = strategy == DoubleHash ? SecondHash(key) : 1;
   if (h < 0 || h >= m) {
     return -1;
@@ -165,19 +167,34 @@ int Probe(const int key, int turn) {
     const int a = mod(h + delta, m);
     const auto j = T.head[a];
     ++length;
+    if (j == Deleted) {
+      if (vacant < 0) { vacant = a; distance = length; }
+      continue;
+    }
     if (j == -1) {
       if (turn < 0) {
         return -1;
       }
-      T.cost[turn] = length;
-      T.head[a] = turn;
-      ++T.n;
-      Measure();
-      return a;
+      if (vacant < 0) { vacant = a; distance = length; }
+      break;
     }
     if (keys[j] == key) {
+      if (turn == -2) {
+        T.head[a] = Deleted;
+        T.cost[j] = 0;
+        --T.n;
+        Measure();
+      } else {
+      }
       return a;
     }
+  }
+  if (turn >= 0 && vacant >= 0) {
+    T.cost[turn] = distance;
+    T.head[vacant] = turn;
+    ++T.n;
+    Measure();
+    return vacant;
   }
   if (turn >= 0) ++T.skipped;
   return -1;
@@ -185,16 +202,27 @@ int Probe(const int key, int turn) {
 // @end
 
 // @core chain
+// turn ≥ 0 为插入，-1 为查询，-2 为删除。
 int ChainSearch(const int key, int turn) {
   int h = home(key), length = 0;
   if (h < 0 || h >= m) {
     return -1;
   }
+  int prev = -1;
   for (int j = T.head[h]; j != -1 && length < T.n; j = T.next[j]) {
     ++length;
     if (keys[j] == key) {
+      if (turn == -2) {
+        if (prev == -1) T.head[h] = T.next[j];
+        else T.next[prev] = T.next[j];
+        T.cost[j] = 0;
+        --T.n;
+        Measure();
+      } else {
+      }
       return h;
     }
+    prev = j;
   }
   if (turn < 0) {
     return -1;
@@ -219,7 +247,7 @@ int capacity(void) { return count; }
 int start(void) { return base; }
 int buckets(void) { return domain; }
 
-int run(int n, int key, int size, int fn, int mode, int divisor, int pos, int randomSeed) {
+int build(int n, int size, int fn, int mode, int divisor, int pos, int randomSeed) {
   m = size;
   method = fn;
   strategy = mode;
@@ -262,7 +290,53 @@ int run(int n, int key, int size, int fn, int mode, int divisor, int pos, int ra
   for (int i = 0; i < n; ++i) {
     accessKey(keys[i], i);
   }
-  return accessKey(key, -1);
+  return 0;
+}
+
+int query(const int key) { return accessKey(key, -1); }
+int removeKey(const int key) { return accessKey(key, -2); }
+int appendKey(int i, const int key) {
+  if (i >= Max || i < 0) return -1;
+  keys[i] = key;
+  T.next[i] = -1;
+  T.cost[i] = 0;
+  return accessKey(key, i);
+}
+int divisor(void) { return p; }
+int sizeNow(void) { return m; }
+
+// @core rehash
+int Rehash(int size, int n) {
+  if (size < m || size > Max) return -1;
+  int live[Max], total = 0;
+  for (int i = 0; i < n; ++i)
+    if (T.cost[i]) live[total++] = i;
+  if (method == Remainder && size > m) {
+    p = size;
+    for (int d = 2; d * d <= p; ++d)
+      if (p % d == 0) { --p; d = 1; }
+  }
+  m = size;
+  domain = method == Remainder ? p :
+           method == Analysis && places < 10 && m > 10 ? 10 : m;
+  for (int i = 0; i < Max; ++i) {
+    T.head[i] = T.next[i] = -1;
+    T.cost[i] = 0;
+  }
+  T.n = 0;
+  prepare();
+  Measure();
+  for (int i = 0; i < total; ++i) {
+    int j = live[i];
+    if (accessKey(keys[j], j) < 0) return -1;
+  }
+  return total;
+}
+// @end
+
+int run(int n, int key, int size, int fn, int mode, int divisor, int pos, int randomSeed) {
+  if (build(n, size, fn, mode, divisor, pos, randomSeed) == -2) return -2;
+  return query(key);
 }
 
 #ifndef __wasm__
@@ -273,7 +347,7 @@ static void verify(int n) {
   int seen[Max] = {0}, total = 0, sum = 0;
   for (int h = 0; h < m; ++h) {
     int depth = 0;
-    for (int j = T.head[h]; j != -1; j = T.next[j]) {
+    for (int j = T.head[h]; j >= 0; j = T.next[j]) {
       assert(j >= 0 && j < n && !seen[j]);
       seen[j] = 1;
       ++total;
@@ -326,6 +400,25 @@ int main(void) {
           assert(T.n == m && T.failureSum == m * T.cases);
         ++tests;
       }
+  for (int b = 0; b <= Chain; ++b) {
+    keys[0] = 1; keys[1] = 6; keys[2] = 11;
+    run(3, 1, 7, Remainder, b, 5, 0, 19);
+    assert(removeKey(6) >= 0 && T.n == 2 && !T.cost[1]);
+    assert(query(11) >= 0 && removeKey(6) == -1);
+    assert(appendKey(3, 11) >= 0 && T.n == 2);
+    assert(appendKey(4, 16) >= 0 && T.n == 3);
+    assert(Rehash(13, 5) == 3 && m == 13 && p == 13);
+    assert(query(1) >= 0 && query(16) >= 0 && query(11) >= 0 && query(6) < 0);
+    assert(Rehash(13, 5) == 3);
+  }
+  assert(run(3, 11, 5, Remainder, Linear, 5, 0, 7) == 3);
+  assert(removeKey(1) == 1 && T.head[1] == Deleted && T.successSum == 5);
+  assert(appendKey(3, 16) == 1 && T.cost[3] == 1);
+  assert(run(3, 1, 7, Remainder, Linear, 5, 0, 7) == 1);
+  assert(removeKey(1) == 1 && Rehash(7, 3) == 2 && p == 5);
+  assert(T.head[1] != Deleted && T.successSum == 3);
+  for (int i = 0; i < 3; ++i) assert(removeKey(keys[i]) >= 0 || !i);
+  assert(T.n == 0 && Rehash(9, 3) == 0 && p == 7);
   printf("OK: %d hash configurations, probes, chains and ASL\n", tests);
   return 0;
 }

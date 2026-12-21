@@ -309,9 +309,11 @@ def check_hash(page, markup):
     require(embedded and json.loads(embedded[1]) == views, "run scripts/build_hash_table.py")
     methods = {"direct", "remainder", "analysis", "middle"}
     require(set(views) == methods | {"linear", "square", "double", "random", "chain",
-                                     "open", "asl"}, "incomplete hash functions")
+                                     "open", "asl", "rehash"}, "incomplete hash functions")
     markers = dict(RANGE="return -1", PROBE="T.head[a]", EMPTY="return -1",
-                   WRITE="T.head[a] = turn", HIT="return ", EXHAUST="return -1",
+                   WRITE="T.head[vacant] = turn", HIT="keys[j] == key", TOMB="vacant < 0",
+                   MARK="T.head[a] = Deleted", UNLINK="prev == -1", OLD="T.cost[i]",
+                   NEW="prepare()", MIGRATED="accessKey(", EXHAUST="return -1",
                    COMPARE="keys[j] == key", END="return -1", LINK="T.head[h] = turn")
     found = set()
     for name, view in views.items():
@@ -338,7 +340,9 @@ def check_multiway(page, markup):
     embedded = re.search(r"^const multiCodes=(.+);$", page, re.M)
     views = multiway_views()
     require(embedded and json.loads(embedded[1]) == views, "run scripts/build_multiway.py")
-    expected = dict(VISIT="int i", CMP="if (key <=", HIT="return p", DOWN="p = p->child",
+    expected = dict(ENTER="i = 0", LOWER=">= low", UPPER="> high", BEYOND="return 0",
+                    STOP="return n", ACCEPT="matches[n++]", FOLLOW="p = p->next",
+                    ARRIVE="p = p->next", FINISH="return n", VISIT="int i", CMP="if (key <=", HIT="return p", DOWN="p = p->child",
                     MISS="return ", DUP="return;", ADD="Put(", FULL="int ", SPLIT="Put(",
                     NEXT="while (!r->leaf)", REMOVE="Erase(p", SHORT="r = j",
                     LEFT="--l->n", RIGHT="Erase(r", MERGE="Erase(a",

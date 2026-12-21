@@ -4,6 +4,16 @@
 
 [顺序查找](https://2021hunter.github.io/algorithm-lab/#linear) · [分块查找](https://2021hunter.github.io/algorithm-lab/#block) · [折半查找](https://2021hunter.github.io/algorithm-lab/#binary) · [二叉搜索树](https://2021hunter.github.io/algorithm-lab/#bst) · [平衡二叉树](https://2021hunter.github.io/algorithm-lab/#avl) · [红黑树](https://2021hunter.github.io/algorithm-lab/#rbtree) · [B 树](https://2021hunter.github.io/algorithm-lab/#btree) · [B+ 树](https://2021hunter.github.io/algorithm-lab/#bplus) · [散列表](https://2021hunter.github.io/algorithm-lab/#hash)
 
+## 五个动手练习
+
+| 入口 | 操作 | 观察 |
+| --- | --- | --- |
+| [散列表](../hash.md) | 默认表删除 55，查询 11，再插入 66，扩容至 23 | 查找穿过已删槽，插入复用地址 0。迁移时逐条对照新旧地址。 |
+| [B+ 树](../multiway.md) | 默认 4 阶树查询区间 [24, 53] | 从 24 开始沿叶子链收集 8 项，读到 61 停止。 |
+| [二叉搜索树](../search.md) | 输入 1 至 7 的升序序列，展开「BST 与 AVL 对比」 | 分别比较查找成功与失败的平均长度，拖动滑块改变成功概率。 |
+| 平衡二叉树 | 选择 LR 或 RL，点击失衡和两个旋转步骤 | 观察中间结点 20 上移，核对先后两次旋转的方向。 |
+| [红黑树](../red-black.md) | 选择随机练习，点击「开始练习」 | 先观察颜色和亲属关系，再选修复方式。可回到题目重试。 |
+
 ## 线性表与搜索树
 
 自定义序列和目标，观察哨兵、分块索引、折半区间与树上的查找路径。点击「构造判定树」查看折半中点和失败间隙。二叉搜索树与 AVL 树共用输入和删除记录。试试 AVL 的「删除示例」，观察删除 9 后的连续失衡与三次旋转。点击「计算明细」对照各关键字和失败区间的平均查找长度（ASL）。详见[查找算法](../search.md)、[C 源码](../../search.c)与 [C++ 源码](../../search.cpp)。

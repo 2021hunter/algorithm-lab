@@ -40,7 +40,7 @@ def multiway_views():
                 core.append(lines[i])
                 continue
             tag = event[1]
-            line = len(core) + (tag in {"CMP", "DOWN", "HIT", "MISS", "DUP"})
+            line = len(core) + (tag in {"CMP", "DOWN", "HIT", "MISS", "DUP", "LOWER", "UPPER", "BEYOND", "STOP", "FOLLOW", "FINISH"})
             events[str(i + 1)] = [tag, line]
         paired = cpp.split("// @core " + name + "\n")[1].split("\n// @end")[0]
         if len(core) != len(paired.splitlines()):
@@ -63,7 +63,7 @@ if __name__ == "__main__":
                         "-fno-builtin", "-fno-stack-protector", "-c", "multiway.c", "-o", obj],
                        cwd=ROOT, check=True)
         subprocess.run([args.linker, "--no-entry", "--allow-undefined", "--strip-all",
-                        "--export=reset", "--export=run", obj, "-o", str(wasm)], check=True)
+                        "--export=PlusRange", "--export=reset", "--export=run", obj, "-o", str(wasm)], check=True)
         binary = base64.b64encode(wasm.read_bytes()).decode()
     (ROOT / "multiway.cpp").write_text(cpp_source((ROOT / "multiway.c").read_text()))
     path = ROOT / "index.html"
