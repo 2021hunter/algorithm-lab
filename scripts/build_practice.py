@@ -69,6 +69,11 @@ def views(source):
                            "euDiff","euFail","euSplit","euDone","wPass","wDone","pxDone",
                            "tlast","tbackRight","tbackLink","tbackLeft","tbackUp","tbackOther"}:
                     offset = 1
+                if tag in {"lsFull4","lsEmpty4","lsEnd4","sqFull","sqEmpty","sqDone",
+                           "qsFull","qsEmpty","qsDone","epShort","epZero","epOverflow","epEnd",
+                           "eiSyntax","eiZero","eiOverflow","eiNoLeft","eiNoRight","eiEnd",
+                           "hnCall","hnReturn","rcCall","rcBase","itDone"}:
+                    offset = 1
                 if tag == "lkeep":
                     offset = -4
                 if tag in {"ready", "earlyInit", "ninsert", "ndelete"}:

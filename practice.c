@@ -2519,7 +2519,333 @@ int Prefix(int root, const Row left, const Row right, Row stack, Row out) {
 }
 // @end
 
+// @core seqStack
+// 1 入栈，2 出栈，3 读栈顶，4 清空，5 判空，6 判满。
+int SeqStack(int m, const Row op, const Row value, int n,
+             Row data, Row answer, Row ok) {
+  int top = -1;
+  for (int i = 0; i < n; ++i) {
+    ok[i] = 0;
+    STEP(lsOp4,i,top,0,0);
+    if (op[i] == 1) {
+      if (top == m-1) {
+        STEP(lsFull4,i,top,0,0);
+        continue;
+      }
+      data[++top] = value[i];
+      STEP(lsPut4,i,top,0,value[i]);
+    } else if (op[i] == 4) {
+      top = -1;
+      STEP(lsClear4,i,top,0,0);
+    } else if (op[i] >= 5) {
+      answer[i] = op[i] == 5 ? top == -1 : top == m-1;
+      STEP(lsTest4,i,top,0,answer[i]);
+    } else {
+      if (top == -1) {
+        STEP(lsEmpty4,i,top,0,0);
+        continue;
+      }
+      answer[i] = data[top];
+      if (op[i] == 2) --top;
+      STEP(lsGet4,i,top,0,answer[i]);
+    }
+    ok[i] = 1;
+  }
+  STEP(lsEnd4,n,top,0,0);
+  return top+1;
+}
+// @end
+
+// @core stackQueue
+// 两个栈合计最多保存 m 项。1 入队，2 出队，3 读队头。
+int StackQueue(int m, const Row op, const Row value, int n,
+               Row input, Row output, Row answer, Row ok) {
+  int a = 0, b = 0;
+  for (int i = 0; i < n; ++i) {
+    ok[i] = 0;
+    STEP(sqBegin,i,a,b,0);
+    if (op[i] == 1) {
+      if (a+b == m) {
+        STEP(sqFull,i,a,b,0);
+        continue;
+      }
+      input[a++] = value[i];
+      STEP(sqPut,i,a,b,value[i]);
+    } else {
+      if (b == 0) {
+        while (a > 0) {
+          output[b++] = input[--a];
+          STEP(sqMove,i,a,b,output[b-1]);
+        }
+      }
+      if (b == 0) {
+        STEP(sqEmpty,i,a,b,0);
+        continue;
+      }
+      answer[i] = output[b-1];
+      if (op[i] == 2) --b;
+      STEP(sqGet,i,a,b,answer[i]);
+    }
+    ok[i] = 1;
+  }
+  STEP(sqDone,n,a,b,0);
+  return a+b;
+}
+// @end
+
+// @core queueStack
+// Q1、Q2 分别从 q[0]、q[m] 开始。每轮结束只有一个队列可能非空。
+// 1 入栈，2 出栈，3 读栈顶。
+int QueueStack(int m, const Row op, const Row value, int n,
+               Row q, Row answer, Row ok) {
+  int active = 0, size = 0;
+  for (int i = 0; i < n; ++i) {
+    int a = active*m, b = (1-active)*m;
+    ok[i] = 0;
+    STEP(qsBegin,i,active,size,0);
+    if (op[i] == 1) {
+      if (size == m) {
+        STEP(qsFull,i,active,size,0);
+        continue;
+      }
+      q[a+size++] = value[i];
+      STEP(qsPut,i,active,size,0);
+    } else {
+      if (size == 0) {
+        STEP(qsEmpty,i,active,size,0);
+        continue;
+      }
+      int head = 0, tail = 0;
+      while (head < size-1) {
+        q[b+tail++] = q[a+head++];
+        STEP(qsMove,i,active,size,head);
+      }
+      answer[i] = q[a+head++];
+      STEP(qsTake,i,active,size,head);
+      if (op[i] == 3) {
+        q[b+tail++] = answer[i];
+        STEP(qsKeep,i,active,size,tail);
+      }
+      size = tail;
+      active = 1-active;
+      STEP(qsSwitch,i,active,size,0);
+    }
+    ok[i] = 1;
+  }
+  STEP(qsDone,n,active,size,0);
+  return size;
+}
+// @end
+
+// @core prefixEval
+// op[i] 为 0 表示整数。逆向扫描，先出栈的是左操作数。
+int EvalPrefix(const Row value, const Row op, int n, Row stack) {
+  int top = -1;
+  for (int i = n-1; i >= 0; --i) {
+    int c = op[i];
+    STEP(epRead,i,top,0,0);
+    if (!c) {
+      stack[++top] = value[i];
+      STEP(epPush,i,top,0,0);
+      continue;
+    }
+    if (top < 1) {
+      STEP(epShort,i,top,0,0);
+      return 0;
+    }
+    long long a = stack[top--];
+    STEP(epLeft,i,top,a,0);
+    int b = stack[top--];
+    STEP(epRight,i,top,a,b);
+    if (c == '/' && b == 0) {
+      STEP(epZero,i,top,a,b);
+      return 0;
+    }
+    long long z = c == '+' ? a+b : c == '-' ? a-b :
+                  c == '*' ? a*b : a/b;
+    if (z < -2147483648LL || z > 2147483647LL) {
+      STEP(epOverflow,i,top,a,b);
+      return 0;
+    }
+    stack[++top] = (int)z;
+    STEP(epResult,i,top,a,b);
+  }
+  STEP(epEnd,-1,top,0,0);
+  return top == 0;
+}
+// @end
+
+// @core infixEval
+int Rank(int c) {
+  return c == '*' || c == '/' ? 2 : 1;
+}
+
+// op[i] 为 0 表示整数。两个栈分别保存数值和运算符。
+int EvalInfix(const Row value, const Row op, int n, Row num, Row ops) {
+  int p = 0, q = 0, need = 1;
+  for (int i = 0; i <= n; ++i) {
+    int c = i == n ? '#' : op[i];
+    STEP(eiRead,i,p,q,c);
+    if (need != (!c || c == '(')) {
+      STEP(eiSyntax,i,p,q,need);
+      return 0;
+    }
+    if (!c) {
+      num[p++] = value[i];
+      STEP(eiValue,i,p,q,value[i]);
+      need = 0;
+      continue;
+    }
+    if (c == '(') {
+      ops[q++] = c;
+      STEP(eiPush,i,p,q,c);
+      continue;
+    }
+    while (q && ops[q-1] != '(' &&
+           (c == ')' || c == '#' || Rank(ops[q-1]) >= Rank(c))) {
+      int x = ops[--q];
+      STEP(eiOp,i,p,q,x);
+      int b = num[--p];
+      STEP(eiRight,i,p,q,b);
+      long long a = num[--p];
+      STEP(eiLeft,i,p,q,a);
+      if (x == '/' && !b) {
+        STEP(eiZero,i,p,q,0);
+        return 0;
+      }
+      long long z = x == '+' ? a+b : x == '-' ? a-b :
+                    x == '*' ? a*b : a/b;
+      if (z < -2147483648LL || z > 2147483647LL) {
+        STEP(eiOverflow,i,p,q,0);
+        return 0;
+      }
+      num[p++] = (int)z;
+      STEP(eiResult,i,p,q,(int)z);
+    }
+    if (c == ')') {
+      if (!q) {
+        STEP(eiNoLeft,i,p,q,0);
+        return 0;
+      }
+      --q;
+      STEP(eiClose,i,p,q,0);
+    } else if (c == '#') {
+      if (q) {
+        STEP(eiNoRight,i,p,q,0);
+        return 0;
+      }
+    } else {
+      ops[q++] = c;
+      STEP(eiWait,i,p,q,c);
+      need = 1;
+    }
+  }
+  STEP(eiEnd,n,p,q,num[0]);
+  return p == 1;
+}
+// @end
+
+// @core hanoi
+// pos[d] 记录盘 d 所在的柱子。0、1、2 分别代表 A、B、C。
+void Hanoi(int n, int from, int via, int to, Row pos) {
+  STEP(hnCall,n,from,via,to);
+  if (n > 1) {
+    Hanoi(n-1,from,to,via,pos);
+  }
+  pos[n] = to;
+  STEP(hnMove,n,from,via,to);
+  if (n > 1) {
+    Hanoi(n-1,via,from,to,pos);
+  }
+  STEP(hnReturn,n,from,via,to);
+  return;
+}
+// @end
+
+// @core factorialCompare
+int Factorial(int n) {
+  STEP(rcCall,n,0,0,0);
+  if (n == 0) {
+    STEP(rcBase,n,1,0,0);
+    return 1;
+  }
+  int child = Factorial(n-1);
+  int result = n*child;
+  STEP(rcReturn,n,result,child,0);
+  return result;
+}
+
+int FactorialLoop(int n) {
+  int product = 1;
+  STEP(itStart,0,product,0,0);
+  for (int i = 1; i <= n; ++i) {
+    product *= i;
+    STEP(itStep,i,product,0,0);
+  }
+  STEP(itDone,n,product,0,0);
+  return product;
+}
+// @end
+
+// @core fibCompare
+int FibRecursive(int n) {
+  STEP(rcCall,n,0,0,0);
+  if (n < 2) {
+    STEP(rcBase,n,n,0,0);
+    return n;
+  }
+  int left = FibRecursive(n-1);
+  int right = FibRecursive(n-2);
+  int result = left+right;
+  STEP(rcReturn,n,result,left,right);
+  return result;
+}
+
+int FibLoop(int n) {
+  int a = 0, b = 1;
+  STEP(itStart,0,a,b,0);
+  for (int i = 1; i <= n; ++i) {
+    int next = a+b;
+    a = b;
+    b = next;
+    STEP(itStep,i,a,b,0);
+  }
+  STEP(itDone,n,a,b,0);
+  return a;
+}
+// @end
+
 int run(int id, int n, int m, int mode) {
+  if (id>=57 && id<=59) {
+    if (n<1 || n>64 || m<1 || m>12) return -1;
+    for (int i=0;i<n;++i)
+      if (r[0][i]<1 || r[0][i]>(id==57?6:3)) return -1;
+    if (id==57) return SeqStack(m,r[0],r[1],n,r[2],r[6],r[7]);
+    if (id==58) return StackQueue(m,r[0],r[1],n,r[2],r[3],r[6],r[7]);
+    return QueueStack(m,r[0],r[1],n,r[2],r[6],r[7]);
+  }
+  if (id==60 || id==61) {
+    if (n<1 || n>64) return -1;
+    for (int i=0;i<n;++i) {
+      int c=r[1][i];
+      if (c && c!='+' && c!='-' && c!='*' && c!='/' &&
+          !(id==61 && (c=='(' || c==')'))) return -1;
+    }
+    if (id==60) return EvalPrefix(r[0],r[1],n,r[2]);
+    return EvalInfix(r[0],r[1],n,r[2],r[3]);
+  }
+  if (id==62) {
+    if (n<1 || n>8) return -1;
+    for (int i=1;i<=n;++i) r[0][i]=0;
+    Hanoi(n,0,1,2,r[0]);
+    return (1<<n)-1;
+  }
+  if (id==63) {
+    if (n<0 || n>(mode?10:12)) return -1;
+    r[0][0]=mode?FibRecursive(n):Factorial(n);
+    r[0][1]=mode?FibLoop(n):FactorialLoop(n);
+    return r[0][0];
+  }
   if (id==56) {
     if (n<1 || n>64) return -1;
     int root=PostfixLesson(n);
@@ -3697,7 +4023,87 @@ static void checkGraphExtensions(void) {
   puts("OK: reverse threads, prefix, MST uniqueness, Bellman-Ford, Euler, closure and topology uniqueness");
 }
 
+static void checkLinearRecursion(void) {
+  // Compare every length-seven push/pop/peek trace with a plain sequence.
+  for(int id=57;id<=59;++id) for(int cap=1;cap<=4;++cap)
+    for(int mask=0;mask<2187;++mask) {
+      int data[4],used=0,code=mask,valid[7]={0},answer[7]={0};
+      for(int j=0;j<7;++j) {
+        int op=r[0][j]=1+code%3;
+        code/=3;
+        r[1][j]=j-3;
+        if(op==1) {
+          if(used==cap) continue;
+          data[used++]=j-3;
+        } else {
+          if(used==0) continue;
+          answer[j]=data[id==58?0:used-1];
+          if(op==2) {
+            --used;
+            if(id==58) for(int k=0;k<used;++k) data[k]=data[k+1];
+          }
+        }
+        valid[j]=1;
+      }
+      assert(run(id,7,cap,0)==used);
+      for(int j=0;j<7;++j) {
+        assert(r[7][j]==valid[j]);
+        if(valid[j] && r[0][j]!=1) assert(r[6][j]==answer[j]);
+      }
+    }
+  clearRows();
+  int ops[]={5,1,6,4,5,6,2};
+  for(int j=0;j<7;++j) r[0][j]=ops[j];
+  assert(run(57,7,1,0)==0 && r[6][0] && r[6][2] && r[6][4] && !r[6][5] && !r[7][6]);
+  assert(run(57,7,0,0)<0 && run(59,7,13,0)<0);
+  // Check both operand orders including truncation, zero and signed overflow.
+  const int values[]={-2147483647-1,-999,-1,0,1,2,7,2147483647};
+  for(int ia=0;ia<8;++ia) for(int ib=0;ib<8;++ib) for(int k=0;k<4;++k) {
+    int a=values[ia],b=values[ib];
+    int op="+-*/"[k];
+    long long x=a,y=b;
+    long long z=k==0?x+y:k==1?x-y:k==2?x*y:y?x/y:0;
+    int good=(k!=3 || b!=0) && z>=-2147483648LL && z<=2147483647LL;
+    for(int id=60;id<=61;++id) {
+      clearRows();
+      r[1][id==60?0:1]=op;
+      r[0][id==60?1:0]=a;
+      r[0][2]=b;
+      assert(run(id,3,0,0)==good);
+      if(good) assert(r[2][0]==z);
+    }
+  }
+  clearRows();
+  int expr[]={'(',0,'-',0,')','*',0,'/',0,'+',0};
+  int operands[]={0,20,0,5,0,0,3,0,2,0,1};
+  for(int i=0;i<11;++i) {r[1][i]=expr[i]; r[0][i]=operands[i];}
+  assert(run(61,11,0,0) && r[2][0]==23);
+  assert(!run(61,4,0,0) && !run(61,10,0,0));
+  r[1][0]=0;
+  assert(!run(61,11,0,0));
+  clearRows();
+  assert(!run(60,2,0,0));
+  r[1][0]='/';
+  assert(!run(60,2,0,0));
+  for(int n=1;n<=8;++n) {
+    assert(run(62,n,0,0)==(1<<n)-1);
+    for(int d=1;d<=n;++d) assert(r[0][d]==2);
+  }
+  assert(run(62,0,0,0)<0 && run(62,9,0,0)<0);
+  const int fib[]={0,1,1,2,3,5,8,13,21,34,55};
+  int fact=1;
+  for(int n=0;n<=12;++n) {
+    if(n) fact*=n;
+    assert(run(63,n,0,0)==fact && r[0][1]==fact);
+    if(n<=10) assert(run(63,n,0,1)==fib[n] && r[0][1]==fib[n]);
+  }
+  assert(run(63,13,0,0)<0 && run(63,11,0,1)<0);
+  clearRows();
+  puts("OK: 26244 stack/queue traces, prefix and infix, Hanoi and recursive/iterative comparisons");
+}
+
 int main(void) {
+  checkLinearRecursion();
   checkGraphExtensions();
   checkPointerLessons();
   checkStrings();

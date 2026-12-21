@@ -181,7 +181,8 @@ def check_page():
             "adjMatrix", "adjList", "orthogonal", "multiList", "weightedMatrix", "weightedList",
             "bfsPath", "components", "scc", "cycle", "cuts",
             "reverseList", "mergeLists", "listMiddle", "listCycle", "substring", "concat", "replace", "sparseAdd", "sparseMul",
-            "treeStats", "isComplete", "commonAncestor", "treeSimilar", "prefix", "mstUnique", "bellmanFord", "euler", "closure"},
+            "treeStats", "isComplete", "commonAncestor", "treeSimilar", "prefix", "mstUnique", "bellmanFord", "euler", "closure",
+            "seqStack", "stackQueue", "queueStack", "prefixEval", "infixEval", "hanoi", "factorialCompare", "fibCompare"},
             "rebuild using scripts/build_practice.py")
     for key, view in views.items():
         for lang in ("code", "cpp"):
@@ -196,7 +197,8 @@ def check_page():
                 "linkedStack", "linkedQueue", "deque", "stackOrder",
                 "iterativeTree", "forest", "forestWalk", "graphStorage", "weightedStorage",
                 "bfsPath", "components", "cycle", "cuts", "listLab", "strings", "sparseOps",
-                "treeApps", "sortCompare", "complexity", "prefix", "mstUnique", "bellmanFord", "euler", "closure"):
+                "treeApps", "sortCompare", "complexity", "prefix", "mstUnique", "bellmanFord", "euler", "closure",
+                "seqStack", "stackQueue", "queueStack", "prefixEval", "infixEval", "hanoi", "recursion"):
         require(markup.ids.count(key + "Link") == 1, f"check {key} link")
     print(f"OK: practice WebAssembly header and {len(views)} paired tutorial views")
     require("function loserValue(" in page and ".extGraph path.infinity" in page
