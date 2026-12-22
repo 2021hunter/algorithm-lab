@@ -8974,6 +8974,34 @@ function buildIterative(raw,mode,forest){
  return {...g,title,forest,post,jump,total:g.rounds.length-1,cost:'时间 O(n) · 辅助栈 O(h) · h 为二叉树高度'};
 }
 
+// 孩子兄弟二叉树以层高为一个横向单位。按层比较两棵子树的轮廓，
+// 只有同层结点相距不足一个单位时，才等量增大左右分支的跨度。
+function siblingTreeLayout(ids,up,left,right){
+ const bounds=[],x=[0];
+ for(const i of ids.slice().reverse()){
+  const l=left[i],r=right[i],a=bounds[l]||[],b=bounds[r]||[];
+  let offset=1;
+  for(let d=0;d<Math.min(a.length,b.length);d++){
+   offset=Math.max(offset,(a[d].max-b[d].min+1)/2);
+  }
+  if(l)x[l]=-offset;
+  if(r)x[r]=offset;
+  const rows=bounds[i]=[{min:0,max:0}];
+  for(let d=0;d<Math.max(a.length,b.length);d++){
+   rows.push({
+    min:a[d]?a[d].min-offset:b[d].min+offset,
+    max:b[d]?b[d].max+offset:a[d].max-offset
+   });
+  }
+ }
+ // 输入保证双亲在前，将相对偏移累加成坐标，再按整棵树的边界居中。
+ x[ids[0]]=0;
+ for(const i of ids)if(up[i])x[i]+=x[up[i]];
+ const min=Math.min(...x),max=Math.max(...x);
+ for(const i of ids)x[i]+=.5-min;
+ return {x,units:max-min+1};
+}
+
 // 以完整树的子树宽度预留位置。回放时只改变边和结点的可见性。
 function lessonTreeShape(g,binary){
  const {labels,left,right,parent}=g,ids=[],kids=labels.map(()=>[]),up=[0],depth=[0],span=[],x=[],start=[0];
@@ -8987,6 +9015,10 @@ function lessonTreeShape(g,binary){
   // 右兄弟可能先于首孩子录入，二叉图固定按左、右顺序排版。
   if(!binary||!p)kids[p].push(i);
   depth[i]=depth[p]+1;
+ }
+ const levels=Math.max(...ids.map(i=>depth[i]));
+ if(binary&&(g.convert||g.forest)){
+  return {ids,up,depth,levels,...siblingTreeLayout(ids,up,left,right)};
  }
  for(const i of ids.slice().reverse()){
   const w=kids[i].reduce((sum,j)=>sum+span[j],0);
@@ -9003,11 +9035,12 @@ function lessonTreeShape(g,binary){
   const c=kids[i];
   x[i]=!c.length?start[i]+.5:binary&&c.length===1?x[c[0]]+(left[i] ? .55 : -.55):(x[c[0]]+x[c.at(-1)])/2;
  }
- return {ids,up,x,depth,units:span[0],levels:Math.max(...ids.map(i=>depth[i]))};
+ return {ids,up,x,depth,units:span[0],levels};
 }
 function lessonTreePanel(g,s,binary,partial,heading){
  const shape=binary?g.binShape:g.treeShape,{ids,up,x,depth,units,levels}=shape;
- const dx=Math.max(45,Math.min(115,430/units)),dy=levels>5?52:62;
+ const dy=levels>5?52:62;
+ const dx=binary&&(g.convert||g.forest)?dy:Math.max(45,Math.min(115,430/units));
  const w=Math.ceil(units*dx+12),h=(levels-1)*dy+50,edges=[],dots=[];
  const point=i=>[6+x[i]*dx,25+(depth[i]-1)*dy];
  const seen=s.placed||s.seen;
