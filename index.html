@@ -552,9 +552,11 @@ select+svg{transition:transform .16s ease,color .16s ease}
 }
 
 /* ===== 树实验 ===== */
-:is(#traversePlot,#storagePlot,#threadControls) .topline{display:grid;grid-template-columns:1fr auto 1fr;margin-bottom:6px}
+:is(#traversePlot,#iterativeControls,#storagePlot,#threadControls) .topline{display:grid;grid-template-columns:1fr auto 1fr;margin-bottom:6px}
 :is(#traversePlot,#storagePlot,#threadControls) .legend{justify-self:end}
-:is(#treeOrders,#storageModes,#threadOrders) button{height:28px}
+:is(#treeOrders,#iterativeOrders,#storageModes,#threadOrders) button{height:28px}
+#iterativeControls .metrics{flex-wrap:wrap}
+#iterativeStackStats{justify-self:end}
 :is(#treeAmount,#storageAmount){font-variant-numeric:tabular-nums}
 .treeSwitch{display:flex;align-items:center;background:#eff0f2;border-radius:10px;gap:2px;padding:3px}
 .treeSwitch button{height:32px;font-size:13px;color:#656972;font-weight:500;border-radius:7px;flex:1;padding:0 14px}
@@ -658,8 +660,8 @@ select+svg{transition:transform .16s ease,color .16s ease}
 #rebuildInputs .answerRow{border-top:1px solid var(--line);padding-top:9px}
 @media(max-width:750px){
  #treeEnglish{display:none}
- :is(#traversePlot,#storagePlot,#threadControls) .topline{grid-template-columns:1fr auto;row-gap:10px}
- :is(#treeOrders,#storageModes,#threadOrders){grid-row:1;grid-column:1/-1}
+ :is(#traversePlot,#iterativeControls,#storagePlot,#threadControls) .topline{grid-template-columns:1fr auto;row-gap:10px}
+ :is(#treeOrders,#iterativeOrders,#storageModes,#threadOrders){grid-row:1;grid-column:1/-1}
  #treeLab header .treeSwitch{margin-right:4px}
  .treeSwitch button{padding:0 9px}
  #rebuildForm{grid-template-columns:minmax(0,1fr) auto;gap:9px}
@@ -2691,6 +2693,13 @@ button.planRow{border-radius:0;min-height:40px;padding:6px 0;color:#374356;font:
  <div id="treeLesson">
   <section class="card visual">
    <div id="practicePlot" hidden>
+    <div id="iterativeControls" hidden>
+     <div class="topline">
+      <div class="metrics" id="iterativeVisits"></div>
+      <div id="iterativeOrders" class="treeSwitch" role="group" aria-label="遍历方式"></div>
+      <div class="metrics" id="iterativeStackStats"></div>
+     </div>
+    </div>
     <div id="threadControls" hidden>
      <div class="topline">
       <div id="threadPhase" class="treeSwitch" role="group" aria-label="演示阶段">
@@ -8581,11 +8590,12 @@ function showPractice(spec,values,mode,options={}){
  $('practiceWarning').hidden=true;
  $('prInput').value=values[0];$('prExtra').value=values[1]??'';
  $('prInput').scrollLeft=$('prExtra').scrollLeft=0;
- const threaded=spec.key==='threaded';
+ const threaded=spec.key==='threaded',iterative=spec.key==='iterativeTree';
  $('threadControls').hidden=!threaded;
- $('prSummary').hidden=threaded;
- $('practiceModes').hidden=threaded||!spec.modes;
- const modes=threaded?$('threadOrders'):$('practiceModes');
+ $('iterativeControls').hidden=!iterative;
+ $('prSummary').hidden=threaded||iterative;
+ $('practiceModes').hidden=threaded||iterative||!spec.modes;
+ const modes=threaded?$('threadOrders'):iterative?$('iterativeOrders'):$('practiceModes');
  modes.innerHTML=(spec.modes||[]).map((title,i)=>'<button data-mode="'+i+'" aria-pressed="'+(i===mode)+'">'+title+'</button>').join('');
  showTreeLesson();
 }
@@ -8656,7 +8666,7 @@ function walkThreads(reverse){
 }
 $('threadWalk').onclick=()=>walkThreads(false);
 $('threadReverse').onclick=()=>walkThreads(true);
-$('threadOrders').onclick=$('practiceModes').onclick=e=>{if(e.target.matches('button'))applyPractice(false,+e.target.dataset.mode)};
+$('iterativeOrders').onclick=$('threadOrders').onclick=$('practiceModes').onclick=e=>{if(e.target.matches('button'))applyPractice(false,+e.target.dataset.mode)};
 const prInt=n=>Math.floor(Math.random()*n);
 const prStat=(name,v)=>'<span>'+name+' <b>'+esc(v)+'</b></span>';
 const prBand=(name,v)=>'<div class="prBand"><span>'+name+'</span><b>'+esc(v||'—')+'</b></div>';
@@ -9012,7 +9022,14 @@ function renderTreeLesson(s,g,animate){
   content='<div class="ftPair">'+(reverse?binary+general:general+binary)+'</div>'+
    '<div class="ftTrack"><strong>接入顺序</strong><div class="prScroll">'+(chips(s.placed,false)||'—')+'</div><span>'+detail+'</span></div>';
  }else{
-  $('prSummary').innerHTML='<strong>'+(forest?'森林'+g.title+' = 二叉树'+g.title:'非递归'+g.title)+'</strong>'+prStat('已访问',s.seen.length+' / '+n)+prStat('栈深',s.stack.length)+prStat('最大栈深',s.peak)+(g.post?prStat('last',ref(s.last)):'');
+  const visits=prStat('已访问',s.seen.length+' / '+n);
+  const stackStats=prStat('栈深',s.stack.length)+prStat('最大栈深',s.peak);
+  if(forest){
+   $('prSummary').innerHTML='<strong>森林'+g.title+' = 二叉树'+g.title+'</strong>'+visits+stackStats;
+  }else{
+   $('iterativeVisits').innerHTML=visits+(g.post?prStat('last',ref(s.last)):'');
+   $('iterativeStackStats').innerHTML=stackStats;
+  }
   content=forest?'<div class="ftPair">'+lessonTreePanel(g,s,false,false,'森林')+lessonTreePanel(g,s,true,false,'孩子兄弟二叉树')+'</div>':
    '<div class="ftSingle">'+lessonTreePanel(g,s,true,false,'二叉树')+'</div>';
   content+='<div class="ftTrack"><strong>辅助栈</strong><div class="prScroll">'+(chips(s.stack,true)||'空栈')+'</div><span>栈顶 '+ref(s.stack.at(-1))+'</span></div>'+

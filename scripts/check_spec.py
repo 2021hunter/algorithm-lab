@@ -216,7 +216,8 @@ def check_page():
         require(marker in page, f"missing expression tree marker {marker}")
     groups = ("algoNav", "externalNav", "searchNav", "treeNav", "stackNav", "matrixNav", "stringNav", "examNav")
     require(markup.nav_groups == dict.fromkeys(groups, "true"), "check sidebar disclosure controls")
-    for control in (*groups, "sharedStackSide", "linearTools", "linearValue", "linearIndex", "linearButtons", "pickModes", "pickMax", "pickMin", "candidateLegend", "insertionSentinel", "sentinelValue",
+    for control in (*groups, "iterativeControls", "iterativeOrders", "iterativeVisits", "iterativeStackStats",
+                    "sharedStackSide", "linearTools", "linearValue", "linearIndex", "linearButtons", "pickModes", "pickMax", "pickMin", "candidateLegend", "insertionSentinel", "sentinelValue",
                     "heapRoundMetric", "heapRoundCmp", "heapRoundTotal", "quickPanel", "quickDiagram", "quickStatus", "insertionGuide", "insertionRanges", "adjustedBounds", "pendingBounds", "editor", "plot", "narration", "play", "prev", "next",
                     "radixModes", "radixLSD", "radixMSD", "distInLabel", "distAuxLabel", "distOutLabel", "externalDownload", "mergeFan", "distPanel", "distMeta", "distIn", "distAux", "distOut", "cmpLabel",
                     "mergeTree", "mergeMeta", "mergePhase", "mergeBounds", "mergeRead",
