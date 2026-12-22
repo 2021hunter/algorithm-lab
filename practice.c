@@ -2495,6 +2495,93 @@ void Warshall(Row reach, int n, int reflexive) {
 }
 // @end
 
+// @core exprBuild
+// 顺序 0/1/2 为前、中、后缀。负数代表操作数，下标从 1 开始。
+// Priority 对乘除返回 2，对加减返回 1。
+int JoinExpr(int p, int reverse, Row roots, int top, Row left, Row right) {
+  left[p] = roots[top - 2 + reverse];
+  right[p] = roots[top - 1 - reverse];
+  roots[top - 2] = p;
+  return top - 1;
+}
+
+int BuildExpr(const Row token, int n, int order, Row roots, Row ops,
+              Row left, Row right) {
+  int top = 0, q = 0, need = 1;
+  for (int i = 1; i <= n + (order == 1); ++i) {
+    int p = order == 0 ? n + 1 - i : i;
+    int c = i <= n ? token[p] : '#';
+    if (order == 1 && need != (c < 0 || c == '(')) return -1;
+    if (c < 0) {
+      left[p] = right[p] = 0;
+      roots[top++] = p;
+      STEP(exLeaf,p,top,q,p);
+      need = 0;
+    } else if (order != 1) {
+      if (top < 2) return -1;
+      top = JoinExpr(p, order == 0, roots, top, left, right);
+      STEP(exMerge,p,top,q,p);
+    } else if (c == '(') {
+      ops[q++] = p;
+      STEP(exOpen,p,top,q,p);
+    } else {
+      while (q && token[ops[q-1]] != '(' &&
+             (c == ')' || c == '#' || Priority(token[ops[q-1]]) >= Priority(c))) {
+        if (top < 2) return -1;
+        int op = ops[--q];
+        top = JoinExpr(op, 0, roots, top, left, right);
+        STEP(exReduce,p,top,q,op);
+      }
+      if (c == ')') {
+        if (!q) return -1;
+        --q;
+        STEP(exPair,p,top,q,0);
+      } else if (c != '#') {
+        need = 1;
+        ops[q++] = p;
+        STEP(exPush,p,top,q,p);
+      }
+    }
+  }
+  if (top != 1 || q) return -1;
+  STEP(exRoot,roots[0],top,q,roots[0]);
+  return roots[0];
+}
+// @end
+
+// @core exprWalk
+// 中序 1，后序 2。输出结点编号，-1 和 -2 分别表示左右括号。
+// Priority 对乘除返回 2，对加减返回 1。
+int WalkExpr(int p, int parent, int isRight, int order, const Row token,
+             const Row left, const Row right, Row out, int k) {
+  if (!p) return k;
+  STEP(xEnter,p,k,order,parent);
+  int wrap = order == 1 && parent && token[p] > 0 &&
+      (Priority(token[p]) < Priority(token[parent]) ||
+       (isRight && Priority(token[p]) == Priority(token[parent])));
+  if (wrap) {
+    out[k++] = -1;
+    STEP(xOpen,p,k,order,parent);
+  }
+  k = WalkExpr(left[p], p, 0, order, token, left, right, out, k);
+  if (order == 1) {
+    out[k++] = p;
+    STEP(xIn,p,k,order,parent);
+  }
+  k = WalkExpr(right[p], p, 1, order, token, left, right, out, k);
+  if (order == 2) {
+    out[k++] = p;
+    STEP(xPost,p,k,order,parent);
+  }
+  if (wrap) {
+    out[k++] = -2;
+    STEP(xClose,p,k,order,parent);
+  }
+  STEP(xReturn,p,k,order,parent);
+  return k;
+}
+// @end
+
 // @core prefix
 // 结点编号从 1 开始。out 保存前序访问的结点编号。
 int Prefix(int root, const Row left, const Row right, Row stack, Row out) {
@@ -2816,6 +2903,22 @@ int FibLoop(int n) {
 // @end
 
 int run(int id, int n, int m, int mode) {
+  if (id==64) {
+    if (n<1 || n>128 || m<0 || m>2) return -1;
+    int nodes=0;
+    for (int i=1;i<=n;++i) {
+      int c=r[0][i];
+      if (m==1 && (c=='(' || c==')')) continue;
+      if (c>=0 && c!='+' && c!='-' && c!='*' && c!='/') return -1;
+      if (++nodes>63) return -1;
+    }
+    int root=BuildExpr(r[0],n,m,r[1],r[2],r[3],r[4]);
+    if (root<1) return -1;
+    r[10][0]=Prefix(root,r[3],r[4],r[6],r[7]);
+    for (int order=1;order<=2;++order)
+      r[10][order]=WalkExpr(root,0,0,order,r[0],r[3],r[4],r[7+order],0);
+    return root;
+  }
   if (id>=57 && id<=59) {
     if (n<1 || n>64 || m<1 || m>12) return -1;
     for (int i=0;i<n;++i)
@@ -4102,7 +4205,33 @@ static void checkLinearRecursion(void) {
   puts("OK: 26244 stack/queue traces, prefix and infix, Hanoi and recursive/iterative comparisons");
 }
 
+static void checkExpressions(void) {
+  // A - (B - C), using the original token positions as node identities.
+  const char forms[3][8]={"-A-BC","A-(B-C)","ABC--"};
+  for (int order=0;order<3;++order) {
+    clearRows();
+    const char *s=forms[order];
+    int n=0;
+    while (s[n]) {
+      int c=s[n];
+      r[0][++n]=c>='A' ? -1 : c;
+    }
+    assert(run(64,n,order,0)>0);
+    for (int j=0;j<3;++j) {
+      assert(r[10][j]==(j==1?7:5));
+      for (int i=0;i<r[10][j];++i) {
+        int p=r[7+j][i];
+        assert((p==-1?'(':p==-2?')':s[p-1])==forms[j][i]);
+      }
+    }
+  }
+  assert(run(64,4,2,0)==-1);
+  assert(run(64,5,0,0)==-1);
+  assert(run(64,5,1,0)==-1);
+}
+
 int main(void) {
+  checkExpressions();
   checkLinearRecursion();
   checkGraphExtensions();
   checkPointerLessons();

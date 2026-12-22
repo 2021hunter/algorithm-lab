@@ -182,7 +182,7 @@ def check_page():
             "bfsPath", "components", "scc", "cycle", "cuts",
             "reverseList", "mergeLists", "listMiddle", "listCycle", "substring", "concat", "replace", "sparseAdd", "sparseMul",
             "treeStats", "isComplete", "commonAncestor", "treeSimilar", "prefix", "mstUnique", "bellmanFord", "euler", "closure",
-            "seqStack", "stackQueue", "queueStack", "prefixEval", "infixEval", "hanoi", "factorialCompare", "fibCompare"},
+            "seqStack", "stackQueue", "queueStack", "prefixEval", "infixEval", "hanoi", "factorialCompare", "fibCompare", "exprBuild", "exprWalk"},
             "rebuild using scripts/build_practice.py")
     for key, view in views.items():
         for lang in ("code", "cpp"):

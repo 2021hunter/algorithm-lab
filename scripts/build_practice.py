@@ -66,7 +66,7 @@ def views(source):
                            "saDone", "smTest", "smDone"}:
                     offset = 1
                 if tag in {"muInit","muTest","muForest","muSwap","muDone","bfTry","bfStop","bfDone",
-                           "euDiff","euFail","euSplit","euDone","wPass","wDone","pxDone",
+                           "euDiff","euFail","euSplit","euDone","wPass","wDone","pxDone","exRoot","xReturn",
                            "tlast","tbackRight","tbackLink","tbackLeft","tbackUp","tbackOther"}:
                     offset = 1
                 if tag in {"lsFull4","lsEmpty4","lsEnd4","sqFull","sqEmpty","sqDone",
